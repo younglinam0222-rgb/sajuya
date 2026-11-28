@@ -7,6 +7,7 @@ import { sanitizeText } from '@/lib/sajuSanitize'
 import { PEAK_GUIDE_LABEL } from '@/lib/sajuContract'
 import './results.css'
 import './approved-b.css'
+import './premium-results.css'
 
 export interface ReadingPillar {
   stem?: string; branch?: string; stemKr?: string; branchKr?: string
@@ -58,10 +59,7 @@ export function Pillars({ data }: { data: ReadingManse }) {
 
 export function Lifecycle({ items }: { items: ReadingLifecycle[] }) {
   return <div className="rr-lifecycle">
-    <div className="rr-life-chart" role="img" aria-label={items.map(item => `${item.age} ${item.score}점`).join(', ')}>
-      {items.map((item, index) => <div key={`${item.age}-${index}`}><span>{item.score}</span>
-        <div className="rr-life-track"><i style={{ height: `${Math.max(0, Math.min(100, item.score))}%` }} /></div><b>{item.age}</b></div>)}
-    </div>
+    <p className="rr-life-explain">나이대별 해석입니다. 시기별 점수는 객관적인 산식이 확인되지 않아 표시하지 않습니다.</p>
     {items.map((item, index) => <div className="rr-life-row" key={`${item.age}-${index}`}><b>{item.age}</b><span>{item.season}</span><p>{sanitizeText(item.desc)}</p></div>)}
   </div>
 }
@@ -115,7 +113,6 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
   const normalizedCharacter = character.toLowerCase()
   const char = characterNames[normalizedCharacter] ? normalizedCharacter : 'baekhalma'
   const name = characterName || characterNames[char]
-  const scoreItems = scores.filter(score => typeof score.value === 'number' && Number.isFinite(score.value))
 
   return <main className={`rr${large ? ' rr-large' : ''}`}>
     <div className="rr-inner">
@@ -127,10 +124,6 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
       <div className="rr-content">
         {notice}
         {quote && <aside className="rr-quote"><span>오늘의 한마디</span><p>{sanitizeText(quote)}</p></aside>}
-        {scoreItems.length > 0 && <section className="rr-scores" aria-label="운세 점수">{scoreItems.map(score => <div key={score.label}>
-          <span>{score.label}</span><p><b>{score.value}</b><small> / 100</small></p>
-          <meter min={0} max={100} value={score.value} aria-label={score.label} />
-        </div>)}</section>}
         {manse && <Pillars data={manse} />}
         {missing > 0 && !pending && <aside className="rr-incomplete" role="status"><strong>{count}개 중 {missing}개 해석을 아직 받지 못했어요.</strong>
           <p>누락된 항목은 저장된 결과에서 다시 확인할 수 있어요.</p>{onReload && <button onClick={onReload}>저장된 결과 다시 확인</button>}</aside>}

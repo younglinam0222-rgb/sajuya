@@ -21,7 +21,8 @@ interface TaekilResult {
   warning: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const currentYear = new Date().getFullYear()
@@ -138,15 +139,15 @@ export default function TaekilPage() {
             {bestDates.map(({ data, rank }) => {
               if (!data) return null
               return (
-                <div key={rank} className="rounded-lg p-4 bg-[#17202c]"
+                <details key={rank} className="rounded-lg p-4 bg-[#17202c]"
                   style={{ border: `1px solid ${rankColors[rank - 1]}50` }}>
-                  <div className="flex items-center gap-2 mb-2">
+                  <summary className="cursor-pointer min-h-11">
                     <span className="font-bold text-sm" style={{ color: rankColors[rank - 1] }}>{rankLabels[rank - 1]}</span>
-                  </div>
-                  <p className="font-bold text-base mb-1 text-white">{data.date}</p>
-                  <p className="text-[#a7b3c3] text-xs mb-2">⏰ {data.time}</p>
-                  <p className="text-[#c4cdd8] text-sm leading-relaxed">{data.reason}</p>
-                </div>
+                    <span className="block font-bold text-base mt-2 text-white">{data.date}</span>
+                    <span className="block text-xs mt-1 text-[#a7b3c3]">⏰ {data.time} · 근거 보기 ▾</span>
+                  </summary>
+                  <p className="text-[#c4cdd8] text-sm leading-relaxed mt-3 border-t border-[#d8ae6a]/40 pt-3">{data.reason}</p>
+                </details>
               )
             })}
           </div>

@@ -15,7 +15,8 @@ interface DaeunResult {
   advice: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const HOURS = [

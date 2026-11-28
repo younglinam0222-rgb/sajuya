@@ -33,7 +33,8 @@ interface ManseData {
   elementCount: Record<string, number>; animal: string; hourStr: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const OCCUPATIONS = ['직장인', '사업가', '학생', '주부', '프리랜서', '기타']
@@ -127,7 +128,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '1990',
     month: initialParams.get('month') ?? '1', day: initialParams.get('day') ?? '1',
     hour: initialParams.get('hour') ?? '', gender: initialParams.get('gender') === 'male' ? 'male' : 'female',
-    occupation: '직장인', maritalStatus: '미혼(솔로)', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
+    occupation: '', maritalStatus: '', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
   }))
   const [partnerForm, setPartnerForm] = useState({
     name: '', year: '1990', month: '1', day: '1', hour: '', gender: 'male',
@@ -324,7 +325,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     try {
       const selectedRegion = KOREA_REGIONS.find(r => r.name === form.birthPlace)
       if(mode==='full'||!requestBodyRef.current)requestBodyRef.current=JSON.stringify({
-        ...form,personalQuestion:form.personalQuestion,occupation:form.occupation||'일반인',calType,
+        ...form,personalQuestion:form.personalQuestion,occupation:form.occupation||'',calType,
         characterId:selectedChar.id,partnerInfo:isRomance?partnerForm:undefined,longitude:selectedRegion?.longitude,requestId,
       })
       const res = await fetch('/api/saju', {

@@ -16,7 +16,8 @@ interface GunghapResult {
   advice: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const HOURS = [
@@ -193,9 +194,6 @@ export default function GunghapPage() {
   }
 
   if (stage === 'result') {
-    const score = result.score || 0
-    const scoreColor = score >= 80 ? '#94b29c' : score >= 60 ? '#c6a66d' : score >= 40 ? '#8daabc' : '#dc9292'
-
     return (
       <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
@@ -207,23 +205,16 @@ export default function GunghapPage() {
             </div>
           </div>
 
-          {score > 0 && (
-            <div className="rounded-lg p-5 mb-4 bg-[#17202c] border border-[#344151] flex flex-col items-center">
-              <p className="text-[#a7b3c3] text-sm mb-2">궁합 점수</p>
-              <div className="text-6xl font-semibold mb-1" style={{ color: scoreColor }}>{score}</div>
-              <p className="text-[#a7b3c3] text-sm">/ 100점</p>
-              <div className="w-full h-2 bg-[#202b39] rounded-full mt-3">
-                <div className="h-full rounded-full" style={{ width: `${score}%`, background: scoreColor }} />
-              </div>
-            </div>
-          )}
-
+          <nav aria-label="궁합 해석 목차" className="mb-4 flex flex-wrap gap-2">
+            {SECTIONS.filter(section => result[section.key as keyof GunghapResult]).map(section =>
+              <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#d8ae6a] px-3 py-2 text-sm text-[#f3d8a5]">{section.title}</a>)}
+          </nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
               const content = result[s.key as keyof GunghapResult]
               if (!content) return null
               return (
-                <div key={s.key} className="rounded-lg p-4 bg-[#17202c] border border-[#344151]">
+                <div key={s.key} id={`compat-${s.key}`} className="rounded-lg p-4 bg-[#17202c] border border-[#344151] scroll-mt-6">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
