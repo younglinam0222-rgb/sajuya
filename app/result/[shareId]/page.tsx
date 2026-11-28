@@ -17,10 +17,10 @@ interface SavedProfile { form?:ViewForm; saju?:ViewManse }
 interface SajuTitle { id: string; category?: string; title: string; teaser: string; is_free: boolean; content: string }
 
 const CHARACTER_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.png',
-  doRyeong:  '/characters/doryeong.png',
-  gumiho:    '/characters/gumiho.png',
-  sinRyeong: '/characters/sinryeong.png',
+  baekhalma: '/characters/baekhalma.webp',
+  doRyeong:  '/characters/doryeong.webp',
+  gumiho:    '/characters/gumiho.webp',
+  sinRyeong: '/characters/sinryeong.webp',
 }
 const CHARACTER_NAMES: Record<string, string> = {
   baekhalma: '건물주 백할매',
@@ -122,7 +122,7 @@ function ResultPageContent() {
     return () => controller.abort()
   }, [fetchReading, authStatus])
 
-  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/baekhalma.png'
+  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/baekhalma.webp'
   const charName  = CHARACTER_NAMES[characterId] ?? characterId
   const resultLogin = contentNoticeHref(`/result/${shareId}`)
 

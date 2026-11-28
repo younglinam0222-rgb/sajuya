@@ -182,7 +182,7 @@ export default function GunghapPage() {
     return (
       <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
         <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-2 border-[#bf94a4]">
-          <img src="/characters/gumiho.png" alt="구미호" className="w-full h-full object-cover object-top" />
+          <img src="/characters/gumiho.webp" alt="구미호" className="w-full h-full object-cover object-top" />
         </div>
         <p className="text-lg font-bold mb-2">{form.name1}님과 {form.name2}님의 궁합 분석 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">구미호 선생이 두 사람의 인연을 살펴보고 있어요</p>

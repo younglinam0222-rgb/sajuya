@@ -16,10 +16,10 @@ interface Section { id: string; emoji: string; title: string; body: string }
 interface SajuTitle { id: string; category?: string; title: string; teaser: string; is_free: boolean; content: string }
 
 const CHARACTER_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.png',
-  doRyeong:  '/characters/doryeong.png',
-  gumiho:    '/characters/gumiho.png',
-  sinRyeong: '/characters/sinryeong.png',
+  baekhalma: '/characters/baekhalma.webp',
+  doRyeong:  '/characters/doryeong.webp',
+  gumiho:    '/characters/gumiho.webp',
+  sinRyeong: '/characters/sinryeong.webp',
 }
 const CHARACTER_COLOR: Record<string, string> = {
   baekhalma: '#C6A66D',
@@ -202,7 +202,7 @@ export default function ResultPage() {
     }
   }
 
-  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/baekhalma.png'
+  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/baekhalma.webp'
   const charColor = CHARACTER_COLOR[characterId] ?? '#C6A66D'
   const charName  = CHARACTER_NAMES[characterId] ?? characterId
 

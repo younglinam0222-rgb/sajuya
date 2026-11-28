@@ -87,7 +87,7 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
         content: {
           title: card.title,
           description: card.description,
-          imageUrl: `${window.location.origin}/characters/baekhalma.png`,
+          imageUrl: `${window.location.origin}/characters/baekhalma.webp`,
           link: { mobileWebUrl: publicUrl, webUrl: publicUrl },
         },
         buttons: [{ title: '풀이 보기', link: { mobileWebUrl: publicUrl, webUrl: publicUrl } }],
