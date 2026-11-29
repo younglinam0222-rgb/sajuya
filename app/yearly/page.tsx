@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import ResultEditorial from '@/app/components/reading/ResultEditorial'
+import { yearlyExample } from '@/lib/productExamples'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -36,6 +37,7 @@ const SECTIONS = [
 ]
 
 export default function YearlyPage() {
+  const sample = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).get('sample') === '1', () => false)
   const [error, setError] = useState('')
   const submittingRef = useRef(false)
   const [stage, setStage] = useState<Stage>('input')
@@ -44,6 +46,7 @@ export default function YearlyPage() {
     name: '', year: '1990', month: '1', day: '1', gender: 'female',
     targetYear: String(currentYear),
   })
+
 
   const handleSubmit = async () => {
     if (!form.name) return
@@ -102,29 +105,32 @@ export default function YearlyPage() {
     )
   }
 
-  if (stage === 'result') {
+  if (stage === 'result' || (sample && stage === 'input')) {
+    const viewForm = sample ? { ...form, name: '가상 인물' } : form
+    const viewResult = sample ? yearlyExample : result
     return (
       <div className="palace-page palace-yearly editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
+          {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 연도별 운세 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
-            <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
+            <button onClick={() => sample ? window.location.assign('/yearly') : setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
             <div>
-              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{form.name}님의 {form.targetYear}년 운세</h1>
+              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{viewForm.name}님의 {viewForm.targetYear}년 운세</h1>
               <p className="text-[#a7b3c3] text-xs">연도별 운세 분석</p>
             </div>
           </div>
 
-          <ResultEditorial character="doryeong" eyebrow="연간 흐름" title={`${form.targetYear}년의 이야기`} description="연간 해석을 주제별로 나누어 읽고, 실제 계획과 함께 검토하세요." />
+          <ResultEditorial character="doryeong" eyebrow="연간 흐름" title={`${viewForm.targetYear}년의 이야기`} description="연간 해석을 주제별로 나누어 읽고, 실제 계획과 함께 검토하세요." />
+          <nav className="editorial-toc editorial-periods" aria-label="연도별 해석 목차">{SECTIONS.filter(s => viewResult[s.key as keyof YearlyResult]).map(s => <a href={`#yearly-${s.key}`} key={s.key}>{s.title} ↗</a>)}</nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
               const content = result[s.key as keyof YearlyResult]
               if (!content) return null
               return (
-                <div key={s.key} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151]">
+                <div key={s.key} id={`yearly-${s.key}`} className="editorial-card scroll-mt-6 rounded-lg p-4 bg-[#17202c] border border-[#344151]">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
-                    {s.paid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-[#d4bc92]/20 text-[#d4bc92]">유료</span>}
                   </div>
                   <p className="text-[#c4cdd8] text-sm leading-relaxed">{content}</p>
                 </div>
@@ -132,7 +138,7 @@ export default function YearlyPage() {
             })}
           </div>
 
-          <button onClick={() => setStage('input')}
+          <button onClick={() => sample ? window.location.assign('/yearly') : setStage('input')}
             className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
             다시 보기
           </button>
