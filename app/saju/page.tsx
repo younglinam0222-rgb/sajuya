@@ -117,6 +117,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   const [result, setResult] = useState<Partial<SajuResult>>({})
   const [manse, setManse] = useState<ManseData | null>(null)
   const [genStatus, setGenStatus] = useState<GenStatus>('idle')
+  const [questionAskedAt, setQuestionAskedAt] = useState<string | null>(null)
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [failedParts, setFailedParts] = useState<FailedPart[]>([])
   const [missingHint, setMissingHint] = useState<string[]>([])
@@ -296,6 +297,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     if (mode === 'full') {
       setErrorMsg(null)
       setResult({})
+      setQuestionAskedAt(null)
       setManse(null)
       setFailedParts([])
       setMissingHint([])
@@ -353,6 +355,10 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
       const applyEvent = (parsed: Record<string, unknown>) => {
         if (parsed.requestId && parsed.requestId !== requestId) return
+        if (parsed.type === 'meta' && typeof parsed.questionAskedAt === 'string') {
+          setQuestionAskedAt(parsed.questionAskedAt)
+          return
+        }
         if (parsed.type === 'error') {
           const rawPart = parsed.part ?? parsed.scope
           const part = (rawPart === 'group' || rawPart === 'strategy' || rawPart === 'personal' || rawPart === 'fatal'
@@ -594,6 +600,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
       expectedCoreCount={12}
       pending={generating}
       statusLabel={generating ? '해석 작성 중' : genStatus === 'complete' ? '나의 해석' : '도착한 해석'}
+      referenceAt={questionAskedAt}
       disclaimer={result.disclaimer}
       onBack={leaveToInput}
       actionLabel="입력 화면으로"
