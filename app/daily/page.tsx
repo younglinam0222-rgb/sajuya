@@ -225,6 +225,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
       characterName={selectedChar.name}
       statusLabel="일일운세 · 나의 해석"
       quote={result.today_word}
+      compact
       sections={readingSections}
       scores={scores}
       manse={manse}
