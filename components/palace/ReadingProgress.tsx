@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import Icon from './Icon'
-export default function ReadingProgress({name='',character='근본도령',image='/characters/doryeong.png',phase='calculating',count=0,compact=false}:{name?:string;character?:string;image?:string;phase?:'calculating'|'interpreting'|'saving';count?:number;compact?:boolean}){
+export default function ReadingProgress({name='',character='근본도령',image='/characters/doryeong.webp',phase='calculating',count=0,compact=false}:{name?:string;character?:string;image?:string;phase?:'calculating'|'interpreting'|'saving';count?:number;compact?:boolean}){
  const [seconds,setSeconds]=useState(0)
  useEffect(()=>{const started=Date.now();const t=setInterval(()=>setSeconds(Math.floor((Date.now()-started)/1000)),1000);return()=>clearInterval(t)},[])
  const delayed=seconds>60

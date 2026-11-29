@@ -29,10 +29,10 @@ const MONTHS  = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS    = Array.from({ length: 31 }, (_, i) => i + 1)
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/baekhalma.png', color: '#8B5CF6', desc: '직설 팩폭' },
-  { id: 'doRyeong',  name: '근본도령',      img: '/characters/doryeong.png',  color: '#3B82F6', desc: '다정 분석' },
-  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/gumiho.png',    color: '#EC4899', desc: '감성 운세' },
-  { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/sinryeong.png', color: '#10B981', desc: '묵직 판결' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/baekhalma.webp', color: '#8B5CF6', desc: '직설 팩폭' },
+  { id: 'doRyeong',  name: '근본도령',      img: '/characters/doryeong.webp',  color: '#3B82F6', desc: '다정 분석' },
+  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/gumiho.webp',    color: '#EC4899', desc: '감성 운세' },
+  { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/sinryeong.webp', color: '#10B981', desc: '묵직 판결' },
 ]
 
 const SECTIONS = [
@@ -225,6 +225,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
       characterName={selectedChar.name}
       statusLabel="일일운세 · 나의 해석"
       quote={result.today_word}
+      compact
       sections={readingSections}
       scores={scores}
       manse={manse}

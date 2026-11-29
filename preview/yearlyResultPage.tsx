@@ -90,7 +90,7 @@ export default function YearlyPage() {
     }
   }
 
-  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name} character="근본도령" image="/characters/doryeong.png"/></div>
+  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name} character="근본도령" image="/characters/doryeong.webp"/></div>
 
   if (stage === 'result') return <ReadingResult title={`${form.name}님의 ${form.targetYear}년 운세`} subtitle={'한 해의 흐름과 나의 선택'} character="doryeong" sections={SECTIONS.map(s=>({id:s.key,title:s.title,body:String(result[s.key as keyof YearlyResult]||'')}))} onBack={()=>setStage('input')}/>
 

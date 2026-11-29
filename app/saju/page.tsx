@@ -33,7 +33,8 @@ interface ManseData {
   elementCount: Record<string, number>; animal: string; hourStr: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const OCCUPATIONS = ['직장인', '사업가', '학생', '주부', '프리랜서', '기타']
@@ -41,10 +42,10 @@ const MARITAL_STATUSES = ['미혼(솔로)', '연애중', '기혼', '이혼/사�
 const QUESTION_INTENTS = ['인생 전반', '돈/재물', '연애/결혼', '직업/진로', '건강']
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/baekhalma.png', desc: '팩폭 재물 전문', color: '#8B5CF6' },
-  { id: 'doRyeong',  name: '근본도령',       img: '/characters/doryeong.png',  desc: '다정한 종합 분석', color: '#3B82F6' },
-  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/gumiho.png',    desc: '연애 궁합 전문',  color: '#EC4899' },
-  { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/sinryeong.png', desc: '대운 인생 전문',  color: '#10B981' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/baekhalma.webp', desc: '팩폭 재물 전문', color: '#8B5CF6' },
+  { id: 'doRyeong',  name: '근본도령',       img: '/characters/doryeong.webp',  desc: '다정한 종합 분석', color: '#3B82F6' },
+  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/gumiho.webp',    desc: '연애 궁합 전문',  color: '#EC4899' },
+  { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/sinryeong.webp', desc: '대운 인생 전문',  color: '#10B981' },
 ]
 
 // ✅ 신규: 전략 결과 맨 아래에 캐릭터별로 다르게 붙는 마무리 한마디 라벨
@@ -116,6 +117,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   const [result, setResult] = useState<Partial<SajuResult>>({})
   const [manse, setManse] = useState<ManseData | null>(null)
   const [genStatus, setGenStatus] = useState<GenStatus>('idle')
+  const [questionAskedAt, setQuestionAskedAt] = useState<string | null>(null)
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [failedParts, setFailedParts] = useState<FailedPart[]>([])
   const [missingHint, setMissingHint] = useState<string[]>([])
@@ -127,7 +129,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '1990',
     month: initialParams.get('month') ?? '1', day: initialParams.get('day') ?? '1',
     hour: initialParams.get('hour') ?? '', gender: initialParams.get('gender') === 'male' ? 'male' : 'female',
-    occupation: '직장인', maritalStatus: '미혼(솔로)', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
+    occupation: '', maritalStatus: '', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
   }))
   const [partnerForm, setPartnerForm] = useState({
     name: '', year: '1990', month: '1', day: '1', hour: '', gender: 'male',
@@ -295,6 +297,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     if (mode === 'full') {
       setErrorMsg(null)
       setResult({})
+      setQuestionAskedAt(null)
       setManse(null)
       setFailedParts([])
       setMissingHint([])
@@ -324,7 +327,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     try {
       const selectedRegion = KOREA_REGIONS.find(r => r.name === form.birthPlace)
       if(mode==='full'||!requestBodyRef.current)requestBodyRef.current=JSON.stringify({
-        ...form,personalQuestion:form.personalQuestion,occupation:form.occupation||'일반인',calType,
+        ...form,personalQuestion:form.personalQuestion,occupation:form.occupation||'',calType,
         characterId:selectedChar.id,partnerInfo:isRomance?partnerForm:undefined,longitude:selectedRegion?.longitude,requestId,
       })
       const res = await fetch('/api/saju', {
@@ -352,6 +355,10 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
       const applyEvent = (parsed: Record<string, unknown>) => {
         if (parsed.requestId && parsed.requestId !== requestId) return
+        if (parsed.type === 'meta' && typeof parsed.questionAskedAt === 'string') {
+          setQuestionAskedAt(parsed.questionAskedAt)
+          return
+        }
         if (parsed.type === 'error') {
           const rawPart = parsed.part ?? parsed.scope
           const part = (rawPart === 'group' || rawPart === 'strategy' || rawPart === 'personal' || rawPart === 'fatal'
@@ -593,6 +600,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
       expectedCoreCount={12}
       pending={generating}
       statusLabel={generating ? '해석 작성 중' : genStatus === 'complete' ? '나의 해석' : '도착한 해석'}
+      referenceAt={questionAskedAt}
       disclaimer={result.disclaimer}
       onBack={leaveToInput}
       actionLabel="입력 화면으로"

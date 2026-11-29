@@ -8,10 +8,10 @@ import { PEAK_GUIDE_LABEL } from '@/lib/sajuContract'
 import type { PublicShareView } from '@/lib/readingShare'
 
 const CHARACTER_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.png',
-  doRyeong: '/characters/doryeong.png',
-  gumiho: '/characters/gumiho.png',
-  sinRyeong: '/characters/sinryeong.png',
+  baekhalma: '/characters/baekhalma.webp',
+  doRyeong: '/characters/doryeong.webp',
+  gumiho: '/characters/gumiho.webp',
+  sinRyeong: '/characters/sinryeong.webp',
 }
 const CHARACTER_COLOR: Record<string, string> = {
   baekhalma: '#8B5CF6',

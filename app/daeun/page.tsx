@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import ResultEditorial from '@/app/components/reading/ResultEditorial'
+import { daeunExample } from '@/lib/productExamples'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -15,7 +17,8 @@ interface DaeunResult {
   advice: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const HOURS = [
@@ -45,12 +48,14 @@ const SECTIONS = [
 ]
 
 export default function DaeunPage() {
+  const sample = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).get('sample') === '1', () => false)
   const [error, setError] = useState('')
   const submittingRef = useRef(false)
   const [stage, setStage] = useState<Stage>('input')
   const [result, setResult] = useState<Partial<DaeunResult>>({})
   const [calType, setCalType] = useState<'solar' | 'lunar'>('solar')
   const [form, setForm] = useState({ name: '', year: '1990', month: '1', day: '1', hour: '', gender: 'female' })
+
 
   const handleSubmit = async () => {
     if (!form.name) return
@@ -100,7 +105,7 @@ export default function DaeunPage() {
     return (
       <div className="palace-page palace-daeun min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
         <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-2 border-[#94b29c]">
-          <img src="/characters/sinryeong.png" alt="무등산 신령님" className="w-full h-full object-cover object-top" />
+          <img src="/characters/sinryeong.webp" alt="무등산 신령님" className="w-full h-full object-cover object-top" />
         </div>
         <p className="text-lg font-bold mb-2">{form.name}님의 대운 분석 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">무등산 신령님이 대운의 흐름을 살펴보고 있어요</p>
@@ -111,34 +116,38 @@ export default function DaeunPage() {
     )
   }
 
-  if (stage === 'result') {
+  if (stage === 'result' || (sample && stage === 'input')) {
+    const viewForm = sample ? { ...form, name: '가상 인물' } : form
+    const viewResult = sample ? daeunExample : result
     return (
-      <div className="palace-page palace-daeun min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-daeun editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
+          {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 대운 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
-            <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
+            <button onClick={() => sample ? window.location.assign('/daeun') : setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
             <div>
-              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{form.name}님의 대운 해설</h1>
+              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{viewForm.name}님의 대운 해설</h1>
               <p className="text-[#a7b3c3] text-xs">무등산 신령님의 분석 · {calType === 'solar' ? '양력' : '음력'}</p>
             </div>
           </div>
+          <ResultEditorial character="sinryeong" eyebrow="인생의 큰 흐름" title={`${viewForm.name}님의 대운`} description="시기별 해석을 읽고, 현재 상황과 맞는 부분을 참고하세요." />
+          <nav className="editorial-toc editorial-periods" aria-label="대운 해석 목차">{SECTIONS.filter(s => viewResult[s.key as keyof DaeunResult]).map(s => <a href={`#daeun-${s.key}`} key={s.key}>{s.title} ↗</a>)}</nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
               const content = result[s.key as keyof DaeunResult]
               if (!content) return null
               return (
-                <div key={s.key} className="rounded-lg p-4 bg-[#17202c] border border-[#344151]">
+                <div key={s.key} id={`daeun-${s.key}`} className="editorial-card scroll-mt-6 rounded-lg p-4 bg-[#17202c] border border-[#344151]">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
-                    {s.paid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-[#d4bc92]/20 text-[#d4bc92]">유료</span>}
                   </div>
                   <p className="text-[#c4cdd8] text-sm leading-relaxed">{content}</p>
                 </div>
               )
             })}
           </div>
-          <button onClick={() => setStage('input')}
+          <button onClick={() => sample ? window.location.assign('/daeun') : setStage('input')}
             className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
             다시 보기
           </button>

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './palace.css';
 @import './refinement.css';
+@import './premium.css';
 @source './';
 @source '../components';
 

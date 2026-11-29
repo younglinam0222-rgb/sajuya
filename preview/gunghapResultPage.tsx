@@ -180,7 +180,7 @@ export default function GunghapPage() {
     }
   }
 
-  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name1} character="구미호 선생" image="/characters/gumiho.png"/></div>
+  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name1} character="구미호 선생" image="/characters/gumiho.webp"/></div>
 
   if (stage === 'result') return <ReadingResult title={`${form.name1}님과 ${form.name2}님의 궁합`} subtitle={`관계 · ${form.relationship}`} character="gumiho" sections={SECTIONS.map(s=>({id:s.key,title:s.title,body:String(result[s.key as keyof GunghapResult]||'')}))} scores={[{label:'궁합 점수',value:result.score}]} onBack={()=>setStage('input')}/>
 

@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import ResultEditorial from '@/app/components/reading/ResultEditorial'
+import { gunghapExample } from '@/lib/productExamples'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -16,7 +18,8 @@ interface GunghapResult {
   advice: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const HOURS = [
@@ -119,6 +122,7 @@ function PersonForm({
 }
 
 export default function GunghapPage() {
+  const sample = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).get('sample') === '1', () => false)
   const [error, setError] = useState('')
   const submittingRef = useRef(false)
   const [stage, setStage] = useState<Stage>('input')
@@ -130,6 +134,7 @@ export default function GunghapPage() {
     name2: '', year2: '1990', month2: '1', day2: '1', hour2: '', gender2: 'male',
     relationship: '연인',
   })
+
 
   const handleChange = (key: string, val: string) => setForm(f => ({ ...f, [key]: val }))
 
@@ -181,7 +186,7 @@ export default function GunghapPage() {
     return (
       <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
         <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-2 border-[#bf94a4]">
-          <img src="/characters/gumiho.png" alt="구미호" className="w-full h-full object-cover object-top" />
+          <img src="/characters/gumiho.webp" alt="구미호" className="w-full h-full object-cover object-top" />
         </div>
         <p className="text-lg font-bold mb-2">{form.name1}님과 {form.name2}님의 궁합 분석 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">구미호 선생이 두 사람의 인연을 살펴보고 있어요</p>
@@ -192,38 +197,41 @@ export default function GunghapPage() {
     )
   }
 
-  if (stage === 'result') {
-    const score = result.score || 0
-    const scoreColor = score >= 80 ? '#94b29c' : score >= 60 ? '#c6a66d' : score >= 40 ? '#8daabc' : '#dc9292'
-
+  if (stage === 'result' || (sample && stage === 'input')) {
+    const viewForm = sample ? { ...form, name1: '가상 인물 A', name2: '가상 인물 B' } : form
+    const viewResult = sample ? gunghapExample : result
     return (
-      <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-gunghap editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
+          {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 궁합 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
-            <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
+            <button onClick={() => sample ? window.location.assign('/gunghap') : setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
             <div>
-              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{form.name1} ♥ {form.name2} 궁합</h1>
-              <p className="text-[#a7b3c3] text-xs">관계: {form.relationship} · 구미호 선생의 분석</p>
+              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{viewForm.name1} ♥ {viewForm.name2} 궁합</h1>
+              <p className="text-[#a7b3c3] text-xs">관계: {viewForm.relationship} · 구미호 선생의 분석</p>
             </div>
           </div>
 
-          {score > 0 && (
-            <div className="rounded-lg p-5 mb-4 bg-[#17202c] border border-[#344151] flex flex-col items-center">
-              <p className="text-[#a7b3c3] text-sm mb-2">궁합 점수</p>
-              <div className="text-6xl font-semibold mb-1" style={{ color: scoreColor }}>{score}</div>
-              <p className="text-[#a7b3c3] text-sm">/ 100점</p>
-              <div className="w-full h-2 bg-[#202b39] rounded-full mt-3">
-                <div className="h-full rounded-full" style={{ width: `${score}%`, background: scoreColor }} />
-              </div>
+          <ResultEditorial character="gumiho" eyebrow="두 사람의 인연" title={`${viewForm.name1} × ${viewForm.name2}`} description="서로 다른 성향을 비교하고, 관계에서 참고할 흐름을 주제별로 살펴보세요." />
+          <section className="editorial-people" aria-label="궁합 입력 정보 비교">
+            <h2>두 사람의 입력 정보</h2>
+            <div className="editorial-people-grid">
+              <div><span>나</span><strong>{viewForm.name1}</strong><small>{calType1 === 'solar' ? '양력' : '음력(평달)'} · {viewForm.year1}.{viewForm.month1}.{viewForm.day1}</small><small>태어난 시간 {HOURS.find(item => item.value === viewForm.hour1)?.label ?? '모름'}</small></div>
+              <div><span>상대</span><strong>{viewForm.name2}</strong><small>{calType2 === 'solar' ? '양력' : '음력(평달)'} · {viewForm.year2}.{viewForm.month2}.{viewForm.day2}</small><small>태어난 시간 {HOURS.find(item => item.value === viewForm.hour2)?.label ?? '모름'}</small></div>
             </div>
-          )}
-
+            <p>입력 정보 비교입니다. 원국·오행의 계산 결과나 상대의 실제 마음을 뜻하지 않습니다.</p>
+          </section>
+          <div className="editorial-summary"><span>관계 유형</span><strong>{viewForm.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
+          <nav aria-label="궁합 해석 목차" className="editorial-toc mb-4 flex flex-wrap gap-2">
+            {SECTIONS.filter(section => result[section.key as keyof GunghapResult]).map(section =>
+              <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#d8ae6a] px-3 py-2 text-sm text-[#f3d8a5]">{section.title}</a>)}
+          </nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
               const content = result[s.key as keyof GunghapResult]
               if (!content) return null
               return (
-                <div key={s.key} className="rounded-lg p-4 bg-[#17202c] border border-[#344151]">
+                <div key={s.key} id={`compat-${s.key}`} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151] scroll-mt-6">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
@@ -234,7 +242,7 @@ export default function GunghapPage() {
             })}
           </div>
 
-          <button onClick={() => setStage('input')}
+          <button onClick={() => sample ? window.location.assign('/gunghap') : setStage('input')}
             className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
             다시 보기
           </button>

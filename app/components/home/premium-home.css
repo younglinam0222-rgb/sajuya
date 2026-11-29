@@ -1,0 +1,29 @@
+/* Preserve the original home composition. Only restrained color accents are added.
+   Keep section order, sizing, spacing, carousel, copy, navigation and portrait crop
+   in home.css/refinement.css. Editorial redesign belongs to result pages. */
+.direction-b {
+  --sg-paper: #141a24;
+  --sg-ink: #f2f1ed;
+  --sg-muted: #b5bdc8;
+  --sg-line: #3c4552;
+  --sg-accent: #d0b184;
+}
+.direction-b .sg-eyebrow,
+.direction-b .sg-guide-copy > p,
+.direction-b .sg-menu-price {
+  color: #dfc49d;
+}
+.direction-b .sg-primary {
+  background: #eadcc6 !important;
+  color: #19212e !important;
+}
+.direction-b .sg-primary:hover {
+  background: #dfc49d !important;
+}
+.direction-b .sg-guide {
+  box-shadow: inset 0 0 0 1px #d0b18430;
+}
+.direction-b :is(a, button):focus-visible {
+  outline: 2px solid #dfc49d;
+  outline-offset: 4px;
+}

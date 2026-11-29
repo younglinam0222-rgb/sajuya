@@ -7,6 +7,7 @@ import { sanitizeText } from '@/lib/sajuSanitize'
 import { PEAK_GUIDE_LABEL } from '@/lib/sajuContract'
 import './results.css'
 import './approved-b.css'
+import './premium-results.css'
 
 export interface ReadingPillar {
   stem?: string; branch?: string; stemKr?: string; branchKr?: string
@@ -58,10 +59,7 @@ export function Pillars({ data }: { data: ReadingManse }) {
 
 export function Lifecycle({ items }: { items: ReadingLifecycle[] }) {
   return <div className="rr-lifecycle">
-    <div className="rr-life-chart" role="img" aria-label={items.map(item => `${item.age} ${item.score}점`).join(', ')}>
-      {items.map((item, index) => <div key={`${item.age}-${index}`}><span>{item.score}</span>
-        <div className="rr-life-track"><i style={{ height: `${Math.max(0, Math.min(100, item.score))}%` }} /></div><b>{item.age}</b></div>)}
-    </div>
+    <p className="rr-life-explain">나이대별 해석입니다. 시기별 점수는 객관적인 산식이 확인되지 않아 표시하지 않습니다.</p>
     {items.map((item, index) => <div className="rr-life-row" key={`${item.age}-${index}`}><b>{item.age}</b><span>{item.season}</span><p>{sanitizeText(item.desc)}</p></div>)}
   </div>
 }
@@ -90,12 +88,13 @@ function tone(section: ReadingSection) {
 
 export default function ReadingResult({ title, subtitle, character = 'baekhalma', characterName, quote, sections,
   scores = [], manse, notice, children, share, onBack, actionLabel = '입력 화면으로', expectedCoreCount,
-  pending = false, onReload, statusLabel = '나의 해석', disclaimer,
+  pending = false, onReload, statusLabel = '나의 해석', disclaimer, referenceAt, compact = false,
 }: {
   title: string; subtitle?: string; character?: string; characterName?: string; quote?: string
   sections: ReadingSection[]; scores?: { label: string; value?: number }[]; manse?: ReadingManse | null
   notice?: ReactNode; children?: ReactNode; share?: ReactNode; onBack?: () => void; actionLabel?: string
   expectedCoreCount?: number; pending?: boolean; onReload?: () => void; statusLabel?: string; disclaimer?: string
+  referenceAt?: string | null; compact?: boolean
 }) {
   const [large, setLarge] = useState(false)
   const core = sections.filter(section => section.core)
@@ -115,29 +114,31 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
   const normalizedCharacter = character.toLowerCase()
   const char = characterNames[normalizedCharacter] ? normalizedCharacter : 'baekhalma'
   const name = characterName || characterNames[char]
-  const scoreItems = scores.filter(score => typeof score.value === 'number' && Number.isFinite(score.value))
 
-  return <main className={`rr${large ? ' rr-large' : ''}`}>
+  return <main className={`rr${large ? ' rr-large' : ''}${compact ? ' rr-daily' : ''}`}>
     <div className="rr-inner">
       <header className="rr-top"><Link href="/">← 사주궁</Link><span>{statusLabel}</span></header>
       <div className="rr-cover">
-        <Image src={`/characters/${char}.png`} alt={name} fill sizes="(max-width: 540px) 50vw, 370px" priority />
+        <Image src={`/characters/${char}.webp`} alt={name} fill sizes="(max-width: 540px) 50vw, 370px" priority />
         <div className="rr-cover-copy"><p>{name}의 해석</p><h1>{title}</h1>{subtitle && <span>{subtitle}</span>}</div>
       </div>
       <div className="rr-content">
         {notice}
+        {referenceAt && <p className="rr-reference">질문 기준 · <time>{referenceAt}</time><span>이 시각을 기준으로 남은 기간을 해석합니다.</span></p>}
         {quote && <aside className="rr-quote"><span>오늘의 한마디</span><p>{sanitizeText(quote)}</p></aside>}
-        {scoreItems.length > 0 && <section className="rr-scores" aria-label="운세 점수">{scoreItems.map(score => <div key={score.label}>
-          <span>{score.label}</span><p><b>{score.value}</b><small> / 100</small></p>
-          <meter min={0} max={100} value={score.value} aria-label={score.label} />
-        </div>)}</section>}
+        {!compact && core.length > 0 && <section className="rr-overview" aria-label="한눈에 보는 해석 주제">
+          <div className="rr-overview-heading"><span>✦ 한눈에 보기</span><h2>이번 해석에서 읽을 이야기</h2></div>
+          <div className="rr-overview-list">{core.filter(section => Boolean(section.body)).slice(0, 3).map((section, index) =>
+            <a key={section.id} href={`#reading-${section.id}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{sanitizeText(section.title)}</strong><span aria-hidden="true">↗</span></a>)}</div>
+          <p>아래에서 사주 원국과 전체 해석을 순서대로 읽거나 목차에서 원하는 주제로 이동할 수 있습니다.</p>
+        </section>}
         {manse && <Pillars data={manse} />}
         {missing > 0 && !pending && <aside className="rr-incomplete" role="status"><strong>{count}개 중 {missing}개 해석을 아직 받지 못했어요.</strong>
           <p>누락된 항목은 저장된 결과에서 다시 확인할 수 있어요.</p>{onReload && <button onClick={onReload}>저장된 결과 다시 확인</button>}</aside>}
         <div className="rr-reading-tools"><span>{coreCount ? '기본 해석' : '해석'} {count}편</span>
           <button type="button" aria-pressed={large} onClick={() => setLarge(value => !value)}>글자 {large ? '기본으로' : '크게'} <b>가</b></button></div>
         {share}
-        {visible.length > 0 && <details className="rr-toc"><summary>해석 목차 <span>원하는 이야기로 바로 이동 ↓</span></summary>
+        {!compact && visible.length > 0 && <details className="rr-toc"><summary>해석 목차 <span>원하는 이야기로 바로 이동 ↓</span></summary>
           <nav aria-label="해석 목차">{visible.map((section, index) => <a key={section.id} href={`#reading-${section.id}`} onClick={event => {
             event.preventDefault()
             const id = `reading-${section.id}`
@@ -152,12 +153,21 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
             })
           }}><small>{label(section, index)}</small>{sanitizeText(section.title)}<span>↗</span></a>)}</nav>
         </details>}
-        <div className="rr-chapters">{visible.map((section, index) => <div key={section.id}>
+        {compact && <p className="rr-daily-intro">오늘의 한마디와 사주 원국을 먼저 확인하세요. 주제별 해석은 아래에서 선택해 읽을 수 있습니다.</p>}
+        {compact ? <details className="rr-daily-details"><summary>오늘의 상세 해석 펼쳐 보기 <span>주제별 내용 ↓</span></summary><div className="rr-chapters">{visible.map((section, index) => <div key={section.id}>
+          <section className={`rr-chapter rr-tone-${tone(section)}`} id={`reading-${section.id}`} tabIndex={-1}>
+            <div className="rr-card-meta"><span className="rr-number">{String(index + 1).padStart(2, '0')}</span></div>
+            <h2>{sanitizeText(section.title)}</h2>{section.body && <div className="rr-prose">{sanitizeText(section.body).split(/\n\n+/).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div>}
+          </section>
+        </div>)}</div></details> : <div className="rr-chapters">{visible.map((section, index) => <div key={section.id}>
           {coreCount > 0 && index === coreCount && <header className="rr-group-heading"><h2>{section.id === 'personal' ? '내가 남긴 질문' : '인생 전략 분석'}</h2><span>흐름과 조언</span></header>}
           <section className={`rr-chapter rr-tone-${tone(section)}`} id={`reading-${section.id}`} tabIndex={-1}>
             <div className="rr-card-meta"><span className="rr-number">{label(section, index)}{(!coreCount || section.core) && ` / ${String(count).padStart(2, '0')}`}</span>
               {section.category && <span className="rr-category">{sanitizeText(section.category)}</span>}</div>
-            <h2>{sanitizeText(section.title)}</h2>{section.note && <p className="rr-note">{sanitizeText(section.note)}</p>}
+            <h2>{sanitizeText(section.title)}</h2>{section.note && (section.id === 'personal'
+              ? <blockquote className="rr-question-original"><span>내가 남긴 질문</span><p>{sanitizeText(section.note)}</p></blockquote>
+              : <p className="rr-note">{sanitizeText(section.note)}</p>)}
+            {section.id === 'personal' && section.body && <p className="rr-answer-label">AI가 작성한 답변</p>}
             {section.body && <div className="rr-prose">{sanitizeText(section.body).split(/\n\n+/).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>
               {paragraph.split('\n').map((line, lineIndex, lines) => <span key={lineIndex} className={/^\s*(⚠️?|주의[:：]|조심(?:할\s*것)?[:：])/.test(line) ? 'rr-inline-warning' : undefined}>
                 {line}{lineIndex < lines.length - 1 && <br />}</span>)}</p>)}</div>}
@@ -165,7 +175,7 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
             {section.core && !section.body && !section.content && <div className="rr-missing"><strong>{pending ? '해석을 작성하고 있어요.' : '이 항목을 아직 받지 못했어요.'}</strong>
               <p>{pending ? '도착하는 내용부터 차례로 보여드릴게요.' : '받은 해석은 계속 읽을 수 있어요. 같은 요청을 다시 확인해주세요.'}</p></div>}
           </section>
-        </div>)}</div>
+        </div>)}</div>}
         <footer className="rr-footer">
           {children}{onBack && <button type="button" onClick={onBack}>{actionLabel} ↗</button>}
           <Link href="/">다른 이야기 둘러보기 →</Link>

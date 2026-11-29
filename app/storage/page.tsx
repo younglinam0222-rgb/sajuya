@@ -23,10 +23,10 @@ const CHAR_NAMES: Record<string, string> = {
   sinRyeong: '무등산 신령님',
 }
 const CHAR_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.png',
-  doRyeong: '/characters/doryeong.png',
-  gumiho: '/characters/gumiho.png',
-  sinRyeong: '/characters/sinryeong.png',
+  baekhalma: '/characters/baekhalma.webp',
+  doRyeong: '/characters/doryeong.webp',
+  gumiho: '/characters/gumiho.webp',
+  sinRyeong: '/characters/sinryeong.webp',
 }
 const CHAR_COLOR: Record<string, string> = {
   baekhalma: '#c6a66d',

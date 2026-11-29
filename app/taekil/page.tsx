@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import ResultEditorial from '@/app/components/reading/ResultEditorial'
+import { taekilExample } from '@/lib/productExamples'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -21,7 +23,8 @@ interface TaekilResult {
   warning: string
 }
 
-const YEARS = Array.from({ length: 80 }, (_, i) => 2005 - i)
+import { birthYearOptions } from '@/lib/birthYears'
+const YEARS = birthYearOptions()
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const currentYear = new Date().getFullYear()
@@ -37,6 +40,7 @@ const EVENT_TYPES = [
 ]
 
 export default function TaekilPage() {
+  const sample = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).get('sample') === '1', () => false)
   const [error, setError] = useState('')
   const submittingRef = useRef(false)
   const [stage, setStage] = useState<Stage>('input')
@@ -46,6 +50,7 @@ export default function TaekilPage() {
     name: '', year: '1990', month: '1', day: '1', gender: 'female',
     eventType: '결혼', targetYear: String(currentYear), targetMonth: String(new Date().getMonth() + 1),
   })
+
 
   const handleSubmit = async () => {
     if (!form.name) return
@@ -104,33 +109,37 @@ export default function TaekilPage() {
     )
   }
 
-  if (stage === 'result') {
+  if (stage === 'result' || (sample && stage === 'input')) {
+    const viewForm = sample ? { ...form, name: '가상 인물', eventType: '가상 행사' } : form
+    const viewResult = sample ? taekilExample : result
     const bestDates = [
-      { data: result.best1, rank: 1 },
-      { data: result.best2, rank: 2 },
-      { data: result.best3, rank: 3 },
+      { data: viewResult.best1, rank: 1 },
+      { data: viewResult.best2, rank: 2 },
+      { data: viewResult.best3, rank: 3 },
     ]
     const rankColors = ['#c6a66d', '#a7b3c3', '#CD7C3A']
-    const rankLabels = ['최길일 🥇', '2위 🥈', '3위 🥉']
+    const rankLabels = ['후보 1', '후보 2', '후보 3']
 
     return (
-      <div className="palace-page palace-taekil min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-taekil editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
+          {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 택일 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
-            <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
+            <button onClick={() => sample ? window.location.assign('/taekil') : setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
             <div>
-              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{form.name}님의 {form.eventType} 길일</h1>
-              <p className="text-[#a7b3c3] text-xs">{form.targetYear}년 {form.targetMonth}월 · {calType === 'solar' ? '양력' : '음력'}</p>
+              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{viewForm.name}님의 {viewForm.eventType} 길일</h1>
+              <p className="text-[#a7b3c3] text-xs">{viewForm.targetYear}년 {viewForm.targetMonth}월 · {calType === 'solar' ? '양력' : '음력'}</p>
             </div>
           </div>
 
-          {result.intro && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+          <ResultEditorial character="doryeong" eyebrow="중요한 날의 선택" title={`${viewForm.eventType} 날짜 비교`} description="추천 후보와 그 근거를 나란히 확인한 후, 현실 일정과 함께 결정하세요." />
+          {viewResult.intro && (
+            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
               <div className="flex items-center gap-2 mb-2">
                 <span>✨</span>
                 <span className="font-bold text-sm text-[#d4bc92]">택일 총평</span>
               </div>
-              <p className="text-[#c4cdd8] text-sm leading-relaxed">{result.intro}</p>
+              <p className="text-[#c4cdd8] text-sm leading-relaxed">{viewResult.intro}</p>
             </div>
           )}
 
@@ -138,50 +147,50 @@ export default function TaekilPage() {
             {bestDates.map(({ data, rank }) => {
               if (!data) return null
               return (
-                <div key={rank} className="rounded-lg p-4 bg-[#17202c]"
+                <details key={rank} open={rank === 1} className="editorial-date rounded-lg p-4 bg-[#17202c]"
                   style={{ border: `1px solid ${rankColors[rank - 1]}50` }}>
-                  <div className="flex items-center gap-2 mb-2">
+                  <summary className="cursor-pointer min-h-11">
                     <span className="font-bold text-sm" style={{ color: rankColors[rank - 1] }}>{rankLabels[rank - 1]}</span>
-                  </div>
-                  <p className="font-bold text-base mb-1 text-white">{data.date}</p>
-                  <p className="text-[#a7b3c3] text-xs mb-2">⏰ {data.time}</p>
-                  <p className="text-[#c4cdd8] text-sm leading-relaxed">{data.reason}</p>
-                </div>
+                    <span className="block font-bold text-base mt-2 text-white">{data.date}</span>
+                    <span className="block text-xs mt-1 text-[#a7b3c3]">⏰ {data.time} · 근거 보기 ▾</span>
+                  </summary>
+                  <p className="text-[#c4cdd8] text-sm leading-relaxed mt-3 border-t border-[#d8ae6a]/40 pt-3">{data.reason}</p>
+                </details>
               )
             })}
           </div>
 
-          {result.avoid && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-red-900/30">
+          {viewResult.avoid && (
+            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#17202c] border border-red-900/30">
               <div className="flex items-center gap-2 mb-2">
                 <span>🚫</span>
                 <span className="font-bold text-sm text-red-400">피해야 할 날</span>
               </div>
-              <p className="text-[#c4cdd8] text-sm leading-relaxed">{result.avoid}</p>
+              <p className="text-[#c4cdd8] text-sm leading-relaxed">{viewResult.avoid}</p>
             </div>
           )}
 
-          {result.preparation && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+          {viewResult.preparation && (
+            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
               <div className="flex items-center gap-2 mb-2">
                 <span>📋</span>
                 <span className="font-bold text-sm text-[#8daabc]">준비사항</span>
               </div>
-              <p className="text-[#c4cdd8] text-sm leading-relaxed">{result.preparation}</p>
+              <p className="text-[#c4cdd8] text-sm leading-relaxed">{viewResult.preparation}</p>
             </div>
           )}
 
-          {result.warning && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+          {viewResult.warning && (
+            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
               <div className="flex items-center gap-2 mb-2">
                 <span>⚠️</span>
                 <span className="font-bold text-sm text-red-400">조심할 것들</span>
               </div>
-              <p className="text-[#c4cdd8] text-sm leading-relaxed">{result.warning}</p>
+              <p className="text-[#c4cdd8] text-sm leading-relaxed">{viewResult.warning}</p>
             </div>
           )}
 
-          <button onClick={() => setStage('input')}
+          <button onClick={() => sample ? window.location.assign('/taekil') : setStage('input')}
             className="w-full mt-3 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
             다시 보기
           </button>
