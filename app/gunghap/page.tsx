@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Link from 'next/link'
+import ResultEditorial from '@/app/components/reading/ResultEditorial'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -195,7 +196,7 @@ export default function GunghapPage() {
 
   if (stage === 'result') {
     return (
-      <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-gunghap editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
           <div className="flex items-center gap-3 mb-6">
             <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
@@ -205,7 +206,9 @@ export default function GunghapPage() {
             </div>
           </div>
 
-          <nav aria-label="궁합 해석 목차" className="mb-4 flex flex-wrap gap-2">
+          <ResultEditorial character="gumiho" eyebrow="두 사람의 인연" title={`${form.name1} × ${form.name2}`} description="서로 다른 성향을 비교하고, 관계에서 참고할 흐름을 주제별로 살펴보세요." />
+          <div className="editorial-summary"><span>관계 유형</span><strong>{form.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
+          <nav aria-label="궁합 해석 목차" className="editorial-toc mb-4 flex flex-wrap gap-2">
             {SECTIONS.filter(section => result[section.key as keyof GunghapResult]).map(section =>
               <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#d8ae6a] px-3 py-2 text-sm text-[#f3d8a5]">{section.title}</a>)}
           </nav>
@@ -214,7 +217,7 @@ export default function GunghapPage() {
               const content = result[s.key as keyof GunghapResult]
               if (!content) return null
               return (
-                <div key={s.key} id={`compat-${s.key}`} className="rounded-lg p-4 bg-[#17202c] border border-[#344151] scroll-mt-6">
+                <div key={s.key} id={`compat-${s.key}`} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151] scroll-mt-6">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
