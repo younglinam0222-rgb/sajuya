@@ -207,6 +207,14 @@ export default function GunghapPage() {
           </div>
 
           <ResultEditorial character="gumiho" eyebrow="두 사람의 인연" title={`${form.name1} × ${form.name2}`} description="서로 다른 성향을 비교하고, 관계에서 참고할 흐름을 주제별로 살펴보세요." />
+          <section className="editorial-people" aria-label="궁합 입력 정보 비교">
+            <h2>두 사람의 입력 정보</h2>
+            <div className="editorial-people-grid">
+              <div><span>나</span><strong>{form.name1}</strong><small>{calType1 === 'solar' ? '양력' : '음력(평달)'} · {form.year1}.{form.month1}.{form.day1}</small><small>태어난 시간 {HOURS.find(item => item.value === form.hour1)?.label ?? '모름'}</small></div>
+              <div><span>상대</span><strong>{form.name2}</strong><small>{calType2 === 'solar' ? '양력' : '음력(평달)'} · {form.year2}.{form.month2}.{form.day2}</small><small>태어난 시간 {HOURS.find(item => item.value === form.hour2)?.label ?? '모름'}</small></div>
+            </div>
+            <p>입력 정보 비교입니다. 원국·오행의 계산 결과나 상대의 실제 마음을 뜻하지 않습니다.</p>
+          </section>
           <div className="editorial-summary"><span>관계 유형</span><strong>{form.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
           <nav aria-label="궁합 해석 목차" className="editorial-toc mb-4 flex flex-wrap gap-2">
             {SECTIONS.filter(section => result[section.key as keyof GunghapResult]).map(section =>
