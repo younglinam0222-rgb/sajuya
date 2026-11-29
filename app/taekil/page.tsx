@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Link from 'next/link'
+import ResultEditorial from '@/app/components/reading/ResultEditorial'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -115,7 +116,7 @@ export default function TaekilPage() {
     const rankLabels = ['최길일 🥇', '2위 🥈', '3위 🥉']
 
     return (
-      <div className="palace-page palace-taekil min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-taekil editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
           <div className="flex items-center gap-3 mb-6">
             <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
@@ -125,8 +126,9 @@ export default function TaekilPage() {
             </div>
           </div>
 
+          <ResultEditorial character="doryeong" eyebrow="중요한 날의 선택" title={`${form.eventType} 날짜 비교`} description="추천 후보와 그 근거를 나란히 확인한 후, 현실 일정과 함께 결정하세요." />
           {result.intro && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
               <div className="flex items-center gap-2 mb-2">
                 <span>✨</span>
                 <span className="font-bold text-sm text-[#d4bc92]">택일 총평</span>
@@ -139,7 +141,7 @@ export default function TaekilPage() {
             {bestDates.map(({ data, rank }) => {
               if (!data) return null
               return (
-                <details key={rank} className="rounded-lg p-4 bg-[#17202c]"
+                <details key={rank} className="editorial-date rounded-lg p-4 bg-[#17202c]"
                   style={{ border: `1px solid ${rankColors[rank - 1]}50` }}>
                   <summary className="cursor-pointer min-h-11">
                     <span className="font-bold text-sm" style={{ color: rankColors[rank - 1] }}>{rankLabels[rank - 1]}</span>
@@ -153,7 +155,7 @@ export default function TaekilPage() {
           </div>
 
           {result.avoid && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-red-900/30">
+            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#17202c] border border-red-900/30">
               <div className="flex items-center gap-2 mb-2">
                 <span>🚫</span>
                 <span className="font-bold text-sm text-red-400">피해야 할 날</span>
@@ -163,7 +165,7 @@ export default function TaekilPage() {
           )}
 
           {result.preparation && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
               <div className="flex items-center gap-2 mb-2">
                 <span>📋</span>
                 <span className="font-bold text-sm text-[#8daabc]">준비사항</span>
@@ -173,7 +175,7 @@ export default function TaekilPage() {
           )}
 
           {result.warning && (
-            <div className="rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
               <div className="flex items-center gap-2 mb-2">
                 <span>⚠️</span>
                 <span className="font-bold text-sm text-red-400">조심할 것들</span>
