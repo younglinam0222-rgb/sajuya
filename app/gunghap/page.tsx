@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import ResultEditorial from '@/app/components/reading/ResultEditorial'
+import { gunghapExample } from '@/lib/productExamples'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -121,6 +122,7 @@ function PersonForm({
 }
 
 export default function GunghapPage() {
+  const sample = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).get('sample') === '1', () => false)
   const [error, setError] = useState('')
   const submittingRef = useRef(false)
   const [stage, setStage] = useState<Stage>('input')
@@ -132,6 +134,7 @@ export default function GunghapPage() {
     name2: '', year2: '1990', month2: '1', day2: '1', hour2: '', gender2: 'male',
     relationship: '연인',
   })
+
 
   const handleChange = (key: string, val: string) => setForm(f => ({ ...f, [key]: val }))
 
@@ -194,28 +197,31 @@ export default function GunghapPage() {
     )
   }
 
-  if (stage === 'result') {
+  if (stage === 'result' || (sample && stage === 'input')) {
+    const viewForm = sample ? { ...form, name1: '가상 인물 A', name2: '가상 인물 B' } : form
+    const viewResult = sample ? gunghapExample : result
     return (
       <div className="palace-page palace-gunghap editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
+          {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 궁합 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
-            <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
+            <button onClick={() => sample ? window.location.assign('/gunghap') : setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
             <div>
-              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{form.name1} ♥ {form.name2} 궁합</h1>
-              <p className="text-[#a7b3c3] text-xs">관계: {form.relationship} · 구미호 선생의 분석</p>
+              <h1 className="[font-family:var(--palace-serif)] text-lg font-bold">{viewForm.name1} ♥ {viewForm.name2} 궁합</h1>
+              <p className="text-[#a7b3c3] text-xs">관계: {viewForm.relationship} · 구미호 선생의 분석</p>
             </div>
           </div>
 
-          <ResultEditorial character="gumiho" eyebrow="두 사람의 인연" title={`${form.name1} × ${form.name2}`} description="서로 다른 성향을 비교하고, 관계에서 참고할 흐름을 주제별로 살펴보세요." />
+          <ResultEditorial character="gumiho" eyebrow="두 사람의 인연" title={`${viewForm.name1} × ${viewForm.name2}`} description="서로 다른 성향을 비교하고, 관계에서 참고할 흐름을 주제별로 살펴보세요." />
           <section className="editorial-people" aria-label="궁합 입력 정보 비교">
             <h2>두 사람의 입력 정보</h2>
             <div className="editorial-people-grid">
-              <div><span>나</span><strong>{form.name1}</strong><small>{calType1 === 'solar' ? '양력' : '음력(평달)'} · {form.year1}.{form.month1}.{form.day1}</small><small>태어난 시간 {HOURS.find(item => item.value === form.hour1)?.label ?? '모름'}</small></div>
-              <div><span>상대</span><strong>{form.name2}</strong><small>{calType2 === 'solar' ? '양력' : '음력(평달)'} · {form.year2}.{form.month2}.{form.day2}</small><small>태어난 시간 {HOURS.find(item => item.value === form.hour2)?.label ?? '모름'}</small></div>
+              <div><span>나</span><strong>{viewForm.name1}</strong><small>{calType1 === 'solar' ? '양력' : '음력(평달)'} · {viewForm.year1}.{viewForm.month1}.{viewForm.day1}</small><small>태어난 시간 {HOURS.find(item => item.value === viewForm.hour1)?.label ?? '모름'}</small></div>
+              <div><span>상대</span><strong>{viewForm.name2}</strong><small>{calType2 === 'solar' ? '양력' : '음력(평달)'} · {viewForm.year2}.{viewForm.month2}.{viewForm.day2}</small><small>태어난 시간 {HOURS.find(item => item.value === viewForm.hour2)?.label ?? '모름'}</small></div>
             </div>
             <p>입력 정보 비교입니다. 원국·오행의 계산 결과나 상대의 실제 마음을 뜻하지 않습니다.</p>
           </section>
-          <div className="editorial-summary"><span>관계 유형</span><strong>{form.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
+          <div className="editorial-summary"><span>관계 유형</span><strong>{viewForm.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
           <nav aria-label="궁합 해석 목차" className="editorial-toc mb-4 flex flex-wrap gap-2">
             {SECTIONS.filter(section => result[section.key as keyof GunghapResult]).map(section =>
               <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#d8ae6a] px-3 py-2 text-sm text-[#f3d8a5]">{section.title}</a>)}
@@ -236,7 +242,7 @@ export default function GunghapPage() {
             })}
           </div>
 
-          <button onClick={() => setStage('input')}
+          <button onClick={() => sample ? window.location.assign('/gunghap') : setStage('input')}
             className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
             다시 보기
           </button>
