@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Link from 'next/link'
+import ResultEditorial from '@/app/components/reading/ResultEditorial'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -114,7 +115,7 @@ export default function DaeunPage() {
 
   if (stage === 'result') {
     return (
-      <div className="palace-page palace-daeun min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-daeun editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
           <div className="flex items-center gap-3 mb-6">
             <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
@@ -123,12 +124,13 @@ export default function DaeunPage() {
               <p className="text-[#a7b3c3] text-xs">무등산 신령님의 분석 · {calType === 'solar' ? '양력' : '음력'}</p>
             </div>
           </div>
+          <ResultEditorial character="sinryeong" eyebrow="인생의 큰 흐름" title={`${form.name}님의 대운`} description="시기별 해석을 읽고, 현재 상황과 맞는 부분을 참고하세요." />
           <div className="space-y-3">
             {SECTIONS.map(s => {
               const content = result[s.key as keyof DaeunResult]
               if (!content) return null
               return (
-                <div key={s.key} className="rounded-lg p-4 bg-[#17202c] border border-[#344151]">
+                <div key={s.key} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151]">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
