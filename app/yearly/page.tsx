@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Link from 'next/link'
+import ResultEditorial from '@/app/components/reading/ResultEditorial'
 
 type Stage = 'input' | 'loading' | 'result'
 
@@ -103,7 +104,7 @@ export default function YearlyPage() {
 
   if (stage === 'result') {
     return (
-      <div className="palace-page palace-yearly min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-yearly editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
           <div className="flex items-center gap-3 mb-6">
             <button onClick={() => setStage('input')} className="text-[#a7b3c3] text-xl">←</button>
@@ -113,12 +114,13 @@ export default function YearlyPage() {
             </div>
           </div>
 
+          <ResultEditorial character="doryeong" eyebrow="연간 흐름" title={`${form.targetYear}년의 이야기`} description="연간 해석을 주제별로 나누어 읽고, 실제 계획과 함께 검토하세요." />
           <div className="space-y-3">
             {SECTIONS.map(s => {
               const content = result[s.key as keyof YearlyResult]
               if (!content) return null
               return (
-                <div key={s.key} className="rounded-lg p-4 bg-[#17202c] border border-[#344151]">
+                <div key={s.key} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151]">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
