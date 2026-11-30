@@ -17,10 +17,10 @@ interface SavedProfile { form?:ViewForm; saju?:ViewManse }
 interface SajuTitle { id: string; category?: string; title: string; teaser: string; is_free: boolean; content: string }
 
 const CHARACTER_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.webp',
-  doRyeong:  '/characters/doryeong.webp',
-  gumiho:    '/characters/gumiho.webp',
-  sinRyeong: '/characters/sinryeong.webp',
+  baekhalma: '/characters/portraits-v2/baekhalma.webp',
+  doRyeong:  '/characters/portraits-v2/doryeong.webp',
+  gumiho:    '/characters/portraits-v2/gumiho.webp',
+  sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHARACTER_NAMES: Record<string, string> = {
   baekhalma: '건물주 백할매',
@@ -122,7 +122,7 @@ function ResultPageContent() {
     return () => controller.abort()
   }, [fetchReading, authStatus])
 
-  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/baekhalma.webp'
+  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/portraits-v2/baekhalma.webp'
   const charName  = CHARACTER_NAMES[characterId] ?? characterId
   const resultLogin = contentNoticeHref(`/result/${shareId}`)
 
@@ -218,7 +218,7 @@ function ResultPageContent() {
     onReload={reloadReading}
     share={canShare ? <ReadingShareActions
       shareId={shareId}
-      title={formInfo?.name ? `${formInfo.name}님의 사주 풀이` : '사주궁 풀이'}
+      title={formInfo?.name ? `${formInfo.name}님의 사주 풀이` : '사주보살 풀이'}
       description={`${charName}이 본 해석입니다. 생년월일과 선택 질문은 공유에 넣지 않습니다.`}
       imagePath={charImg}
     /> : undefined}

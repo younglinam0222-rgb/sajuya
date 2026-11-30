@@ -186,7 +186,7 @@ export const CHARACTERS: Record<string, Character> = {
     name: '건물주 백할매',
     title: '부와 운명의 관리자',
     description: '수백 년을 살아온 건물주 백할매. 팩폭 뒤에 숨겨진 따뜻함.',
-    image: '/characters/baekhalma.webp',
+    image: '/characters/portraits-v2/baekhalma.webp',
     systemPrompt: BAEKHALMA_PROMPT,
     sections: [
       { id: 'energy', title: '🔥 지금 니 에너지 상태', free: true },
@@ -215,7 +215,7 @@ export const CHARACTERS: Record<string, Character> = {
     name: '근본도령',
     title: '사주의 근본을 꿰뚫는 자',
     description: '다정한 형처럼, 솔직한 오빠처럼. 복잡한 사주를 쉽게 풀어줘.',
-    image: '/characters/doryeong.webp',
+    image: '/characters/portraits-v2/doryeong.webp',
     systemPrompt: DORYEONG_PROMPT,
     sections: [
       { id: 'daymaster', title: '🌟 너라는 사람 (일간 분석)', free: true },
@@ -244,7 +244,7 @@ export const CHARACTERS: Record<string, Character> = {
     name: '구미호 선생',
     title: '연애와 인연의 지배자',
     description: '천 년의 연애 경험. 요염한 독설 뒤에 진심 어린 조언.',
-    image: '/characters/gumiho.webp',
+    image: '/characters/portraits-v2/gumiho.webp',
     systemPrompt: GUMIHO_PROMPT,
     sections: [
       { id: 'loveStyle', title: '💋 연애 스타일', free: true },
@@ -273,7 +273,7 @@ export const CHARACTERS: Record<string, Character> = {
     name: '무등산 신령님',
     title: '대운과 생애를 주관하는 자',
     description: '수천 년의 수련. 인생의 큰 흐름을 묵직하게 짚어준다.',
-    image: '/characters/sinryeong.webp',
+    image: '/characters/portraits-v2/sinryeong.webp',
     systemPrompt: SINRYEONG_PROMPT,
     sections: [
       { id: 'bigPicture', title: '🌌 인생의 큰 그림', free: true },

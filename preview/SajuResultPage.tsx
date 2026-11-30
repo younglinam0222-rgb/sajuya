@@ -16,10 +16,10 @@ interface Section { id: string; emoji: string; title: string; body: string }
 interface SajuTitle { id: string; category?: string; title: string; teaser: string; is_free: boolean; content: string }
 
 const CHARACTER_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.webp',
-  doRyeong:  '/characters/doryeong.webp',
-  gumiho:    '/characters/gumiho.webp',
-  sinRyeong: '/characters/sinryeong.webp',
+  baekhalma: '/characters/portraits-v2/baekhalma.webp',
+  doRyeong:  '/characters/portraits-v2/doryeong.webp',
+  gumiho:    '/characters/portraits-v2/gumiho.webp',
+  sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHARACTER_COLOR: Record<string, string> = {
   baekhalma: '#C6A66D',
@@ -202,7 +202,7 @@ export default function ResultPage() {
     }
   }
 
-  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/baekhalma.webp'
+  const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/portraits-v2/baekhalma.webp'
   const charColor = CHARACTER_COLOR[characterId] ?? '#C6A66D'
   const charName  = CHARACTER_NAMES[characterId] ?? characterId
 
@@ -215,12 +215,12 @@ export default function ResultPage() {
     setShareError('')
     setSharing(true)
     const url   = window.location.href
-    const title = formInfo ? `${formInfo.name}님의 사주팔자 풀이` : '사주궁 풀이 결과'
+    const title = formInfo ? `${formInfo.name}님의 사주팔자 풀이` : '사주보살 풀이 결과'
     const desc  = `${charName}이 직접 본 사주 결과 — 지금 확인해보세요`
     const imageUrl = `${window.location.origin}${charImg}`
     const diag = getKakaoDiagnostics()
     console.log(JSON.stringify({
-      tag: '사주궁:kakao',
+      tag: '사주보살:kakao',
       event: 'share_attempt',
       ...diag,
       imageHost: (() => { try { return new URL(imageUrl).host } catch { return 'invalid' } })(),
@@ -228,7 +228,7 @@ export default function ResultPage() {
 
     const ready = await ensureKakaoReady()
     if (!ready.ok) {
-      console.error(JSON.stringify({ tag: '사주궁:kakao', event: 'share_not_ready', reason: ready.reason, ...getKakaoDiagnostics() }))
+      console.error(JSON.stringify({ tag: '사주보살:kakao', event: 'share_not_ready', reason: ready.reason, ...getKakaoDiagnostics() }))
       setShareError(KAKAO_READY_MESSAGE[ready.reason])
       setSharing(false)
       return
@@ -247,7 +247,7 @@ export default function ResultPage() {
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e)
       console.error(JSON.stringify({
-        tag: '사주궁:kakao',
+        tag: '사주보살:kakao',
         event: 'share_send_failed',
         err: message,
         ...getKakaoDiagnostics(),

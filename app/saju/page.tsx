@@ -42,10 +42,10 @@ const MARITAL_STATUSES = ['미혼(솔로)', '연애중', '기혼', '이혼/사�
 const QUESTION_INTENTS = ['인생 전반', '돈/재물', '연애/결혼', '직업/진로', '건강']
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/baekhalma.webp', desc: '팩폭 재물 전문', color: '#8B5CF6' },
-  { id: 'doRyeong',  name: '근본도령',       img: '/characters/doryeong.webp',  desc: '다정한 종합 분석', color: '#3B82F6' },
-  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/gumiho.webp',    desc: '연애 궁합 전문',  color: '#EC4899' },
-  { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/sinryeong.webp', desc: '대운 인생 전문',  color: '#10B981' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', desc: '팩폭 재물 전문', color: '#8B5CF6' },
+  { id: 'doRyeong',  name: '근본도령',       img: '/characters/portraits-v2/doryeong.webp',  desc: '다정한 종합 분석', color: '#3B82F6' },
+  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/portraits-v2/gumiho.webp',    desc: '연애 궁합 전문',  color: '#EC4899' },
+  { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/portraits-v2/sinryeong.webp', desc: '대운 인생 전문',  color: '#10B981' },
 ]
 
 // ✅ 신규: 전략 결과 맨 아래에 캐릭터별로 다르게 붙는 마무리 한마디 라벨
@@ -189,7 +189,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
   const clientLog = (event: string, extra: Record<string, unknown> = {}) => {
     console.log(JSON.stringify({
-      tag: '사주궁:client',
+      tag: '사주보살:client',
       requestId: requestIdRef.current,
       event,
       ...extra,
@@ -264,7 +264,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
       if ((e as { name?: string }).name === 'AbortError') return
       if (requestIdRef.current !== requestId) return
       console.error(JSON.stringify({
-        tag: '사주궁:client',
+        tag: '사주보살:client',
         requestId,
         event: 'save_failed',
         err: e instanceof Error ? e.message : String(e),
@@ -371,7 +371,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
             retryable: parsed.retryable !== false,
           }
           setFailedParts(prev => [...prev, failed])
-          console.error('[사주궁] 부분 오류 이벤트', failed.message, {
+          console.error('[사주보살] 부분 오류 이벤트', failed.message, {
             part,
             groupIndex: failed.groupIndex,
             code: parsed.code ?? null,

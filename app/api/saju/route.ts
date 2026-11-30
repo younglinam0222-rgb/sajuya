@@ -533,7 +533,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
 
     const trimmedPersonalQ = typeof personalQuestion === 'string' ? personalQuestion.trim().slice(0, 200) : ''
     console.log(JSON.stringify({
-      tag: '사주궁:personal',
+      tag: '사주보살:personal',
       phase: 'request',
       requestId,
       hasPersonalQuestion: trimmedPersonalQ.length > 0,
@@ -609,7 +609,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
           await recordUsage(String(params.model), res.usage)
           const stopReason = res.stop_reason
           console.log(JSON.stringify({
-            tag: '사주궁',
+            tag: '사주보살',
             requestId,
             call: label,
             attempt,
@@ -638,7 +638,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
           if (workAbort.signal.aborted) throw e
           lastKind = classifyError(e)
           console.error(JSON.stringify({
-            tag: '사주궁',
+            tag: '사주보살',
             requestId,
             call: label,
             attempt,
@@ -813,7 +813,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
                   },
                 })
                 console.log(JSON.stringify({
-                  tag: '사주궁:personal',
+                  tag: '사주보살:personal',
                   phase: 'event_sent',
                   requestId,
                   answerChars: typeof result.answer === 'string' ? result.answer.length : 0,
@@ -857,7 +857,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
 
   } catch (e) {
     console.error(JSON.stringify({
-      tag: '사주궁',
+      tag: '사주보살',
       phase: 'setup',
       err: e instanceof Error ? e.message : String(e),
     }))

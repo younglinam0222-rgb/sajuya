@@ -83,7 +83,7 @@ function PayPageContent() {
 
       await widgetsRef.current.requestPayment({
         orderId,
-        orderName: order?.orderName ?? '사주궁',
+        orderName: order?.orderName ?? '사주보살',
         successUrl: `${window.location.origin}/pay/success`,
         failUrl: `${window.location.origin}/pay/fail`,
         customerEmail: session?.user?.email ?? undefined,

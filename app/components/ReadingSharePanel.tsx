@@ -87,14 +87,14 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
         content: {
           title: card.title,
           description: card.description,
-          imageUrl: `${window.location.origin}/characters/baekhalma.webp`,
+          imageUrl: `${window.location.origin}/characters/portraits-v2/baekhalma.webp`,
           link: { mobileWebUrl: publicUrl, webUrl: publicUrl },
         },
         buttons: [{ title: '풀이 보기', link: { mobileWebUrl: publicUrl, webUrl: publicUrl } }],
       })
     } catch (e) {
       setError(e instanceof Error ? e.message : '카카오 공유에 실패했어요.')
-      console.error(JSON.stringify({ tag: '사주궁:kakao', event: 'share_send_failed', ...getKakaoDiagnostics() }))
+      console.error(JSON.stringify({ tag: '사주보살:kakao', event: 'share_send_failed', ...getKakaoDiagnostics() }))
     }
   }
 

@@ -15,7 +15,7 @@ export default function Footer({ clearance = true }: { clearance?: boolean } = {
           의료·법률·재정 판단을 대체하지 않으며, 만 14세 이상 이용 가능합니다.<br />
           문의: sajuya.help@gmail.com
         </p>
-        <p className="text-center text-xs text-slate-400 mt-2">© {new Date().getFullYear()} 사주궁</p>
+        <p className="text-center text-xs text-slate-400 mt-2">© {new Date().getFullYear()} 사주보살</p>
       </div>
     </footer>
   )

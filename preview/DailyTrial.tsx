@@ -27,10 +27,10 @@ const MONTHS  = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS    = Array.from({ length: 31 }, (_, i) => i + 1)
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/baekhalma.webp', color: '#C6A66D', desc: '직설 팩폭' },
-  { id: 'doRyeong',  name: '근본도령',      img: '/characters/doryeong.webp',  color: '#80A5C4', desc: '다정 분석' },
-  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/gumiho.webp',    color: '#C18C9D', desc: '감성 운세' },
-  { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/sinryeong.webp', color: '#8BAB98', desc: '묵직 판결' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', color: '#C6A66D', desc: '직설 팩폭' },
+  { id: 'doRyeong',  name: '근본도령',      img: '/characters/portraits-v2/doryeong.webp',  color: '#80A5C4', desc: '다정 분석' },
+  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/portraits-v2/gumiho.webp',    color: '#C18C9D', desc: '감성 운세' },
+  { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/portraits-v2/sinryeong.webp', color: '#8BAB98', desc: '묵직 판결' },
 ]
 
 const ELEMENT_COLORS: Record<string, string> = { '木':'#4ade80','火':'#f87171','土':'#fbbf24','金':'#d1d5db','水':'#60a5fa' }
@@ -309,7 +309,7 @@ export default function DailyPage() {
     }
   }
 
-  if(!session)return <div className="trial-notice"><Link href="/">← 홈으로</Link><p>처음 만나는 사주궁</p><h1>일일운세 첫 1회 무료</h1><p>가입 계정당 최초 한 번 제공됩니다.<br/>받은 결과는 추가 차감 없이 다시 볼 수 있어요.</p><button onClick={()=>signIn('kakao')}>카카오 예시 로그인</button><button onClick={()=>signIn('naver')}>네이버 예시 로그인</button><small>비공개 샘플의 가상 로그인입니다.</small></div>
+  if(!session)return <div className="trial-notice"><Link href="/">← 홈으로</Link><p>처음 만나는 사주보살</p><h1>일일운세 첫 1회 무료</h1><p>가입 계정당 최초 한 번 제공됩니다.<br/>받은 결과는 추가 차감 없이 다시 볼 수 있어요.</p><button onClick={()=>signIn('kakao')}>카카오 예시 로그인</button><button onClick={()=>signIn('naver')}>네이버 예시 로그인</button><small>비공개 샘플의 가상 로그인입니다.</small></div>
   if(stage==='input'&&trial)return <div className="trial-notice"><Link href="/">← 홈으로</Link><p>무료 체험 완료</p><h1>첫 운세를 확인하셨네요</h1><p>무료 체험은 계정당 최초 1회입니다.<br/>다음 날이나 다른 신령을 선택해도 다시 지급되지 않아요.</p><button onClick={()=>{setManse(trial.manse);setResult(trial.result);setSelectedChar(CHARACTERS.find(c=>c.id===trial.characterId)??CHARACTERS[0]);setStage('result')}}>저장된 결과 다시 보기</button><div className="trial-price"><b>추가 일일운세 이용권 준비 중</b><p>가격이 정해지면 안내해드릴게요.<br/>이 화면에서는 결제나 추가 생성이 발생하지 않습니다.</p></div></div>
 
   if (stage === 'loading') return <LoadingScreen name={form.name} character={selectedChar} />

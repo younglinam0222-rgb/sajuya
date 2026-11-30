@@ -1,4 +1,4 @@
-export const SITE_NAME = '사주궁'
+export const SITE_NAME = '사주보살'
 export const SUPPORT_EMAIL = 'sajuya.help@gmail.com'
 export const COPYRIGHT_YEAR = 2026
 export const COPYRIGHT_LINE = `© ${COPYRIGHT_YEAR} ${SITE_NAME}`

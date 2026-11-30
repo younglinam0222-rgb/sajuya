@@ -23,10 +23,10 @@ const CHAR_NAMES: Record<string, string> = {
   sinRyeong: '무등산 신령님',
 }
 const CHAR_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.webp',
-  doRyeong: '/characters/doryeong.webp',
-  gumiho: '/characters/gumiho.webp',
-  sinRyeong: '/characters/sinryeong.webp',
+  baekhalma: '/characters/portraits-v2/baekhalma.webp',
+  doRyeong: '/characters/portraits-v2/doryeong.webp',
+  gumiho: '/characters/portraits-v2/gumiho.webp',
+  sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHAR_COLOR: Record<string, string> = {
   baekhalma: '#c6a66d',
@@ -146,7 +146,7 @@ export default function StoragePage() {
               {readings.map(r => {
                 const form = getFormInfo(r.saju_data)
                 const color = CHAR_COLOR[r.character_id] ?? '#c6a66d'
-                const img = CHAR_IMG[r.character_id] ?? `/characters/${r.character_id.toLowerCase()}.png`
+                const img = CHAR_IMG[r.character_id] ?? `/characters/portraits-v2/${r.character_id.toLowerCase()}.webp`
                 const name = CHAR_NAMES[r.character_id] ?? CHAR_NAMES[r.character_id==='doryeong'?'doRyeong':r.character_id==='sinryeong'?'sinRyeong':r.character_id] ?? r.character_id
                 return (
                   <Link key={r.id} href={r.product==='conversation'?`/chat?guide=${r.character_id.toLowerCase()}&source=${encodeURIComponent(form?.conversation?.sourceId||'')}`:r.product==='chat'?'/consultation':`/result/${r.share_id}`}>

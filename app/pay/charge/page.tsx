@@ -63,7 +63,7 @@ function ChargeContent() {
         await widgets.renderAgreement({ selector: '#toss-agreement' })
         if (!cancelled) setReady(true)
       } catch (e) {
-        console.error('[사주궁] 충전 결제 초기화 실패')
+        console.error('[사주보살] 충전 결제 초기화 실패')
         if (!cancelled) setError('결제 화면을 불러오지 못했어요. 새로고침해주세요.')
       }
     })()
@@ -77,7 +77,7 @@ function ChargeContent() {
     try {
       await widgetsRef.current.requestPayment({
         orderId: order.orderId,
-        orderName: `사주궁 엽전 ${formatNyang(order.pkg.totalNyang)}`,
+        orderName: `사주보살 엽전 ${formatNyang(order.pkg.totalNyang)}`,
         successUrl: `${window.location.origin}/pay/success`,
         failUrl: `${window.location.origin}/pay/fail`,
         customerEmail: session?.user?.email ?? undefined,

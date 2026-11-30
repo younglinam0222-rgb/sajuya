@@ -38,7 +38,7 @@ export async function GET() {
       birthProfile:row?.saju_data?.form??null,trialUsed:!!row},{headers:{'Cache-Control':'private, no-store'}})
 
   } catch (e) {
-    console.error('[사주궁] 일일운세 조회 오류:', e)
+    console.error('[사주보살] 일일운세 조회 오류:', e)
     return NextResponse.json({ cached: null, birthProfile: null })
   }
 }
@@ -167,7 +167,7 @@ ${voice}
     const response = await client.messages.create({
       model: 'claude-sonnet-4-6',
       max_tokens: 1500,
-      system: '너는 사주궁 서비스의 일일운세 캐릭터야. 반드시 순수 JSON만 출력. 마크다운 코드블록 절대 금지.',
+      system: '너는 사주보살 서비스의 일일운세 캐릭터야. 반드시 순수 JSON만 출력. 마크다운 코드블록 절대 금지.',
       messages: [{ role: 'user', content: prompt }],
     }, {signal:req.signal, maxRetries:0})
 
