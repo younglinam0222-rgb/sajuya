@@ -1,8 +1,8 @@
 // Pure policy functions shared by route handlers and regression tests.
 export const PRODUCTS = {
-  one: { amount: 1900, coins: 1, name: '사주궁 1냥' },
-  three: { amount: 4900, coins: 3, name: '사주궁 3냥' },
-  unlock: { amount: 4900, coins: 0, name: '사주궁 기존 전체 판결문 열기' },
+  one: { amount: 1900, coins: 1, name: '사주야 1냥' },
+  three: { amount: 4900, coins: 3, name: '사주야 3냥' },
+  unlock: { amount: 4900, coins: 0, name: '사주야 기존 전체 판결문 열기' },
 } as const
 export type ProductId = keyof typeof PRODUCTS
 export function validProduct(value: unknown): value is ProductId {
