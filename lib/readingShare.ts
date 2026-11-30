@@ -69,6 +69,6 @@ export function isShareFunnelEvent(v: unknown): v is ShareFunnelEvent {
 export function kakaoShareCard(displayName: string) {
   return {
     title: `${displayName}님의 사주 풀이`,
-    description: '사주궁에서 본 풀이예요. 생년월일이나 개인 질문은 미리보기에 넣지 않습니다.',
+    description: '사주야에서 본 풀이예요. 생년월일이나 개인 질문은 미리보기에 넣지 않습니다.',
   }
 }
