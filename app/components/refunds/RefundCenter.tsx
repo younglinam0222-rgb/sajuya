@@ -33,7 +33,7 @@ function RefundCenterForUser({admin}:{admin:boolean}) {
  const list=admin&&filter==='needs'?needs:data?.refunds??[]
  function openOrder(id:string){setError('');setRequestKey(uuid());setOrder(id);setKind('unused');setReason('');setJob('');setNotice('')}
  return <main className={'refund-center '+(admin?'refund-admin':'')}>
-  <header className="refund-header"><Link href={admin?'/payments':'/storage'} aria-label="돌아가기"><ArrowLeft size={22}/></Link><span>사주궁 <small>{admin?'주인장 관리':'내 이용 내역'}</small></span><button aria-label="내역 새로고침" onClick={load} disabled={busy}><RefreshCw size={19}/></button></header>
+  <header className="refund-header"><Link href={admin?'/payments':'/storage'} aria-label="돌아가기"><ArrowLeft size={22}/></Link><span>사주보살 <small>{admin?'주인장 관리':'내 이용 내역'}</small></span><button aria-label="내역 새로고침" onClick={load} disabled={busy}><RefreshCw size={19}/></button></header>
   <section className="refund-title"><p>{admin?'결제와 이용 기록을 함께 확인하세요':'결제부터 환불까지, 한곳에서'}</p><h1>{admin?'환불 검토함':'결제 · 환불 내역'}</h1></section>
   {loadError&&<div className="refund-alert" role="alert">{loadError}<button onClick={load}>다시 확인</button>{!data&&<Link href="/login">로그인하기</Link>}</div>}
   {notice&&<div id="refund-feedback" tabIndex={-1} className="refund-notice" role="status"><CheckCircle2 size={18}/>{notice}</div>}

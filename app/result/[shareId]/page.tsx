@@ -218,7 +218,7 @@ function ResultPageContent() {
     onReload={reloadReading}
     share={canShare ? <ReadingShareActions
       shareId={shareId}
-      title={formInfo?.name ? `${formInfo.name}님의 사주 풀이` : '사주궁 풀이'}
+      title={formInfo?.name ? `${formInfo.name}님의 사주 풀이` : '사주보살 풀이'}
       description={`${charName}이 본 해석입니다. 생년월일과 선택 질문은 공유에 넣지 않습니다.`}
       imagePath={charImg}
     /> : undefined}

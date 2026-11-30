@@ -34,7 +34,7 @@ function PaySuccessContent() {
         }
         router.replace(data.redirectUrl || '/storage')
       } catch (e) {
-        console.error('[사주궁] 결제 승인 요청 실패:', e)
+        console.error('[사주보살] 결제 승인 요청 실패:', e)
         setStatus('error')
         setError('결제 승인 중 오류가 발생했어요.')
       }

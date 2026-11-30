@@ -81,7 +81,7 @@ export default function ReadingShareActions({
       const message = e instanceof Error ? e.message : '카카오 공유에 실패했어요.'
       setManualUrl(url)
       setError(message)
-      console.error(JSON.stringify({ tag: '사주궁:kakao', event: 'share_send_failed', err: message, ...getKakaoDiagnostics() }))
+      console.error(JSON.stringify({ tag: '사주보살:kakao', event: 'share_send_failed', err: message, ...getKakaoDiagnostics() }))
     } finally {
       setSharing(false)
     }

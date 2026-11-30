@@ -125,7 +125,7 @@ function ConsultationSession({ initialGuide, initialSource, authenticated }: Ini
     }
     function openRecord(r: RecordItem) { setGuide(r.characterId); setTopicId(r.topicId); setAnswers(r.answers); setNote(r.note || ''); setResult(r.result); setTab('chat'); setStep(4); setError(''); }
     const canContinue = step === 0 ? !!topic && !!sourceId && authenticated : !!answers[step - 1];
-    return <main className="cs-page"><header className="cs-top"><Link href="/" aria-label="사주궁 홈으로">← 사주궁</Link><span>一對一 · 마음을 묻는 방</span></header>
+    return <main className="cs-page"><header className="cs-top"><Link href="/" aria-label="사주보살 홈으로">← 사주보살</Link><span>一對一 · 마음을 묻는 방</span></header>
  <div className="cs-guide"><img src={'/characters/' + guide + '.webp'} alt={character.name}/><div><span>당신의 이야기를 듣는</span><h1>{character.name}</h1><p>{character.intro}</p></div></div>
  <div className="cs-tabs" role="group" aria-label="상담 화면"><button aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>주제 선택 상담</button><button disabled={busy} aria-pressed={tab === 'history'} onClick={() => { setTab('history'); void reload(); }}>내 상담 기록 {config?.records.length ? `(${config.records.length})` : ''}</button></div>
  <div className="cs-body">
@@ -144,5 +144,5 @@ function ConsultationSession({ initialGuide, initialSource, authenticated }: Ini
  </>}
  {error && <div className="cs-error" role="alert"><b>확인이 필요해요.</b><p>{error}</p><p>완료된 답변은 기록에서 먼저 확인하세요. 같은 요청의 중복 차감을 막습니다.</p><button onClick={() => { void reload(); setTab('history'); }}>상담 기록 확인</button></div>}
 
- </div><footer className="cs-footer">사주궁 · {'내 상담은 내 계정에서만 확인합니다.'}</footer></main>;
+ </div><footer className="cs-footer">사주보살 · {'내 상담은 내 계정에서만 확인합니다.'}</footer></main>;
 }

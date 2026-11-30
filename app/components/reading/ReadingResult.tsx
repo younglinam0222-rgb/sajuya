@@ -117,7 +117,7 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
 
   return <main className={`rr${large ? ' rr-large' : ''}${compact ? ' rr-daily' : ''}`}>
     <div className="rr-inner">
-      <header className="rr-top"><Link href="/">← 사주궁</Link><span>{statusLabel}</span></header>
+      <header className="rr-top"><Link href="/">← 사주보살</Link><span>{statusLabel}</span></header>
       <div className="rr-cover">
         <Image src={`/characters/${char}.webp`} alt={name} fill sizes="(max-width: 540px) 50vw, 370px" priority />
         <div className="rr-cover-copy"><p>{name}의 해석</p><h1>{title}</h1>{subtitle && <span>{subtitle}</span>}</div>

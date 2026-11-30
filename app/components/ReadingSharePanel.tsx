@@ -94,7 +94,7 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
       })
     } catch (e) {
       setError(e instanceof Error ? e.message : '카카오 공유에 실패했어요.')
-      console.error(JSON.stringify({ tag: '사주궁:kakao', event: 'share_send_failed', ...getKakaoDiagnostics() }))
+      console.error(JSON.stringify({ tag: '사주보살:kakao', event: 'share_send_failed', ...getKakaoDiagnostics() }))
     }
   }
 

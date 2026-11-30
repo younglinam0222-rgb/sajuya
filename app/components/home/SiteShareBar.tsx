@@ -39,29 +39,29 @@ export default function SiteShareBar() {
       ;(window as unknown as { Kakao: { Share: { sendDefault: (value: unknown) => void } } }).Kakao.Share.sendDefault({
         objectType: 'feed',
         content: {
-          title: '사주궁',
+          title: '사주보살',
           description: '일일운세 첫 1회 무료 · 나를 읽는 사주 풀이',
           imageUrl: `${window.location.origin}/characters/baekhalma.webp`,
           link: { mobileWebUrl: url, webUrl: url },
         },
-        buttons: [{ title: '사주궁 둘러보기', link: { mobileWebUrl: url, webUrl: url } }],
+        buttons: [{ title: '사주보살 둘러보기', link: { mobileWebUrl: url, webUrl: url } }],
       })
     } catch (e) {
       setManualUrl(url)
       setError(e instanceof Error ? e.message : '카카오 공유에 실패했어요.')
-      console.error(JSON.stringify({ tag: '사주궁:kakao', event: 'site_share_failed', ...getKakaoDiagnostics() }))
+      console.error(JSON.stringify({ tag: '사주보살:kakao', event: 'site_share_failed', ...getKakaoDiagnostics() }))
     }
   }
 
   return (
     <aside className="sg-site-share">
-      <p>사주궁을 친구에게 알려주세요</p>
+      <p>사주보살을 친구에게 알려주세요</p>
       <div>
         <button type="button" className="sg-kakao-share" onClick={() => void kakaoShare()}>카카오톡 공유</button>
         <button type="button" onClick={() => void copyLink()}>{copied ? '링크를 복사했어요' : '링크 복사'}</button>
       </div>
       {error && <p role="status">{error}</p>}
-      {manualUrl && <input readOnly value={manualUrl} aria-label="사주궁 주소" onFocus={e => e.currentTarget.select()} />}
+      {manualUrl && <input readOnly value={manualUrl} aria-label="사주보살 주소" onFocus={e => e.currentTarget.select()} />}
     </aside>
   )
 }

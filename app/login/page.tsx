@@ -27,7 +27,7 @@ function LoginPageContent() {
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-20">
-        <div className="[font-family:var(--palace-serif)] mb-6 text-3xl tracking-[.12em] text-[#c6a66d]">사주궁</div>
+        <div className="[font-family:var(--palace-serif)] mb-6 text-3xl tracking-[.12em] text-[#c6a66d]">사주보살</div>
         <h1 className="[font-family:var(--palace-serif)] text-2xl font-medium mb-3">로그인하고 사주 저장하기</h1>
         <div className="text-sm text-[#a7b3c3] text-center mb-8 leading-relaxed">
           로그인하면 내 사주를 저장하고<br/>언제든 다시 볼 수 있어요!<br/>

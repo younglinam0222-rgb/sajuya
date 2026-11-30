@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true, noarchive: true },
   openGraph: {
     title: '친구가 공유한 사주 풀이',
-    description: '사주궁에서 본 풀이를 확인해보세요.',
+    description: '사주보살에서 본 풀이를 확인해보세요.',
     images: [{ url: 'https://sajuya.vercel.app/characters/baekhalma.webp', width: 800, height: 800 }],
   },
 }

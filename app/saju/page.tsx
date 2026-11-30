@@ -189,7 +189,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
   const clientLog = (event: string, extra: Record<string, unknown> = {}) => {
     console.log(JSON.stringify({
-      tag: '사주궁:client',
+      tag: '사주보살:client',
       requestId: requestIdRef.current,
       event,
       ...extra,
@@ -264,7 +264,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
       if ((e as { name?: string }).name === 'AbortError') return
       if (requestIdRef.current !== requestId) return
       console.error(JSON.stringify({
-        tag: '사주궁:client',
+        tag: '사주보살:client',
         requestId,
         event: 'save_failed',
         err: e instanceof Error ? e.message : String(e),
@@ -371,7 +371,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
             retryable: parsed.retryable !== false,
           }
           setFailedParts(prev => [...prev, failed])
-          console.error('[사주궁] 부분 오류 이벤트', failed.message, {
+          console.error('[사주보살] 부분 오류 이벤트', failed.message, {
             part,
             groupIndex: failed.groupIndex,
             code: parsed.code ?? null,
