@@ -94,7 +94,7 @@ export default function TaekilPage() {
     }
   }
 
-  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name} character="근본도령" image="/characters/doryeong.webp"/></div>
+  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name} character="근본도령" image="/characters/portraits-v2/doryeong.webp"/></div>
 
   if (stage === 'result') return <ReadingResult title={`${form.name}님의 ${form.eventType} 길일`} subtitle={`${form.targetYear}년 ${form.targetMonth}월`} character="doryeong" sections={[{id:'intro',title:'택일 총평',body:result.intro},{id:'dates',title:'추천하는 세 날짜',content:<>{[result.best1,result.best2,result.best3].map((d,i)=>d&&<article className="rr-date" key={i}><span>추천 {String(i+1).padStart(2,'0')}</span><h3>{d.date}</h3><small>{d.time}</small><p>{d.reason}</p></article>)}</>},...(['avoid','preparation','warning'] as const).map((k,i)=>({id:k,title:['피해야 할 날','준비사항','조심할 것들'][i],body:result[k]}))]} onBack={()=>setStage('input')}/>
 

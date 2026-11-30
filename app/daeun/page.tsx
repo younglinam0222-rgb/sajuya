@@ -105,7 +105,7 @@ export default function DaeunPage() {
     return (
       <div className="palace-page palace-daeun min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
         <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-2 border-[#94b29c]">
-          <img src="/characters/sinryeong.webp" alt="무등산 신령님" className="w-full h-full object-cover object-top" />
+          <img src="/characters/portraits-v2/sinryeong.webp" alt="무등산 신령님" className="w-full h-full object-cover object-top" />
         </div>
         <p className="text-lg font-bold mb-2">{form.name}님의 대운 분석 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">무등산 신령님이 대운의 흐름을 살펴보고 있어요</p>

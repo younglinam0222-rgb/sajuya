@@ -1,8 +1,8 @@
 export const CHAR_IMG: Record<string, string> = {
-  baekhalma: '/characters/baekhalma.webp',
-  doRyeong:  '/characters/doryeong.webp',
-  gumiho:    '/characters/gumiho.webp',
-  sinRyeong: '/characters/sinryeong.webp',
+  baekhalma: '/characters/portraits-v2/baekhalma.webp',
+  doRyeong:  '/characters/portraits-v2/doryeong.webp',
+  gumiho:    '/characters/portraits-v2/gumiho.webp',
+  sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 
 export const CHARACTERS = [

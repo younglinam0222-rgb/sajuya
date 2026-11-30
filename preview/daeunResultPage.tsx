@@ -99,7 +99,7 @@ export default function DaeunPage() {
     }
   }
 
-  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name} character="무등산 신령님" image="/characters/sinryeong.webp"/></div>
+  if (stage === 'loading') return <div className="palace-loading-page"><ReadingProgress name={form.name} character="무등산 신령님" image="/characters/portraits-v2/sinryeong.webp"/></div>
 
   if (stage === 'result') return <ReadingResult title={`${form.name}님의 대운 해설`} subtitle={`${calType === 'solar' ? '양력' : '음력'} · 앞으로의 10년`} character="sinryeong" sections={SECTIONS.map(s=>({id:s.key,title:s.title,body:String(result[s.key as keyof DaeunResult]||'')}))} onBack={()=>setStage('input')}/>
 

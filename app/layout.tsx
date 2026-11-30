@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     siteName: '사주보살',
     type: 'website',
     images: [{
-      url: 'https://sajuya.vercel.app/characters/baekhalma.webp',
+      url: 'https://sajuya.vercel.app/characters/portraits-v2/baekhalma.webp',
       width: 800,
       height: 800,
       alt: '사주보살 — 당신의 운명을 읽다',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: '사주보살 — 당신의 운명을 읽다',
     description: '태어난 순간이 이미 다 정해져 있었다.',
-    images: ['https://sajuya.vercel.app/characters/baekhalma.webp'],
+    images: ['https://sajuya.vercel.app/characters/portraits-v2/baekhalma.webp'],
   },
   robots: { index: true, follow: true },
 }

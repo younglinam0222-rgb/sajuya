@@ -41,7 +41,7 @@ export default function SiteShareBar() {
         content: {
           title: '사주보살',
           description: '일일운세 첫 1회 무료 · 나를 읽는 사주 풀이',
-          imageUrl: `${window.location.origin}/characters/baekhalma.webp`,
+          imageUrl: `${window.location.origin}/characters/portraits-v2/baekhalma.webp`,
           link: { mobileWebUrl: url, webUrl: url },
         },
         buttons: [{ title: '사주보살 둘러보기', link: { mobileWebUrl: url, webUrl: url } }],

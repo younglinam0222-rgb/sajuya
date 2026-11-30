@@ -27,10 +27,10 @@ const MONTHS  = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS    = Array.from({ length: 31 }, (_, i) => i + 1)
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/baekhalma.webp', color: '#C6A66D', desc: '직설 팩폭' },
-  { id: 'doRyeong',  name: '근본도령',      img: '/characters/doryeong.webp',  color: '#80A5C4', desc: '다정 분석' },
-  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/gumiho.webp',    color: '#C18C9D', desc: '감성 운세' },
-  { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/sinryeong.webp', color: '#8BAB98', desc: '묵직 판결' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', color: '#C6A66D', desc: '직설 팩폭' },
+  { id: 'doRyeong',  name: '근본도령',      img: '/characters/portraits-v2/doryeong.webp',  color: '#80A5C4', desc: '다정 분석' },
+  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/portraits-v2/gumiho.webp',    color: '#C18C9D', desc: '감성 운세' },
+  { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/portraits-v2/sinryeong.webp', color: '#8BAB98', desc: '묵직 판결' },
 ]
 
 const ELEMENT_COLORS: Record<string, string> = { '木':'#4ade80','火':'#f87171','土':'#fbbf24','金':'#d1d5db','水':'#60a5fa' }
