@@ -15,7 +15,7 @@ export default function KakaoInit() {
       if (!Kakao.isInitialized()) Kakao.init(jsKey)
     } catch (e) {
       console.error(JSON.stringify({
-        tag: '사주궁:kakao',
+        tag: '사주야:kakao',
         event: 'init_failed',
         err: e instanceof Error ? e.message : String(e),
       }))
