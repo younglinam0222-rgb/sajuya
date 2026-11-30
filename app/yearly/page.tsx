@@ -1,4 +1,5 @@
 'use client'
+import ProductIntroduction from '@/components/palace/ProductIntroduction'
 
 import { useState, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
@@ -154,12 +155,14 @@ export default function YearlyPage() {
         <p role="status" className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">계산 기준을 검증 중이라 지금은 이용할 수 없습니다. 이용이 가능해지면 안내해드릴게요. 엽전은 사용되지 않습니다.</p>
         {error && <p role="alert" className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
         <div className="flex items-center gap-3 mb-6">
-          <Link href="/" className="text-[#a7b3c3] text-xl">←</Link>
+          <Link href="/" aria-label="홈으로 돌아가기" className="text-[#a7b3c3] text-xl">←</Link>
           <div>
             <h1 className="[font-family:var(--palace-serif)] text-xl font-bold">📅 연도별 운세</h1>
             <p className="text-[#a7b3c3] text-xs mt-0.5">특정 년도 운세 분석 · 이용 준비 중</p>
           </div>
         </div>
+
+        <ProductIntroduction product="yearly" />
 
         <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
           <p className="text-xs text-[#c39c78] mb-3 font-medium">📆 정보를 입력하세요</p>
