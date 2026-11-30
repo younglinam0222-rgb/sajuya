@@ -15,13 +15,13 @@ export default function ProductExamplesPage() {
   return <main className="product-examples">
     <div className="product-examples-inner">
       <Link href="/" className="product-examples-back">← 사주보살 홈</Link>
-      <p className="product-examples-eyebrow">COLOR RESULT GALLERY</p>
+      <p className="product-examples-eyebrow">상품별 결과 미리보기</p>
       <h1>상품별 결과 화면 예시</h1>
-      <p className="product-examples-notice">아래 화면은 가상 인물과 설명용 문장으로 만든 디자인 예시입니다. 실제 사주 계산·AI 해석·서비스 이용 가능 상태를 뜻하지 않습니다.</p>
+      <p className="product-examples-notice">아래 화면은 가상 인물과 설명용 문장으로 만든 디자인 예시입니다. 실제 사주 계산·인공지능 해석·서비스 이용 가능 상태를 뜻하지 않습니다.</p>
       <div className="product-examples-grid">{products.map(product => <Link href={product.href} key={product.href}>
         <span>{product.icon}</span><h2>{product.title}</h2><p>{product.detail}</p><strong>예시 화면 보기 ↗</strong>
       </Link>)}</div>
-      <small>실제 상품은 각 입력 페이지의 ‘준비 중’ 표시를 따릅니다. 이 갤러리에서 결제나 AI 요청은 발생하지 않습니다.</small>
+      <small>실제 상품은 각 입력 페이지의 ‘준비 중’ 표시를 따릅니다. 이 갤러리에서 결제나 인공지능 요청은 발생하지 않습니다.</small>
     </div>
   </main>
 }

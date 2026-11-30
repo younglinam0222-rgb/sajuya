@@ -167,7 +167,7 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
             <h2>{sanitizeText(section.title)}</h2>{section.note && (section.id === 'personal'
               ? <blockquote className="rr-question-original"><span>내가 남긴 질문</span><p>{sanitizeText(section.note)}</p></blockquote>
               : <p className="rr-note">{sanitizeText(section.note)}</p>)}
-            {section.id === 'personal' && section.body && <p className="rr-answer-label">AI가 작성한 답변</p>}
+            {section.id === 'personal' && section.body && <p className="rr-answer-label">인공지능이 작성한 답변</p>}
             {section.body && <div className="rr-prose">{sanitizeText(section.body).split(/\n\n+/).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>
               {paragraph.split('\n').map((line, lineIndex, lines) => <span key={lineIndex} className={/^\s*(⚠️?|주의[:：]|조심(?:할\s*것)?[:：])/.test(line) ? 'rr-inline-warning' : undefined}>
                 {line}{lineIndex < lines.length - 1 && <br />}</span>)}</p>)}</div>}
@@ -179,7 +179,7 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
         <footer className="rr-footer">
           {children}{onBack && <button type="button" onClick={onBack}>{actionLabel} ↗</button>}
           <Link href="/">다른 이야기 둘러보기 →</Link>
-          <small>{disclaimer || '사주명리학을 바탕으로 AI가 작성한 참고용 해석입니다. 실제 투자·의료·법률 등 중요한 결정은 관련 전문가와 확인하세요.'}</small>
+          <small>{disclaimer || '사주명리학을 바탕으로 인공지능이 작성한 참고용 해석입니다. 실제 투자·의료·법률 등 중요한 결정은 관련 전문가와 확인하세요.'}</small>
         </footer>
       </div>
     </div>
