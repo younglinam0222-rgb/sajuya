@@ -53,3 +53,21 @@
 .rr.rr .rr-daily-details{border:1px solid #d8ae6a;border-radius:16px;padding:0 16px;background:#1d2a40;margin:18px 0}.rr.rr .rr-daily-details>summary{font-size:1rem;color:#ffedc8}.rr.rr .rr-daily-details>summary span{color:#dfc28b}
 .rr.rr .rr-daily-details .rr-chapters{padding-top:4px}.rr.rr .rr-daily-details .rr-chapter{margin-bottom:14px}
 @media(max-width:540px){.rr.rr .rr-overview{padding:18px}.rr.rr .rr-question-original{margin-inline:16px}.rr.rr .rr-answer-label{margin-inline:16px}}
+
+/* Reading typography follows the approved service-selection design. */
+body.palace-theme .rr.rr .rr-inner{max-width:880px}
+body.palace-theme .rr.rr .rr-cover h1{font-size:clamp(2rem,5vw,3rem);line-height:1.4}
+body.palace-theme .rr.rr .rr-chapter{background:linear-gradient(120deg,#fff5e3,#f3e2c5);margin-bottom:24px}
+body.palace-theme .rr.rr .rr-chapter h2{font-size:clamp(1.5rem,3vw,1.9rem);line-height:1.55;padding-inline:clamp(20px,4vw,32px)}
+body.palace-theme .rr.rr .rr-chapter .rr-prose{padding-inline:clamp(20px,4vw,32px)}
+body.palace-theme .rr.rr .rr-prose p{font-size:1.125rem;line-height:1.95;margin-block:0 1.25em}
+body.palace-theme .rr.rr.rr-large .rr-prose p{font-size:1.375rem}
+body.palace-theme .rr.rr .rr-chapter .rr-category,body.palace-theme .rr.rr .rr-chapter .rr-number{font-size:.875rem;line-height:1.6}
+body.palace-theme .rr.rr .rr-reference span{font-size:.875rem}
+body.palace-theme .rr.rr .rr-group-heading{flex-wrap:wrap;gap:10px}
+body.palace-theme .rr.rr .rr-group-heading h2{font-size:1.6rem}
+body.palace-theme .rr.rr .rr-question-original p{font-size:1.125rem;line-height:1.85}
+body.palace-theme .rr.rr .rr-question-original span,body.palace-theme .rr.rr .rr-answer-label{font-size:.9375rem}
+body.palace-theme .rr.rr .rr-toc a{font-size:1rem;line-height:1.7;padding-block:12px}
+body.palace-theme .rr.rr .rr-reading-tools{flex-wrap:wrap;gap:12px}
+@media(max-width:540px){body.palace-theme .rr.rr .rr-inner{border-inline:0}body.palace-theme .rr.rr .rr-cover-copy{max-width:88%}body.palace-theme .rr.rr .rr-content{padding-inline:10px}}
