@@ -154,6 +154,14 @@ try {
     assert.ok(!text.includes('1990')); assert.match(text, /\[상대방 정보\] 입력되지 않음/); assert.equal(await stored(), null)
   }
   assert.equal((await post('p', 'saju', { ...saju, partnerInfo: { entered: true, year: '1990', month: '', day: '', gender: 'male' }, requestId: 'request-partner-4' })).status, 400)
+  // 고른 고민은 정해진 한 편과 실행 조언에만 들어가고, 질문은 따로 답한다.
+  for (const [intent, marital, category] of [['돈/재물', '', '재물운'], ['연애/결혼', '기혼', '결혼운'], ['인간관계', '', '인간관계']]) {
+    const text = await run({ questionIntent: intent, maritalStatus: marital, personalQuestion: '', occupation: '고민' + category }, 'request-topic-' + (++n))
+    const asked = prompts.filter(p => /판결문 [\d번, ]+을 작성해/.test(p))
+    assert.equal(asked.filter(p => p.includes(`"${category}" 편의 첫 문단 첫 문장에서`)).length, 1, category)
+    assert.equal(asked.filter(p => p.includes('이 궁금증은 다른 편이 맡는다')).length, 5)
+    assert.equal(prompts.filter(p => p.includes('peak_guide의 "첫째"는 반드시 이 궁금증')).length, 1); assert.ok(!text.includes('undefined'))
+  }
   // 기다리는 화면의 사주는 서버가 저장하는 사주와 같다.
   await pg.exec("INSERT INTO users(id) VALUES ('w') ON CONFLICT DO NOTHING")
   const cases = [{}, { hour: '' }, { hour: '23:30' }, { hour: '00:20' }, { year: '1990', month: '2', day: '4' }, { calType: 'lunar', year: '1988', month: '1', day: '15' }, { hour: '13:10', longitude: 126.85 }]

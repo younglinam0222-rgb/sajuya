@@ -19,6 +19,7 @@
 .mo-card-front{transform:rotateY(180deg);background:#1f2937}.mo-card-front b{font:500 1.8rem/1.2 var(--palace-serif)}.mo-card-front small{margin-top:4px;color:#c4cdd8;font-size:.875rem;line-height:1.5}
 .mo-wood{color:#79c79a}.mo-fire{color:#f08f86}.mo-earth{color:#d9b25c}.mo-metal{color:#dfe3e8}.mo-water{color:#8fb8ea}
 .mo-wait h1{margin:0;font:500 1.4rem/1.45 var(--palace-serif);word-break:keep-all;overflow-wrap:anywhere}.mo-wait .mo-sub{margin:6px 0 16px;color:#c4cdd8;font-size:1rem;line-height:1.6}
+.mo-wait .mo-clock{margin:-8px 0 14px;color:#e0bd82;font-size:.95rem;font-variant-numeric:tabular-nums}
 .mo-line{position:relative;width:60%;height:4px;margin:0 auto;border-radius:4px;background:#2d3644;overflow:hidden}.mo-line i{position:absolute;width:38%;height:100%;background:linear-gradient(90deg,#0000,#e0bd82,#0000);animation:mo-run 2s linear infinite}
 @keyframes mo-run{from{transform:translateX(-110%)}to{transform:translateX(270%)}}
 

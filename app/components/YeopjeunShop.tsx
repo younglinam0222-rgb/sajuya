@@ -25,7 +25,7 @@ const PACKAGES: Package[] = [
     coins: 1,
     bonus: 0,
     price: NYANG_PRICE,
-    desc: '사주 풀이 1회',
+    desc: '1:1 대화 답변 1회',
   },
   {
     id: 'three',
@@ -35,7 +35,7 @@ const PACKAGES: Package[] = [
     bonus: 0,
     price: THREE_NYANG_PRICE,
     highlight: true,
-    desc: `사주 풀이 3회 · 낱개보다 ${(NYANG_PRICE * 3 - THREE_NYANG_PRICE).toLocaleString()}원 저렴`,
+    desc: `1:1 대화 답변 3회 · 낱개보다 ${(NYANG_PRICE * 3 - THREE_NYANG_PRICE).toLocaleString()}원 저렴`,
   },
 ]
 
@@ -120,12 +120,13 @@ export default function YeopjeunShop({ onClose, currentBalance = 0 }: YeopjeunSh
             </div>
             <div className="text-[#a7b3c3]">↔</div>
             <div className="text-center flex-1">
-              <p className="text-[#c6a66d] font-semibold text-lg">🔮 1풀이</p>
-              <p className="text-[#a7b3c3] text-xs">사주 풀이</p>
+              <p className="text-[#c6a66d] font-semibold text-lg">답변 1회</p>
+              <p className="text-[#a7b3c3] text-xs">1:1 대화</p>
             </div>
           </div>
         </div>
 
+        <p className="px-5 pt-4 text-sm leading-7 text-[#c4cdd8]">사주 풀이는 지금 무료라 엽전이 필요 없어요. 받을 내용과 환불 기준은 <a href="/price" className="underline text-[#d4bc92]">이용 안내와 가격</a>에서 먼저 확인하세요.</p>
         {/* 패키지 목록 */}
         <div className="px-5 py-4 space-y-2.5">
           {PACKAGES.map(pkg => {

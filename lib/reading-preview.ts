@@ -7,3 +7,6 @@ export function previewManse(birth: BirthPreview) {
   const date = birthSolarDate(Number(birth.year), Number(birth.month), Number(birth.day), birth.calType ?? 'solar')
   return calcManse(date.year, date.month, date.day, birth.hour ?? '', birth.longitude)
 }
+export function previewBirth(birth: BirthPreview) {
+  return { manse: previewManse(birth), solar: birthSolarDate(Number(birth.year), Number(birth.month), Number(birth.day), birth.calType ?? 'solar') }
+}

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { buildCore } from '@/lib/reading-core'
 import ReadingResult, { sajuReadingSections, type ReadingManse, type ReadingTitle } from '@/app/components/reading/ReadingResult'
 
 // 병인·임진·계사 여섯 글자(나무 1, 불 2, 땅 1, 금속 0, 물 2)를 근거로 쓴 가상 예시
@@ -28,7 +29,7 @@ const manse: ReadingManse = {
 }
 
 export default function SajuExamplePage() {
-  const sections = sajuReadingSections({ titles, strategy: {
+  const strategy = {
     overview: '잔잔한 물 아래 불씨를 품은 사주야. 벌 자리와 담을 힘이 엇비슷하니, 하나씩 잡으면 오래 가.',
     lifecycle: [
       { age: '20대', score: 0, season: '봄', desc: '가상 예시 · 몸으로 부딪히며 배우는 때.' },
@@ -41,12 +42,15 @@ export default function SajuExamplePage() {
     peak_guide: '첫째, 잘하는 일을 글로 남겨.\n\n둘째, 도와줄 사람과 자주 연락해.\n\n셋째, 쓸 돈의 한도를 정해.',
     warning: '⚠️ 첫째, 급한 계약은 하루 미뤄.\n\n⚠️ 둘째, 혼자 다 떠안지 마.',
     final_word: '잘 버텼다. 이제는 네 그릇부터 챙겨. 천천히 가도 할매는 안 잊어.',
-  }, personal: {
+  }
+  const personal = {
     question: '가상 질문 · 새로운 일을 준비하면서 지금 하는 일도 계속할 수 있을까요?',
     answer: '둘 다 쥐고 싶으면 시간부터 나눠. 벌 자리와 담을 힘이 엇비슷한 사주라 한꺼번에 키우면 먼저 네가 지쳐.\n\n새 일은 일주일에 하루만 떼어서 석 달 해봐. 그다음에 정해도 늦지 않아.',
-  } })
+  }
+  const sections = sajuReadingSections({ titles, strategy, personal })
   return <ReadingResult title="연우님의 사주 해석" subtitle="가상 인물 · 화면 구성 예시" character="baekhalma" manse={manse} sections={sections} expectedCoreCount={12}
-    foldAfter={3} foldAction={<Link className="rr-fold-action" href="/saju">내 사주로 보기 →</Link>}
+    coreItems={buildCore({ titles, strategy, personal, intent: '직업/진로', manse })} topicCategory="직업운"
+    midAction={<Link className="rr-mid" href="/saju">내 사주로 보기 →</Link>}
     statusLabel="공개 예시 · 실제 분석 아님"
     notice={<aside className="rr-status"><strong>실제 고객의 결과가 아닌 가상 예시입니다.</strong><p>인물과 사주 여섯 글자는 예시로 정한 값이고, 글은 결과 모습을 보여주려고 미리 써 둔 예시입니다. 실제 생년월일을 계산한 결과가 아니며, 분석 요청이나 결제는 발생하지 않습니다.</p></aside>}
     disclaimer="공개 예시 화면입니다. 실제 고객 정보와 상담 내용은 포함하지 않습니다."

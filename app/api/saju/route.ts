@@ -8,6 +8,7 @@ import { correctToTrueSolarTime } from '@/lib/solarTime'
 import {stemRelationship,branchRelationship,birthSolarDate} from '@/lib/manse-facts'
 import { GROUP_IDS, LAST_GROUP_INDEX } from '@/lib/sajuContract'
 import { normalizePartner, partnerFacts, partnerPrompt, rolePrompt, daeunFacts, daeunPrompt } from '@/lib/reading-facts'
+import { findTopic, topicCategory } from '@/lib/topics'
 import { hardProblems, softProblems, endsCompletely, type QualityFacts } from '@/lib/reading-quality'
 import { sanitizeJudgmentTitles, sanitizeStrategy, sanitizeText } from '@/lib/sajuSanitize'
 import { requireContentNotice } from '@/lib/contentNoticeGuard'
@@ -371,6 +372,7 @@ ${nextYearSeun.year}년(내년): 연간지 ${nextYearSeun.ganzhi} (십성: ${nex
       birthYears: [Number(year), birth.year, ...(partner ? [partner.year] : [])],
       hasPartner: !!partner,
       elementCount: manse.elementCount,
+      tenYears: daeun.map(row => [row.startAge, row.endAge]),
       userText: `${typeof personalQuestion === 'string' ? personalQuestion : ''} ${occupation ?? ''}`,
     }
 
@@ -412,7 +414,8 @@ ${partnerPrompt(partner)}
           : '이 사람이 연애할 때 어떤 스타일인지, 어떤 사람이랑 잘 맞는지, 지금 연애운이 어떤지 알려줘',
       '직업/진로': '이 사람한테 맞는 일이 뭔지, 지금 방향이 맞는지, 언제 기회가 오는지 알려줘',
       '인생 전반': '이 사람 사주에서 가장 특징적인 게 뭔지, 어떤 인생 흐름인지, 지금 어떤 시기인지 알려줘',
-      '건강':      '이 사람이 어디가 약한지, 뭘 조심해야 하는지, 어떻게 관리하면 좋은지 알려줘',
+      '인간관계':  '이 사람이 사람들 사이에서 되풀이하는 버릇이 뭔지, 거절과 거리를 어떻게 두면 좋은지 알려줘',
+      '건강':      '이 사람이 어떤 생활에서 쉽게 지치는지, 뭘 조심해야 하는지, 어떻게 관리하면 좋은지 알려줘',
     }
     const intentInstruction = intentGuide[questionIntent] ?? '이 사람 사주에서 가장 중요한 걸 찾아서 알려줘'
 
@@ -423,11 +426,18 @@ ${partnerPrompt(partner)}
       { type: 'text', text: sharedContext, cache_control: { type: 'ephemeral' } },
     ]
 
+    const mainCategory = topicCategory(questionIntent, maritalStatus)
+    const topicLabel = findTopic(questionIntent)?.label ?? '인생 흐름'
+    // 고른 고민은 정해진 한 편이 맡는다. 다른 편은 자기 역할을 지킨다.
+    const topicPrompt = (hints: string[]) => mainCategory && hints.includes(mainCategory)
+      ? `[이 사람이 고른 가장 궁금한 것]: ${topicLabel}
+→ "${mainCategory}" 편의 첫 문단 첫 문장에서 이 궁금증에 바로 답해라. ${intentInstruction}
+→ 답의 근거로 위 [이 사람 사주 정보]의 계산값을 한 가지 이상 말해라. 함께 쓰는 다른 편은 자기 역할만 써라.`
+      : `[이 사람이 고른 가장 궁금한 것]: ${topicLabel} — 이 궁금증은 다른 편이 맡는다. 여기서는 되풀이하지 말고 이 편의 역할만 써라.`
     const makeJudgmentPrompt = (ids: number[], isFreeIds: number[], categoryHints: string[], primaryTool: string, avoidTools: string) => `
 [현재 상황] 이 사람은 지금 ${currentAge}세야. 분석할 때 이미 지난 나이대(예: 현재 40대면 20대·30대 얘기는 과거로만 짧게)는 넘어가고, 지금과 앞으로의 시기에 집중해서 써.
 
-[궁금한 것]: ${questionIntent}
-→ ${intentInstruction}
+${topicPrompt(categoryHints)}
 
 ${getInterpretationRules(primaryTool, avoidTools)}
 
@@ -451,6 +461,9 @@ ${categoryHints.includes('어울리는 지역') ? '["어울리는 지역" 카테
 ${getInterpretationRules('오행 균형과 십성 구조를 종합한 전체 흐름', '')}
 
 이 사람의 인생 전략(대운 흐름)을 작성해서 도구를 호출해. 판결문이 아니라 전체 인생 로드맵이야. 각 문단은 핵심만 간결하게.
+
+[이 사람이 고른 가장 궁금한 것]: ${topicLabel}
+peak_guide의 "첫째"는 반드시 이 궁금증에 바로 쓸 수 있는 행동 하나로 써라.
 
 [lifecycle 배열은 반드시 이 나이대들로 채워]
 ${lifecycleRows}
@@ -823,6 +836,8 @@ ${partner ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 들어
                   for (const key of ['overview', 'golden_period', 'peak_guide', 'warning'] as const)
                     if (!endsCompletely(result[key])) throw new Error(`품질 검사 strategy: ${key} 누락`)
                   if (!Array.isArray(result.lifecycle) || result.lifecycle.length < 3) throw new Error('lifecycle 누락')
+                  for (const row of result.lifecycle as { desc?: unknown }[])
+                    if (typeof row?.desc === 'string' && hardProblems(`${row.desc.replace(/[.!?]*$/, '')}.`, qualityFacts).length) throw new Error('품질 검사 strategy: 나이대별 흐름')
                 })
                 send({ type: 'strategy', data: sanitizeStrategy(result) })
               } catch (e) {

@@ -4,6 +4,7 @@ export type QualityFacts = {
   birthYears: number[]           // 본인과 (입력된) 상대방의 출생 연도
   hasPartner: boolean
   elementCount: Record<string, number>
+  tenYears?: number[][]          // 서버가 계산한 10년 구간(세는나이)
   userText: string               // 이용자가 직접 쓴 질문·직업
 }
 
@@ -32,6 +33,8 @@ export function hardProblems(text: string, facts: QualityFacts): string[] {
   if (SINSAL.test(text) && !SINSAL.test(facts.userText)) problems.push('계산하지 않은 신살')
   if (!facts.hasPartner) for (const match of text.matchAll(COUNT))
     if (facts.elementCount[ELEMENT[match[1]]] !== Number(match[2])) problems.push(`오행 개수 불일치(${match[0]})`)
+  if (facts.tenYears) for (const match of text.matchAll(/(\d{1,2})\s?세?\s?[~∼〜-]\s?(\d{1,2})\s?세/g))
+    if (Number(match[2]) - Number(match[1]) === 9 && !facts.tenYears.some(([from, to]) => from === Number(match[1]) && to === Number(match[2]))) problems.push(`계산과 다른 10년 구간(${match[0]})`)
   if (/(반드시|틀림없이|100%)\s?(?:이혼|이별|사고|암|죽|파산|합격|당첨)/.test(text)) problems.push('미래 단정')
   if (/(암|당뇨|고혈압|우울증|심근경색|뇌졸중)(?:에 걸|이 온|이 생|입니다|이야)/.test(text)) problems.push('질병 단정')
   return [...new Set(problems)]
@@ -51,4 +54,10 @@ export function softProblems(text: string): string[] {
 export function duplicateTitles(titles: { title?: unknown }[]): boolean {
   const keys = titles.map(item => String(item.title ?? '').replace(/[^가-힣a-z0-9]/gi, ''))
   return new Set(keys).size !== keys.length
+}
+
+/** 예전에 저장된 풀이에서 지금 계산값과 어긋나는 문장을 찾는다. */
+export function contradictions(texts: unknown[], facts: QualityFacts): string[] {
+  const found = texts.flatMap(text => typeof text === 'string' ? hardProblems(`${text.trim()}.`, facts) : [])
+  return [...new Set(found.filter(item => /^(계산과 다른|입력하지 않은 출생|오행 개수|계산하지 않은 신살)/.test(item)))]
 }

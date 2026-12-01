@@ -1,5 +1,4 @@
 'use client'
-import AccessNotice from '@/app/components/AccessNotice'
 import ReadingResult, { sajuReadingSections } from '@/app/components/reading/ReadingResult'
 
 import { Suspense, useState, useEffect, useRef } from 'react'
@@ -9,7 +8,12 @@ import LoginStep from '@/app/components/LoginStep'
 import { clearDraft, readDraft, saveDraft } from '@/lib/reading-draft'
 import ReadingWait from '@/app/components/motion/ReadingWait'
 import { useSession } from 'next-auth/react'
-import TimeNumberInput from '@/app/components/TimeNumberInput'
+import BirthFields from '@/app/components/flow/BirthFields'
+import ReadingTrouble from '@/app/components/flow/ReadingTrouble'
+import { useManse } from '@/app/components/flow/useManse'
+import { birthProblem, readTime, timeValue, type BirthInput, type TimeInput } from '@/lib/birth-input'
+import { guideLines } from '@/lib/guide-lines'
+import { TOPICS, findTopic, topicCategory } from '@/lib/topics'
 import { KOREA_REGIONS } from '@/lib/solarTime'
 import { appendSseChunk, parseSseFrame } from '@/lib/sajuSse'
 import { assessCompletion, GROUP_IDS, LAST_GROUP_INDEX, normalizePersonalAnswer, sortTitlesById } from '@/lib/sajuContract'
@@ -41,7 +45,6 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 const OCCUPATIONS = ['직장인', '사업가', '학생', '주부', '프리랜서', '기타']
 const MARITAL_STATUSES = ['미혼(솔로)', '연애중', '기혼', '이혼/사별']
-const QUESTION_INTENTS = ['인생 전반', '돈/재물', '연애/결혼', '직업/진로', '건강']
 
 const CHARACTERS = [
   { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', desc: '팩폭 재물 전문', color: '#C6A66D' },
@@ -61,9 +64,9 @@ const FINAL_WORD_LABEL: Record<string, { icon: string; label: string }> = {
 type SajuDraft = {
   form: { name: string; year: string; month: string; day: string; hour: string; gender: string; occupation: string; maritalStatus: string; questionIntent: string; personalQuestion: string; birthPlace: string }
   partnerForm: { name: string; year: string; month: string; day: string; hour: string; gender: string }
-  partnerOpen: boolean; calType: 'solar' | 'lunar'; characterId: string; showCustomOcc: boolean
+  partnerOpen: boolean; calType: 'solar' | 'lunar'; characterId: string; showCustomOcc: boolean; time?: TimeInput; step?: number
 }
-type Stage = 'input' | 'loading' | 'result'
+type Stage = 'input' | 'loading' | 'result' | 'trouble'
 type GenStatus = 'idle' | 'generating' | 'partial' | 'complete' | 'failed'
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed'
 type FailedPart = {
@@ -87,6 +90,12 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   const initialParams = new URLSearchParams(initialQuery)
   const [draft] = useState(() => readDraft<SajuDraft>('saju'))
   const [askLogin, setAskLogin] = useState(false)
+  const [step, setStep] = useState(() => draft?.step ?? 1)
+  const [showProblem, setShowProblem] = useState(false)
+  const [charChosen, setCharChosen] = useState(() => Boolean(initialParams.get('character') || draft))
+  const [time, setTime] = useState<TimeInput>(() => draft?.time ?? readTime(initialParams.get('hour') ?? ''))
+  const [errorStatus, setErrorStatus] = useState(0)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const router = useRouter()
   const { status } = useSession()
   const [stage, setStage] = useState<Stage>('input')
@@ -106,7 +115,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '',
     month: initialParams.get('month') ?? '', day: initialParams.get('day') ?? '',
     hour: initialParams.get('hour') ?? '', gender: ['male', 'female'].includes(initialParams.get('gender') ?? '') ? initialParams.get('gender')! : '',
-    occupation: '', maritalStatus: '', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
+    occupation: '', maritalStatus: '', questionIntent: '', personalQuestion: '', birthPlace: '',
   }))
   const [partnerForm, setPartnerForm] = useState(() => draft?.partnerForm ?? {
     name: '', year: '', month: '', day: '', hour: '', gender: '',
@@ -138,7 +147,27 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   }, [])
 
   const isRomance = form.questionIntent === '연애/결혼'
-  const birthReady = Boolean(form.year && form.month && form.day && form.gender)
+  const topic = findTopic(form.questionIntent)
+  const birth: BirthInput = { name: form.name, year: form.year, month: form.month, day: form.day, gender: form.gender, calType, time }
+  const setBirthInput = (value: BirthInput) => {
+    setShowProblem(false)
+    setTime(value.time); setCalType(value.calType)
+    setForm(current => ({ ...current, name: value.name, year: value.year, month: value.month, day: value.day, gender: value.gender, hour: timeValue(value.time) }))
+  }
+  const preview = useManse({ year: form.year, month: form.month, day: form.day, hour: form.hour, calType, longitude: KOREA_REGIONS.find(region => region.name === form.birthPlace)?.longitude })
+  const birthReady = Boolean(topic) && !birthProblem(birth) && !preview.error
+  // 뒤로 가기를 누르면 앞 단계로 돌아간다.
+  useEffect(() => {
+    const back = (event: PopStateEvent) => { setShowProblem(false); setStep(Number((event.state as { sajuStep?: number } | null)?.sajuStep) || 1) }
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
+  const goStep = (value: number) => {
+    setShowProblem(false); setStep(value)
+    window.history.pushState({ sajuStep: value }, '')
+    window.scrollTo(0, 0)
+    requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true }))
+  }
   const partnerDate = [partnerForm.year, partnerForm.month, partnerForm.day, partnerForm.gender]
   const partnerEntered = isRomance && partnerOpen && partnerDate.every(Boolean)
   const partnerPartial = isRomance && partnerOpen && partnerDate.some(Boolean) && !partnerEntered
@@ -260,7 +289,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     if (mode !== 'full' && mode !== 'retry') mode = 'full'
     if (!form.name.trim() || !birthReady || partnerPartial) return
     if (status !== 'authenticated') {
-      saveDraft('saju', { form, partnerForm, partnerOpen, calType, characterId: selectedChar.id, showCustomOcc })
+      saveDraft('saju', { form, partnerForm, partnerOpen, calType, characterId: selectedChar.id, showCustomOcc, time, step: 4 })
       setAskLogin(true)
       return
     }
@@ -320,15 +349,17 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
       if (requestIdRef.current !== requestId) return
       if (!res.ok) {
         const info = await res.json().catch(() => ({}))
-        setErrorMsg(info.error || `서버 오류(${res.status}). 다시 시도해주세요.`)
+        setErrorMsg(`${info.error || '풀이를 만들지 못했어요.'}${info.errorId ? ` (확인 번호 ${info.errorId})` : ''}`)
+        setErrorStatus(res.status)
         setGenStatus('failed')
-        setStage('input')
+        setStage('trouble')
         return
       }
       if (!res.body) {
         setErrorMsg('서버 응답을 받지 못했어요. 다시 시도해주세요.')
         setGenStatus('failed')
-        setStage('input')
+        setErrorStatus(0)
+        setStage('trouble')
         return
       }
 
@@ -515,7 +546,8 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
       const hasAny = mergeTitleList().length > 0 || !!finalResultRef.current.strategy
       setGenStatus(hasAny ? 'partial' : 'failed')
       setErrorMsg('분석 중 오류가 발생했습니다. 다시 시도해주세요.')
-      setStage(hasAny ? 'result' : 'input')
+      setErrorStatus(0)
+      setStage(hasAny ? 'result' : 'trouble')
     } finally {
       submittingRef.current = false
     }
@@ -531,6 +563,11 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
   if (askLogin && status === 'unauthenticated') return <LoginStep name={form.name.trim()} what="사주 풀이" onBack={() => setAskLogin(false)}
     next={`/saju?character=${encodeURIComponent(selectedChar.id)}`} />
+
+  if (stage === 'trouble') return <ReadingTrouble character={selectedChar} message={errorMsg ?? '풀이를 만들지 못했어요.'}
+    safe="완성되지 않은 풀이는 저장하지 않았고, 엽전도 쓰이지 않았어요. 적은 내용은 그대로 남아 있어요."
+    canRetry={![400, 401, 403].includes(errorStatus)} onRetry={() => void handleSubmit(errorStatus === 0 || errorStatus >= 500 || errorStatus === 409 ? 'retry' : 'full')}
+    onEdit={() => { setErrorMsg(null); setStage('input'); setGenStatus('idle'); setStep(4) }} />
 
   // 결과는 저장까지 끝난 뒤 저장된 결과 화면에서 처음 열린다.
   const finishing = stage === 'result' && genStatus === 'complete' && saveStatus !== 'failed'
@@ -580,279 +617,129 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     </ReadingResult>
   }
 
+  const guide = guideLines(selectedChar.id)
+  const title = ['가장 궁금한 것 하나만 골라주세요', '태어난 날을 알려주세요', '조금 더 알려주실래요?', '이렇게 풀이할게요'][step - 1]
+  const problem = step === 1 ? (topic ? '' : '궁금한 것을 하나 골라주세요.')
+    : step === 2 ? (birthProblem(birth) || preview.error)
+    : step === 3 ? (partnerPartial ? '상대방 생년월일과 성별을 모두 고르거나 ‘넣지 않기’를 눌러주세요.' : '')
+    : (!topic ? '궁금한 것을 골라주세요.' : birthProblem(birth) || preview.error)
+  const next = () => {
+    if (problem) { setShowProblem(true); return }
+    if (step < 4) goStep(step + 1)
+    else void handleSubmit('full')
+  }
+  const calendar = `${calType === 'lunar' ? '음력' : '양력'} ${form.year}년 ${form.month}월 ${form.day}일`
+  const summary = preview.preview ? `${preview.preview.manse.animal}띠${calType === 'lunar' ? ` · 양력 ${preview.preview.solar.year}년 ${preview.preview.solar.month}월 ${preview.preview.solar.day}일` : ''}` : undefined
+
   return (
-    <div className="palace-page palace-saju min-h-screen bg-[#141a24] text-white pb-24">
-      <AccessNotice />
-      <div className="max-w-md mx-auto px-4 pt-6">
-        <div className="flex items-center gap-3 mb-6">
-          <Link href="/" className="text-gray-400 text-xl">←</Link>
-          <div>
-            <h1 className="text-xl font-bold">사주 풀이</h1>
-            <p className="text-gray-400 text-sm mt-0.5">태어난 정보로 보는 12편의 이야기</p>
-          </div>
-        </div>
-
-        {draft && status === 'authenticated' && <p role="status" className="mb-4 rounded-xl border border-[#c9ac86]/50 bg-[#c9ac86]/10 p-3 text-base leading-7 text-[#f2e6d2]">로그인 전에 적은 내용을 다시 채웠어요. 확인하고 아래 버튼을 눌러주세요.</p>}
-        {errorMsg && (
-          <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-sm leading-6 space-y-1" role="alert">
-            <p>{errorMsg}</p>
-            {failedParts.length > 0 && failedParts.slice(0, 3).map((p, i) => (
-              <p key={`${p.part}-${p.groupIndex ?? 'x'}-${i}`} className="text-red-300/80">
-                {p.part === 'group' ? `${(p.groupIndex ?? 0) + 1}번 그룹` : p.part === 'strategy' ? '인생 전략' : p.part === 'personal' ? '족집게 질문' : '전체'}
-                {p.message ? ` · ${p.message}` : ''}
-              </p>
-            ))}
-          </div>
-        )}
-
-        {/* 캐릭터 선택 */}
-        <div className="mb-4">
-          <label className="text-xs text-gray-400 mb-2 block">신령 선택</label>
-          <div className="grid grid-cols-2 gap-2">
-            {CHARACTERS.map(c => (
-              <button key={c.id} onClick={() => setSelectedChar(c)}
-                className="p-3 rounded-2xl text-left transition-all border overflow-hidden"
-                style={selectedChar.id === c.id
-                  ? { borderColor: c.color, background: `${c.color}15` }
-                  : { borderColor: '#1f2937', background: '#1b2330' }}>
-                <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 border"
-                    style={{ borderColor: selectedChar.id === c.id ? c.color : '#374151' }}>
-                    <img src={c.img} alt={c.name} className="w-full h-full object-cover object-top"
-                      onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">{c.name}</p>
-                    <p className="text-xs text-gray-500">{c.desc}</p>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 질문 의도 */}
-        <div className="mb-4">
-          <label className="text-xs text-gray-400 mb-2 block">무엇이 가장 궁금하세요?</label>
-          <div className="flex flex-wrap gap-2">
-            {QUESTION_INTENTS.map(q => (
-              <button key={q} onClick={() => setForm(f => ({ ...f, questionIntent: q }))}
-                className="px-3 py-2 rounded-xl text-sm font-medium transition-all"
-                style={form.questionIntent === q
-                  ? { background: selectedChar.color, color: '#19212E' }
-                  : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
-                {q}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ✅ 신규: 직접 궁금한 거 자유 입력 (선택) — 채워지면 결과 맨 위에 전용 답변 카드로 표시 */}
-        <div className="mb-4">
-          <label className="text-xs text-gray-400 mb-2 block">
-            🔮 족집게 질문 <span className="text-gray-600">(선택)</span>
-          </label>
-          <textarea
-            value={form.personalQuestion}
-            onChange={e => setForm(f => ({ ...f, personalQuestion: e.target.value }))}
-            placeholder="예: 지금 회사 계속 다녀도 될까요? / 그 사람이랑 다시 잘될 수 있을까요?"
-            rows={2}
-            maxLength={200}
-            className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none resize-none"
-          />
-          <p className="text-xs text-gray-600 mt-1">비워두면 위에서 고른 주제로만 풀이해드려요</p>
-        </div>
-
-        {/* 내 정보 */}
-        <div className="bg-[#1b2330] rounded-2xl p-4 mb-3 border border-gray-800 space-y-3">
-          <p className="text-xs font-bold text-gray-400">{isRomance ? '👤 내 정보' : '👤 기본 정보'}</p>
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">이름</label>
-            <input type="text" aria-label="이름" placeholder="이름을 입력하세요" value={form.name}
-              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-              className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none" />
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">생년월일</label>
-            <div className="flex gap-2 mb-2">
-              {(['solar','lunar'] as const).map(t => (
-                <button key={t} onClick={() => setCalType(t)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                  style={calType === t
-                    ? { background: selectedChar.color, color: '#19212E' }
-                    : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
-                  {t === 'solar' ? '양력' : '음력(평달)'}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <select aria-label="태어난 해" value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
-                className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                <option value="">년</option>
-                {YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
-              </select>
-              <select aria-label="태어난 달" value={form.month} onChange={e => setForm(f => ({ ...f, month: e.target.value }))}
-                className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                <option value="">월</option>
-                {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
-              </select>
-              <select aria-label="태어난 날" value={form.day} onChange={e => setForm(f => ({ ...f, day: e.target.value }))}
-                className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                <option value="">일</option>
-                {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
-              </select>
-            </div>
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">
-              태어난 시간 <span className="text-gray-600">(선택 · 정확할수록 좋아요)</span>
-            </label>
-            <TimeNumberInput value={form.hour} onChange={v => setForm(f => ({ ...f, hour: v }))} />
-            <p className="text-xs text-gray-600 mt-1">모르면 비워두세요</p>
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">
-              태어난 지역 <span className="text-gray-600">(선택 · 시주 정확도 up)</span>
-            </label>
-            <select value={form.birthPlace} onChange={e => setForm(f => ({ ...f, birthPlace: e.target.value }))}
-              className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
-              <option value="">선택 안 함 (표준시로 계산)</option>
-              {KOREA_REGIONS.map(r => <option key={r.name} value={r.name}>{r.name}</option>)}
-            </select>
-            {form.birthPlace && (() => {
-              const region = KOREA_REGIONS.find(r => r.name === form.birthPlace)
-              return region ? (
-                <p className="text-xs text-[#d4bc92] mt-1.5 font-mono tracking-wide">
-                  📍 북위 {region.latitude.toFixed(2)}° · 동경 {region.longitude.toFixed(2)}°
-                </p>
-              ) : null
-            })()}
-            <p className="text-xs text-gray-600 mt-1">한국 표준시는 태어난 곳마다 실제 시간과 몇 분씩 차이가 나요. 안 넣어도 무방합니다</p>
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">성별</label>
-            <div className="grid grid-cols-2 gap-2">
-              {['male','female'].map(g => (
-                <button key={g} type="button" aria-pressed={form.gender === g} onClick={() => setForm(f => ({ ...f, gender: g }))}
-                  className="py-2.5 rounded-xl text-sm font-medium transition-all"
-                  style={form.gender === g
-                    ? { background: selectedChar.color, color: '#19212E' }
-                    : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
-                  {g === 'male' ? '남성' : '여성'}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">결혼 상태</label>
-            <div className="grid grid-cols-2 gap-2">
-              {MARITAL_STATUSES.map(m => (
-                <button key={m} onClick={() => setForm(f => ({ ...f, maritalStatus: m }))}
-                  className="py-2.5 rounded-xl text-sm font-medium transition-all"
-                  style={form.maritalStatus === m
-                    ? { background: selectedChar.color, color: '#19212E' }
-                    : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
-                  {m}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">직업</label>
-            <div className="flex flex-wrap gap-2">
-              {OCCUPATIONS.map(o => (
-                <button key={o} onClick={() => {
-                    if (o === '기타') { setShowCustomOcc(true); setForm(f => ({ ...f, occupation: '' })) }
-                    else { setShowCustomOcc(false); setForm(f => ({ ...f, occupation: o })) }
-                  }}
-                  className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
-                  style={(o === '기타' ? showCustomOcc : (!showCustomOcc && form.occupation === o))
-                    ? { background: selectedChar.color, color: '#19212E' }
-                    : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
-                  {o === '기타' ? '기타(직접입력)' : o}
-                </button>
-              ))}
-            </div>
-            {showCustomOcc && (
-              <input type="text" placeholder="직업을 직접 입력해주세요 (예: 요리사, 공무원)"
-                value={form.occupation}
-                onChange={e => setForm(f => ({ ...f, occupation: e.target.value }))}
-                className="w-full mt-2 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none" />
-            )}
-          </div>
-        </div>
-
-        {/* 상대방 정보 */}
-        {isRomance && (
-          <div className="bg-[#1b2330] rounded-2xl p-4 mb-3 border space-y-3"
-            style={{ borderColor: `${selectedChar.color}40` }}>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-bold" style={{ color: selectedChar.color }}>
-                {form.maritalStatus === '기혼' ? '배우자 정보' : '상대방 정보'} <span className="font-normal text-gray-400">(선택)</span>
-              </p>
-              <button type="button" aria-expanded={partnerOpen} onClick={() => setPartnerOpen(open => !open)}
-                className="min-h-11 rounded-full px-4 text-sm border border-gray-700 text-gray-200">
-                {partnerOpen ? '입력하지 않기' : '상대방 정보 넣기'}
-              </button>
-            </div>
-            <p className="text-sm leading-6 text-gray-400">{partnerOpen ? '입력한 내용만 풀이에 사용해요. 양력 생년월일과 성별을 골라주세요.' : '넣지 않으면 내 사주만으로 관계를 풀이하고, 상대방에 대해서는 추측하지 않아요.'}</p>
-            {partnerOpen && <>
-            <div>
-              <label className="text-xs text-gray-400 mb-1.5 block">상대방 이름 <span className="text-gray-600">(선택)</span></label>
-              <input type="text" placeholder="몰라도 괜찮아요" value={partnerForm.name}
-                onChange={e => setPartnerForm(f => ({ ...f, name: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none" />
-            </div>
-            <div>
-              <label className="text-xs text-gray-400 mb-1.5 block">상대방 생년월일</label>
-              <div className="grid grid-cols-3 gap-2">
-                <select aria-label="상대방 태어난 해" value={partnerForm.year} onChange={e => setPartnerForm(f => ({ ...f, year: e.target.value }))}
-                  className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                  <option value="">년</option>
-                  {YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
-                </select>
-                <select aria-label="상대방 태어난 달" value={partnerForm.month} onChange={e => setPartnerForm(f => ({ ...f, month: e.target.value }))}
-                  className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                  <option value="">월</option>
-                  {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
-                </select>
-                <select aria-label="상대방 태어난 날" value={partnerForm.day} onChange={e => setPartnerForm(f => ({ ...f, day: e.target.value }))}
-                  className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                  <option value="">일</option>
-                  {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="text-xs text-gray-400 mb-1.5 block">상대방 태어난 시간 <span className="text-gray-600">(선택)</span></label>
-              <TimeNumberInput value={partnerForm.hour} onChange={v => setPartnerForm(f => ({ ...f, hour: v }))} />
-            </div>
-            <div>
-              <label className="text-xs text-gray-400 mb-1.5 block">상대방 성별</label>
-              <div className="grid grid-cols-2 gap-2">
-                {['male','female'].map(g => (
-                  <button key={g} type="button" aria-pressed={partnerForm.gender === g} onClick={() => setPartnerForm(f => ({ ...f, gender: g }))}
-                    className="py-2.5 rounded-xl text-sm font-medium transition-all"
-                    style={partnerForm.gender === g
-                      ? { background: selectedChar.color, color: '#19212E' }
-                      : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
-                    {g === 'male' ? '남성' : '여성'}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {partnerPartial && <p role="alert" className="text-sm text-amber-200">상대방 생년월일과 성별을 모두 고르거나 ‘입력하지 않기’를 눌러주세요.</p>}
-            </>}
-          </div>
-        )}
-
-        <button onClick={() => handleSubmit('full')} disabled={!form.name.trim() || !birthReady || partnerPartial}
-          className="w-full py-4 rounded-2xl font-bold text-lg text-[#19212e] disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: selectedChar.color }}>
-          {!form.name.trim() || !birthReady ? '이름·생년월일·성별을 입력해주세요' : `${selectedChar.name}에게 물어보기 →`}
-        </button>
-        <p className="text-center text-gray-400 text-sm leading-6 mt-3">완성까지 보통 1~3분 걸려요. 창을 닫지 말고 기다려주세요.</p>
+    <main className="fl"><div className="fl-in">
+      <div className="fl-top">
+        {step === 1 ? <Link href="/" aria-label="홈으로">‹</Link> : <button type="button" aria-label="이전 단계" onClick={() => window.history.back()}>‹</button>}
+        <b>사주 풀이</b><span>{step}/4 {['고민', '출생정보', '더 알려주기', '확인'][step - 1]}</span>
       </div>
+      <ol className="fl-steps" aria-label={`4단계 중 ${step}단계`}>{[1, 2, 3, 4].map(n => <li key={n} data-on={n <= step} />)}</ol>
+      <div className="fl-guide"><img src={selectedChar.img} alt="" width={108} height={108} /><p>{guide.steps[step - 1]}</p></div>
+      <h1 className="fl-title" ref={titleRef} tabIndex={-1}>{title}</h1>
+      {errorMsg && <p className="fl-error" role="alert">{errorMsg}</p>}
+      {draft && step === 4 && status === 'authenticated' && <p className="fl-note" role="status">로그인 전에 적은 내용을 다시 채웠어요.</p>}
+
+      {step === 1 && <>
+        <div className="fl-topics" role="radiogroup" aria-label="가장 궁금한 것">{TOPICS.map(item =>
+          <button key={item.id} type="button" role="radio" aria-checked={form.questionIntent === item.id} className="fl-topic" onClick={() => {
+            setForm(current => ({ ...current, questionIntent: item.id }))
+            if (!charChosen) setSelectedChar(CHARACTERS.find(character => character.id === item.character) ?? CHARACTERS[0])
+          }}><b>{item.label}</b><span>{item.hint}</span></button>)}</div>
+        {topic && <div className="fl-where" role="status"><b>결과의 여기에 반영돼요</b>‘{topicCategory(topic.id, form.maritalStatus)}’ 편의 첫 문단과 실행 조언의 첫 번째에 답을 쓰고, 맨 위 ‘핵심 3가지’에서 바로 보여드려요.</div>}
+        <div className="fl-label">누구에게 들을까요? <small>말투만 달라져요</small></div>
+        <div className="fl-people">{CHARACTERS.map(character =>
+          <button key={character.id} type="button" aria-pressed={selectedChar.id === character.id} onClick={() => { setSelectedChar(character); setCharChosen(true) }}>
+            <img src={character.img} alt="" width={160} height={160} />{topic?.character === character.id && <i>추천</i>}{character.name}</button>)}</div>
+      </>}
+
+      {step === 2 && <>
+        {status === 'authenticated' && <PastPeople onPick={person => { setBirthInput(person); }} />}
+        <BirthFields value={birth} onChange={setBirthInput} summary={summary} error={preview.error} />
+        <details className="fl-more"><summary>태어난 지역 (선택)</summary><div>
+          <select aria-label="태어난 지역" value={form.birthPlace} onChange={event => setForm(current => ({ ...current, birthPlace: event.target.value }))}>
+            <option value="">고르지 않음 (표준시로 계산)</option>{KOREA_REGIONS.map(region => <option key={region.name} value={region.name}>{region.name}</option>)}</select>
+          <p className="fl-note">고르면 그 지역의 경도에 맞춰 태어난 시각을 몇 분 보정해요.</p>
+        </div></details>
+      </>}
+
+      {step === 3 && <>
+        <p className="fl-lead">모두 선택이에요. 건너뛰어도 12편을 다 볼 수 있어요.</p>
+        <div className="fl-label">꼭 묻고 싶은 한 가지 <small>{form.personalQuestion.length}/200</small></div>
+        <textarea aria-label="꼭 묻고 싶은 한 가지" value={form.personalQuestion} maxLength={200} onChange={event => setForm(current => ({ ...current, personalQuestion: event.target.value }))} placeholder={`예: ${topic?.examples[0] ?? '지금 무엇부터 정리하면 좋을까요?'}`} />
+        <div className="fl-chips" style={{ marginTop: 8 }}>{topic?.examples.map(example => <button key={example} type="button" className="fl-chip" onClick={() => setForm(current => ({ ...current, personalQuestion: example }))}>{example}</button>)}</div>
+        <div className="fl-where"><b>결과의 여기에 반영돼요</b>{form.personalQuestion.trim() ? '‘핵심 3가지’의 두 번째와 ‘나의 질문에 대한 답변’에 따로 답해요.' : '비워두면 고른 고민으로만 풀이해요.'} 금액이나 다른 사람의 이름은 적지 않아도 돼요.</div>
+        <div className="fl-label">결혼 상태 <small>애정·결혼 편의 내용이 달라져요</small></div>
+        <div className="fl-chips" role="group" aria-label="결혼 상태">{MARITAL_STATUSES.map(item => <button key={item} type="button" className="fl-chip" aria-pressed={form.maritalStatus === item} onClick={() => setForm(current => ({ ...current, maritalStatus: current.maritalStatus === item ? '' : item }))}>{item}</button>)}</div>
+        <div className="fl-label">하는 일 <small>일·재물 편에 쓰여요</small></div>
+        <div className="fl-chips" role="group" aria-label="하는 일">{OCCUPATIONS.map(item => {
+          const on = item === '기타' ? showCustomOcc : !showCustomOcc && form.occupation === item
+          return <button key={item} type="button" className="fl-chip" aria-pressed={on} onClick={() => {
+            setShowCustomOcc(item === '기타' && !on); setForm(current => ({ ...current, occupation: on || item === '기타' ? '' : item }))
+          }}>{item === '기타' ? '직접 적기' : item}</button>
+        })}</div>
+        {showCustomOcc && <input type="text" aria-label="하는 일 직접 적기" style={{ marginTop: 8 }} maxLength={30} placeholder="예: 요리사" value={form.occupation} onChange={event => setForm(current => ({ ...current, occupation: event.target.value }))} />}
+        {isRomance && <>
+          <div className="fl-label">상대방 정보 <small>넣지 않으면 상대방을 추측하지 않아요</small></div>
+          <button type="button" className="fl-chip" aria-expanded={partnerOpen} onClick={() => setPartnerOpen(open => !open)}>{partnerOpen ? '넣지 않기' : '상대방 정보 넣기'}</button>
+          {partnerOpen && <>
+            <div className="fl-3" style={{ marginTop: 10 }} role="group" aria-label="상대방 양력 생년월일">
+              <select aria-label="상대방 태어난 해" value={partnerForm.year} onChange={event => setPartnerForm(current => ({ ...current, year: event.target.value }))}><option value="">년(양력)</option>{YEARS.map(y => <option key={y} value={y}>{y}년</option>)}</select>
+              <select aria-label="상대방 태어난 달" value={partnerForm.month} onChange={event => setPartnerForm(current => ({ ...current, month: event.target.value }))}><option value="">월</option>{MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}</select>
+              <select aria-label="상대방 태어난 날" value={partnerForm.day} onChange={event => setPartnerForm(current => ({ ...current, day: event.target.value }))}><option value="">일</option>{DAYS.map(d => <option key={d} value={d}>{d}일</option>)}</select>
+            </div>
+            <div className="fl-2" style={{ marginTop: 8 }} role="group" aria-label="상대방 성별">{[['male', '남성'], ['female', '여성']].map(([key, label]) => <button key={key} type="button" className="fl-chip" aria-pressed={partnerForm.gender === key} onClick={() => setPartnerForm(current => ({ ...current, gender: key }))}>{label}</button>)}</div>
+          </>}
+        </>}
+      </>}
+
+      {step === 4 && <>
+        <dl className="fl-sum">
+          <div><div><dt>궁금한 것</dt><dd>{topic?.label} · {selectedChar.name}</dd></div><button type="button" onClick={() => goStep(1)}>수정</button></div>
+          <div><div><dt>태어난 날</dt><dd>{form.name} · {form.gender === 'male' ? '남성' : '여성'}<br />{calendar}<br />{form.hour ? form.hour.replace(':', '시 ') + '분' : '태어난 시각 모름'}{form.birthPlace ? ` · ${form.birthPlace}` : ''}</dd></div><button type="button" onClick={() => goStep(2)}>수정</button></div>
+          <div><div><dt>더 알려준 것</dt><dd>{[form.maritalStatus, form.occupation, partnerEntered ? '상대방 정보 있음' : ''].filter(Boolean).join(' · ') || '없음'}{form.personalQuestion.trim() && <><br />“{form.personalQuestion.trim()}”</>}</dd></div><button type="button" onClick={() => goStep(3)}>수정</button></div>
+        </dl>
+        {preview.preview && <><div className="fl-label">이렇게 계산됐어요 <small>맞는지 확인해주세요</small></div>
+          <div className="fl-pillars">{([['시주', preview.preview.manse.hourPillar], ['일주', preview.preview.manse.dayPillar], ['월주', preview.preview.manse.monthPillar], ['연주', preview.preview.manse.yearPillar]] as const).map(([label, pillar]) =>
+            <div key={label}><small>{label}</small>{pillar ? <><b>{pillar.stem}</b><b>{pillar.branch}</b><small>{pillar.stemKr}{pillar.branchKr}</small></> : <small>시각<br />모름</small>}</div>)}</div></>}
+        <p className="fl-note">지금은 전체 무료예요. 적은 내용은 풀이를 만들고 보관함에 저장하는 데 쓰고, 질문과 생년월일은 공유에 넣지 않아요.</p>
+      </>}
+      {showProblem && problem && <p className="fl-error" role="alert">{problem}</p>}
     </div>
+    <div className="fl-foot"><div>
+      {step > 1 && <button type="button" className="fl-btn sub" onClick={() => window.history.back()}>이전</button>}
+      <button type="button" className="fl-btn" onClick={next}>{step < 4 ? '다음' : status === 'authenticated' ? '사주 풀이 받기' : '로그인하고 풀이 받기'}</button>
+    </div></div></main>
   )
+}
+
+type PastForm = { name?: string; year?: string | number; month?: string | number; day?: string | number; hour?: string; gender?: string; calType?: string }
+/** 내 보관함에 있는 사람의 출생정보를 다시 쓰기. 누를 때만 불러온다. */
+function PastPeople({ onPick }: { onPick: (birth: BirthInput) => void }) {
+  const [people, setPeople] = useState<PastForm[] | null>(null)
+  const [message, setMessage] = useState('')
+  const load = async () => {
+    setMessage('불러오고 있어요.')
+    try {
+      const response = await fetch('/api/storage', { cache: 'no-store' })
+      if (!response.ok) throw new Error()
+      const rows = (await response.json()).readings as { product: string; saju_data: string | { form?: PastForm } }[]
+      const forms = rows.filter(row => ['saju', 'daily'].includes(row.product)).flatMap(row => {
+        try { const saved = typeof row.saju_data === 'string' ? JSON.parse(row.saju_data) : row.saju_data; return saved?.form?.name ? [saved.form as PastForm] : [] } catch { return [] }
+      })
+      const unique = [...new Map(forms.map(form => [[form.name, form.year, form.month, form.day, form.hour, form.gender].join('|'), form])).values()].slice(0, 6)
+      setPeople(unique); setMessage(unique.length ? '' : '저장된 출생정보가 없어요.')
+    } catch { setMessage('불러오지 못했어요. 직접 입력해주세요.') }
+  }
+  return <div style={{ marginBottom: 6 }}>
+    {!people && <button type="button" className="fl-chip" onClick={() => void load()}>보관함에 있는 사람 불러오기</button>}
+    {message && <p className="fl-note" role="status">{message}</p>}
+    {!!people?.length && <div className="fl-chips">{people.map((person, index) => <button key={index} type="button" className="fl-chip" onClick={() => {
+      onPick({ name: person.name ?? '', year: String(person.year ?? ''), month: String(person.month ?? ''), day: String(person.day ?? ''), gender: person.gender ?? '', calType: person.calType === 'lunar' ? 'lunar' : 'solar', time: readTime(person.hour, true) })
+      setPeople([])
+    }}>{person.name} · {person.year}.{person.month}.{person.day}</button>)}</div>}
+  </div>
 }

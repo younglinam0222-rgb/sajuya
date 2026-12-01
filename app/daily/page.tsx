@@ -4,10 +4,12 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { josa } from '@/lib/siteBranding'
 import LoginStep from '@/app/components/LoginStep'
-import TimeNumberInput from '@/app/components/TimeNumberInput'
+import BirthFields from '@/app/components/flow/BirthFields'
+import { useManse } from '@/app/components/flow/useManse'
+import { birthProblem, readTime, timeValue, type BirthInput, type TimeInput } from '@/lib/birth-input'
+import { guideLines } from '@/lib/guide-lines'
 import { clearDraft, readDraft, saveDraft } from '@/lib/reading-draft'
 import ReadingWait from '@/app/components/motion/ReadingWait'
-import AccessNotice from '@/app/components/AccessNotice'
 import ReadingResult, { type ReadingSection } from '@/app/components/reading/ReadingResult'
 import ReadingShareActions from '@/app/components/reading/ReadingShareActions'
 import { useSession } from 'next-auth/react'
@@ -30,8 +32,6 @@ interface ManseData {
 }
 
 // ─── 상수 ─────────────────────────────────────────────
-const MONTHS  = Array.from({ length: 12 }, (_, i) => i + 1)
-const DAYS    = Array.from({ length: 31 }, (_, i) => i + 1)
 
 const CHARACTERS = [
   { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', color: '#C6A66D', desc: '직설 팩폭' },
@@ -63,8 +63,10 @@ export default function DailyPage() {
 
 function DailyReading({ authenticated }: { authenticated: boolean }) {
   const [error, setError] = useState('')
-  const [draft] = useState(() => readDraft<{ form: { name: string; year: string; month: string; day: string; hour: string; gender: string }; calType: 'solar' | 'lunar'; characterId: string }>('daily'))
+  const [draft] = useState(() => readDraft<{ form: { name: string; year: string; month: string; day: string; hour: string; gender: string }; calType: 'solar' | 'lunar'; characterId: string; time?: TimeInput }>('daily'))
   const [askLogin, setAskLogin] = useState(false)
+  const [showProblem, setShowProblem] = useState(false)
+  const [time, setTime] = useState<TimeInput>(() => draft?.time ?? readTime(''))
   const submittingRef = useRef(false)
   const requestRef = useRef<{ input: string; body: string } | null>(null)
   const [trialUsed, setTrialUsed] = useState(false)
@@ -79,7 +81,9 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
   const [checkingCache, setCheckingCache] = useState(authenticated)
   const [shareId, setShareId] = useState('')
   const todayStr = getTodayKST()
-  const birthReady = /^\d{4}$/.test(form.year) && Boolean(form.month && form.day && form.gender)
+  const birth: BirthInput = { name: form.name, year: form.year, month: form.month, day: form.day, gender: form.gender, calType, time }
+  const preview = useManse({ year: form.year, month: form.month, day: form.day, hour: form.hour, calType })
+  const birthReady = !birthProblem(birth) && !preview.error
 
   // ✅ 추가: 로그인된 사용자면 오늘자 캐시가 있는지 먼저 확인.
   // 있으면 폼 없이 바로 결과 화면으로, 없으면 마지막 입력 프로필로 폼을 채워줌.
@@ -104,9 +108,10 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
           const p = data.birthProfile
           setForm(f => ({
             ...f,
-            name: p.name ?? f.name, year: p.year ?? f.year, month: p.month ?? f.month,
-            day: p.day ?? f.day, hour: p.hour ?? f.hour, gender: p.gender ?? f.gender,
+            name: p.name ?? f.name, year: String(p.year ?? f.year), month: String(p.month ?? f.month),
+            day: String(p.day ?? f.day), hour: p.hour ?? f.hour, gender: p.gender ?? f.gender,
           }))
+          setTime(readTime(p.hour, true))
           if (p.calType) setCalType(p.calType)
           if (p.characterId) {
             const char = CHARACTERS.find(c => c.id === p.characterId)
@@ -122,7 +127,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
   const handleSubmit = async () => {
     if (!form.name.trim() || !birthReady) return
     if (!authenticated) {
-      saveDraft('daily', { form, calType, characterId: selectedChar.id })
+      saveDraft('daily', { form, calType, time, characterId: selectedChar.id })
       setAskLogin(true)
       return
     }
@@ -186,7 +191,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
   }
 
   if (askLogin && !authenticated) return <LoginStep name={form.name.trim()} what="오늘 운세" next="/daily" onBack={() => setAskLogin(false)} />
-  if (stage === 'loading') return <ReadingWait name={form.name} character={selectedChar} title="오늘을 펴는 중"
+  if (stage === 'loading') return <ReadingWait name={form.name} character={selectedChar} title="오늘을 펴는 중" usual="조금만 기다려주세요."
     birth={{ year: form.year, month: form.month, day: form.day, hour: form.hour, calType }} />
 
   // ✅ 추가: 로그인 사용자의 오늘자 캐시 확인 중 잠깐 뜨는 화면 (깜빡임 방지)
@@ -236,124 +241,22 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
   }
 
   // ── 입력 화면 ──────────────────────────────────────
+  const problem = birthProblem(birth) || preview.error
   return (
-    <div className="palace-page palace-daily min-h-screen bg-[#141a24] text-white pb-24">
-      <AccessNotice daily />
-      {trialUsed && <p className="mx-4 mb-4 rounded-xl border border-[#c9ac86]/40 bg-[#c9ac86]/10 p-3 text-sm text-[#f2e6d2]">첫 무료 운세를 이미 이용하셨어요. <Link href="/storage" className="underline">보관함에서 결과 다시 보기</Link></p>}
-      <div className="max-w-md mx-auto px-4 pt-6">
-        {error && <p role="alert" className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
-
-        {/* 헤더 */}
-        <div className="flex items-center gap-3 mb-5">
-          <Link href="/" className="text-gray-400 text-xl">←</Link>
-          <div>
-            <h1 className="text-xl font-bold">일일 운세</h1>
-            <p className="text-gray-500 text-xs mt-0.5">{todayStr}</p>
-          </div>
-        </div>
-
-        {/* 캐릭터 선택 */}
-        <div className="mb-4">
-          <label className="text-xs text-gray-400 mb-2 block">운세 봐줄 신령 선택</label>
-          <div className="grid grid-cols-4 gap-2">
-            {CHARACTERS.map(c => (
-              <button key={c.id} onClick={() => setSelectedChar(c)}
-                className="flex flex-col items-center gap-1 p-2 rounded-2xl border transition-all"
-                style={selectedChar.id === c.id
-                  ? { borderColor: c.color, background: `${c.color}15` }
-                  : { borderColor: '#1f2937', background: '#1b2330' }}>
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2"
-                  style={{ borderColor: selectedChar.id === c.id ? c.color : '#374151' }}>
-                  <img src={c.img} alt={c.name} className="w-full h-full object-cover object-top"
-                    onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
-                </div>
-                <p className="text-[10px] font-bold text-center leading-tight" style={{ color: selectedChar.id === c.id ? c.color : '#9CA3AF' }}>
-                  {c.name.replace('건물주 ', '').replace('무등산 ', '')}
-                </p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 입력 폼 */}
-        <div className="bg-[#1b2330] rounded-2xl p-4 mb-4 border border-gray-800 space-y-3">
-          <p className="text-xs font-medium" style={{ color: selectedChar.color }}>✨ 오늘 하루의 운세를 확인하세요</p>
-
-          {/* 이름 */}
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">이름</label>
-            <input type="text" placeholder="이름을 입력하세요" value={form.name}
-              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-              className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none" />
-          </div>
-
-          {/* 생년월일 */}
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">생년월일</label>
-            <div className="flex gap-2 mb-2">
-              {(['solar','lunar'] as const).map(t => (
-                <button key={t} onClick={() => setCalType(t)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                  style={calType === t
-                    ? { background: selectedChar.color, color: '#19212E' }
-                    : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
-                  {t === 'solar' ? '양력' : '음력(평달)'}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <input
-                type="number" inputMode="numeric" aria-label="태어난 해" placeholder="연도" value={form.year}
-                min={1900} max={new Date().getFullYear()}
-                onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
-                className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none"
-              />
-              <select aria-label="태어난 달" value={form.month} onChange={e => setForm(f => ({ ...f, month: e.target.value }))}
-                className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                <option value="">월</option>
-                {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
-              </select>
-              <select aria-label="태어난 날" value={form.day} onChange={e => setForm(f => ({ ...f, day: e.target.value }))}
-                className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
-                <option value="">일</option>
-                {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
-              </select>
-            </div>
-          </div>
-
-          {/* 태어난 시간 */}
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">
-              태어난 시간 <span className="text-gray-600">(선택 · 정확할수록 좋아요)</span>
-            </label>
-            <TimeNumberInput value={form.hour} onChange={value => setForm(f => ({ ...f, hour: value }))} />
-            <p className="text-xs text-gray-600 mt-1">모르면 비워두세요</p>
-          </div>
-
-          {/* 성별 */}
-          <div>
-            <label className="text-xs text-gray-400 mb-1.5 block">성별</label>
-            <div className="grid grid-cols-2 gap-2">
-              {['male','female'].map(g => (
-                <button key={g} type="button" aria-pressed={form.gender === g} onClick={() => setForm(f => ({ ...f, gender: g }))}
-                  className="py-2.5 rounded-xl text-sm font-medium transition-all"
-                  style={form.gender === g
-                    ? { background: selectedChar.color, color: '#19212E' }
-                    : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
-                  {g === 'male' ? '남성' : '여성'}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <button onClick={handleSubmit} disabled={!form.name.trim() || !birthReady || trialUsed}
-          className="w-full py-4 rounded-2xl font-bold text-base text-[#19212e] disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: selectedChar.color }}>
-          {trialUsed ? '첫 무료 운세 이용 완료' : `${selectedChar.name}에게 오늘 운세 묻기 ✨`}
-        </button>
-        {(!form.name.trim() || !birthReady) && !trialUsed && <p className="text-center text-gray-400 text-sm mt-3">이름·생년월일·성별을 모두 입력해주세요.</p>}
-      </div>
+    <main className="fl"><div className="fl-in">
+      <div className="fl-top"><Link href="/" aria-label="홈으로">‹</Link><b>일일운세</b><span>{todayStr}</span></div>
+      <div className="fl-guide"><img src={selectedChar.img} alt="" width={108} height={108} /><p>{guideLines(selectedChar.id).steps[1]}</p></div>
+      <h1 className="fl-title">오늘 하루를 펴볼까요?</h1>
+      {trialUsed ? <p className="fl-where" role="status"><b>첫 무료 운세를 이미 이용했어요</b><Link href="/storage" style={{ color: '#f0c987' }}>보관함에서 결과 다시 보기</Link></p>
+        : <p className="fl-lead">계정당 처음 한 번 무료예요. 저장된 결과는 언제든 다시 볼 수 있어요.</p>}
+      {error && <p className="fl-error" role="alert">{error}</p>}
+      <div className="fl-label">누구에게 들을까요? <small>말투만 달라져요</small></div>
+      <div className="fl-people">{CHARACTERS.map(character => <button key={character.id} type="button" aria-pressed={selectedChar.id === character.id} onClick={() => setSelectedChar(character)}><img src={character.img} alt="" width={160} height={160} />{character.name}</button>)}</div>
+      <BirthFields value={birth} onChange={value => { setTime(value.time); setCalType(value.calType); setForm({ name: value.name, year: value.year, month: value.month, day: value.day, gender: value.gender, hour: timeValue(value.time) }) }}
+        summary={preview.preview ? `${preview.preview.manse.animal}띠` : undefined} error={preview.error} />
+      {showProblem && problem && <p className="fl-error" role="alert">{problem}</p>}
     </div>
+    <div className="fl-foot"><div><button type="button" className="fl-btn" disabled={trialUsed} onClick={() => { if (problem) setShowProblem(true); else void handleSubmit() }}>
+      {trialUsed ? '첫 무료 운세 이용 완료' : authenticated ? '오늘 운세 받기' : '로그인하고 오늘 운세 받기'}</button></div></div></main>
   )
 }

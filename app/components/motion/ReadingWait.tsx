@@ -10,8 +10,8 @@ type Manse = Awaited<ReturnType<typeof import('@/lib/reading-preview')['previewM
 const TONE: Record<string, string> = { 木: 'wood', 火: 'fire', 土: 'earth', 金: 'metal', 水: 'water' }
 const LINE_MS = 4600
 
-export default function ReadingWait({ name, character, birth, title, saving = false }: {
-  name: string; character: { id: string; name: string; img: string }; birth: BirthPreview; title: string; saving?: boolean
+export default function ReadingWait({ name, character, birth, title, saving = false, usual = '보통 1~3분 걸려요.' }: {
+  name: string; character: { id: string; name: string; img: string }; birth: BirthPreview; title: string; saving?: boolean; usual?: string
 }) {
   const reduced = useReducedMotion()
   const [manse, setManse] = useState<Manse | null>(null)
@@ -54,7 +54,8 @@ export default function ReadingWait({ name, character, birth, title, saving = fa
             <small>{pillar.stemKr}{pillar.branchKr}</small></> : <small>시간<br />모름</small>}</div>
         </div>)}</div>
       <h1>{saving ? '풀이를 저장하고 있어요' : `${name}님의 ${title}`}</h1>
-      <p className="mo-sub" role="status">{saving ? '저장이 끝나면 바로 보여드릴게요' : elapsed > 180_000 ? '조금 더 걸리고 있어요. 창을 닫지 말아주세요.' : '보통 1~3분 걸려요'}</p>
+      <p className="mo-sub" role="status">{saving ? '저장이 끝나면 바로 보여드릴게요' : elapsed > 240_000 ? '거의 끝날 시간이에요. 5분이 지나면 다시 시도할 수 있게 알려드려요.' : elapsed > 120_000 ? '평소보다 오래 걸리고 있어요. 계속 만들고 있으니 창을 닫지 말아주세요.' : `${usual} 완성되면 보관함에도 저장돼요.`}</p>
+      {!saving && <p className="mo-clock" aria-hidden="true">{Math.floor(elapsed / 60000)}분 {String(Math.floor(elapsed / 1000) % 60).padStart(2, '0')}초 지났어요</p>}
       <div className="mo-line" aria-hidden="true"><i /></div>
     </div>
   </main>
