@@ -82,3 +82,4 @@
 | `home/data.ts`, `home/home.css` | 2026-12-02 운영자 요청. 첫 배너 제목의 쉼표를 빼고, 배너 아래 순서 표시의 왼쪽 선을 제목과 맞춤 |
 | `MenuShowcase.tsx`, `menu-showcase.css` | 2026-12-02 운영자 요청. 궁합 카드의 물결선을 빼고 두 사람을 감싸는 하트가 양쪽에서 그려져 만나는 장면으로 교체 |
 | `portraits-v2/gumiho-moon.webp` | 2026-12-02 운영자 선택(A 달빛 보라). 백할매와 겹치던 구미호의 옷과 부채를 달빛 보라 옷·흰 매화 부채로 바꿈. 얼굴과 머리카락은 원본 그대로, 원본 파일은 보존 |
+| `home/scene.css`, `TopicPicker.tsx`, `SampleHome.tsx`, `MenuShowcase.tsx`, `public/scenes/*`, `saju/page.tsx` | 2026-12-02 운영자 요청(최종 업그레이드). 인물별 배경, 배너 제목 물음표와 상품 이름표, 손가락으로 넘기기, 고민 6가지 바로 고르기, 준비 중 상품 축소, 인물 카드 글 판, 공유 줄을 아래로 |

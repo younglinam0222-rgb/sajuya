@@ -5,6 +5,13 @@ export const CHAR_IMG: Record<string, string> = {
   sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 
+export const SCENE_IMG: Record<string, string> = {
+  baekhalma: '/scenes/baekhalma.webp',
+  doRyeong:  '/scenes/doryeong.webp',
+  gumiho:    '/scenes/gumiho.webp',
+  sinRyeong: '/scenes/sinryeong.webp',
+}
+
 export const CHARACTERS = [
   { id: 'baekhalma', name: '건물주 백할매', tag: '재물·직업', color: '#C6A66D', bg: 'linear-gradient(135deg, #1a1025, #2d1b69)' },
   { id: 'doRyeong',  name: '근본도령',      tag: '종합 사주', color: '#80A5C4', bg: 'linear-gradient(135deg, #0f1525, #1e3a8a)' },
@@ -17,7 +24,7 @@ export const BANNERS = [
   {
     id: 0,
     tag: '✦ 건물주 백할매 특급',
-    title: '지금 하는 일\n나와 맞을까',
+    title: '지금 하는 일\n나와 맞을까?',
     desc: '기질부터 돈과 일의 흐름까지, 나를 읽는 사주 풀이',
     href: '/saju',
     cta: '내 사주 풀이 시작하기 →',
@@ -29,7 +36,7 @@ export const BANNERS = [
   {
     id: 1,
     tag: '✦ 구미호 선생 특급',
-    title: '우리는 왜\n자꾸 엇갈릴까',
+    title: '우리는 왜\n자꾸 엇갈릴까?',
     desc: '먼저 내 관계 방식부터 사주로 살펴보세요',
     href: '/saju?character=gumiho',
     cta: '내 관계 성향부터 보기 →',
@@ -41,7 +48,7 @@ export const BANNERS = [
   {
     id: 2,
     tag: '✦ 무등산 신령님 특급',
-    title: '지금 내 대운\n어디쯤 왔나',
+    title: '지금 내 대운\n어디쯤 왔나?',
     desc: '사주 풀이 안에서 10년 흐름을 함께 살펴보세요',
     href: '/saju?character=sinRyeong',
     cta: '사주 속 인생 흐름 보기 →',
@@ -53,7 +60,7 @@ export const BANNERS = [
   {
     id: 3,
     tag: '✦ 첫 1회 무료',
-    title: '오늘 하루\n기운 어때',
+    title: '오늘 하루\n기운 어때?',
     desc: '일일운세 첫 1회 무료로 확인',
     href: '/daily',
     cta: '첫 운세 체험하기 →',

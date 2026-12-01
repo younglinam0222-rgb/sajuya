@@ -46,8 +46,8 @@ export function Sunrise() {
     <path className="ms-bird" fill="none" stroke="#2b1c28" strokeWidth="2.4" strokeLinecap="round" d="M70 54q8-9 15 0 8-9 15 0M112 38q6-7 11 0 6-7 11 0" />
   </svg>
 }
-const ART: Record<string, () => React.ReactNode> = { '/daeun': Mountain, '/taekil': Moons, '/yearly': YearRing, '/daily': Sunrise }
-const LINES: Record<string, string> = { '/daeun': '10년마다 바뀌는 큰 흐름', '/taekil': '중요한 날을 고르는 기준', '/yearly': '열두 달의 흐름', '/daily': '오늘 하루의 기운' }
+const ART: Record<string, () => React.ReactNode> = { '/daeun': Mountain, '/taekil': Moons, '/yearly': YearRing }
+const LINES: Record<string, string> = { '/daeun': '10년마다 바뀌는 큰 흐름', '/taekil': '중요한 날을 고르는 기준', '/yearly': '열두 달의 흐름' }
 
 export default function MenuShowcase() {
   return <>
@@ -72,9 +72,9 @@ export default function MenuShowcase() {
           <small>계산 검증이 끝나면 공개해요</small><span className="ms-go line">준비 현황 보기</span></span>
       </Link>
     </div>
-    <h3 className="sg-group">다른 운세도 살펴보세요</h3>
-    <div className="ms-more">{MENUS.filter(menu => !menu.paid).map(menu => { const Art = ART[menu.href]
+    <h3 className="sg-group">준비하고 있는 풀이</h3>
+    <div className="ms-more">{MENUS.filter(menu => !menu.paid && menu.href !== '/daily').map(menu => { const Art = ART[menu.href]
       return <Link key={menu.href} href={menu.href} className="ms-mini"><span className="ms-art">{Art && <Art />}</span>
-        <span className="ms-mini-copy"><strong>{menu.label}</strong><b>{LINES[menu.href] ?? menu.desc}</b><em className={`ms-status${menu.href === '/daily' ? ' on' : ''}`}>{menu.badge}</em></span></Link> })}</div>
+        <span className="ms-mini-copy"><strong>{menu.label}</strong><b>{LINES[menu.href] ?? menu.desc}</b><em className="ms-status">{menu.badge}</em></span></Link> })}</div>
   </>
 }

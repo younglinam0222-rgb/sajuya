@@ -90,7 +90,9 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   const initialParams = new URLSearchParams(initialQuery)
   const [draft] = useState(() => readDraft<SajuDraft>('saju'))
   const [askLogin, setAskLogin] = useState(false)
-  const [step, setStep] = useState(() => draft?.step ?? 1)
+  const topicParam = findTopic(initialParams.get('topic'))
+  const changedTopic = topicParam && draft?.form.questionIntent !== topicParam.id
+  const [step, setStep] = useState(() => changedTopic ? 1 : draft?.step ?? 1)
   const [showProblem, setShowProblem] = useState(false)
   const [charChosen, setCharChosen] = useState(() => Boolean(initialParams.get('character') || draft))
   const [time, setTime] = useState<TimeInput>(() => draft?.time ?? readTime(initialParams.get('hour') ?? ''))
@@ -109,13 +111,13 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   const [missingHint, setMissingHint] = useState<string[]>([])
   const [savedShareId, setSavedShareId] = useState<string | null>(null)
   const [incompleteSaved, setIncompleteSaved] = useState(false)
-  const [selectedChar, setSelectedChar] = useState(() => CHARACTERS.find(character => character.id === (initialParams.get('character') ?? draft?.characterId)) ?? CHARACTERS[0])
+  const [selectedChar, setSelectedChar] = useState(() => CHARACTERS.find(character => character.id === (initialParams.get('character') ?? draft?.characterId ?? topicParam?.character)) ?? CHARACTERS[0])
   const [calType, setCalType] = useState<'solar'|'lunar'>(() => draft?.calType ?? (initialParams.get('calType') === 'lunar' ? 'lunar' : 'solar'))
-  const [form, setForm] = useState(() => draft?.form ?? ({
+  const [form, setForm] = useState(() => draft ? { ...draft.form, questionIntent: topicParam?.id ?? draft.form.questionIntent } : ({
     name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '',
     month: initialParams.get('month') ?? '', day: initialParams.get('day') ?? '',
     hour: initialParams.get('hour') ?? '', gender: ['male', 'female'].includes(initialParams.get('gender') ?? '') ? initialParams.get('gender')! : '',
-    occupation: '', maritalStatus: '', questionIntent: '', personalQuestion: '', birthPlace: '',
+    occupation: '', maritalStatus: '', questionIntent: topicParam?.id ?? '', personalQuestion: '', birthPlace: '',
   }))
   const [partnerForm, setPartnerForm] = useState(() => draft?.partnerForm ?? {
     name: '', year: '', month: '', day: '', hour: '', gender: '',
