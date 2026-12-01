@@ -17,7 +17,7 @@ export const BANNERS = [
   {
     id: 0,
     tag: '✦ 건물주 백할매 특급',
-    title: '지금 하는 일,\n나와 맞을까',
+    title: '지금 하는 일\n나와 맞을까',
     desc: '기질부터 돈과 일의 흐름까지, 나를 읽는 사주 풀이',
     href: '/saju',
     cta: '내 사주 풀이 시작하기 →',
