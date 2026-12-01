@@ -45,11 +45,11 @@ const RELATIONSHIPS = ['연인', '배우자', '친구', '부모', '자녀', '직
 const SECTIONS = [
   { key: 'overall', icon: '💫', title: '종합 궁합', color: '#bf94a4' },
   { key: 'love', icon: '💕', title: '관계 궁합', color: '#c9a6b1' },
-  { key: 'personality', icon: '🌟', title: '성격 궁합', color: '#b7a88e' },
+  { key: 'personality', icon: '🌟', title: '성격 궁합', color: '#c6a66d' },
   { key: 'money', icon: '💰', title: '재물 궁합', color: '#94b29c' },
   { key: 'longterm', icon: '🌙', title: '장기 궁합', color: '#8daabc' },
   { key: 'warning', icon: '⚠️', title: '조심할 것들', color: '#dc9292' },
-  { key: 'advice', icon: '🦊', title: '구미호 선생의 최종 조언', color: '#b7a88e' },
+  { key: 'advice', icon: '🦊', title: '구미호 선생의 최종 조언', color: '#c6a66d' },
 ]
 
 function PersonForm({
@@ -63,11 +63,11 @@ function PersonForm({
   onCalTypeChange: (t: 'solar' | 'lunar') => void
 }) {
   const isPerson1 = label === '나'
-  const activeColor = isPerson1 ? '#bf94a4' : '#b7a88e'
-  const labelColor = isPerson1 ? '#bf94a4' : '#b7a88e'
+  const activeColor = isPerson1 ? '#bf94a4' : '#c6a66d'
+  const labelColor = isPerson1 ? '#bf94a4' : '#c6a66d'
 
   return (
-    <div className="bg-[#1f2224] rounded-md p-3">
+    <div className="bg-[#17202c] rounded-md p-3">
       <p className="text-xs font-bold mb-2.5" style={{ color: labelColor }}>
         {isPerson1 ? '💗' : '💙'} {label}
       </p>
@@ -75,7 +75,7 @@ function PersonForm({
         <input type="text" placeholder="이름"
           value={form[`name${prefix}`] || ''}
           onChange={e => onChange(`name${prefix}`, e.target.value)}
-          className="w-full bg-[#111314] border border-[#505457] rounded-lg px-3 py-2 text-sm text-white placeholder-[#9eabbd] focus:outline-none" />
+          className="w-full bg-[#0c1119] border border-[#455365] rounded-lg px-3 py-2 text-sm text-white placeholder-[#9eabbd] focus:outline-none" />
 
         {/* 양력/음력 토글 */}
         <div className="flex gap-2">
@@ -83,8 +83,8 @@ function PersonForm({
             <button key={t} onClick={() => onCalTypeChange(t)}
               className="px-3 py-1 rounded-lg text-xs font-medium transition-all"
               style={calType === t
-                ? { background: activeColor, color: '#1f2224' }
-                : { background: '#2a2d2f', color: '#a7b3c3', border: '1px solid #505457' }}>
+                ? { background: activeColor, color: '#17202c' }
+                : { background: '#202b39', color: '#a7b3c3', border: '1px solid #455365' }}>
               {t === 'solar' ? '양력' : '음력(평달)'}
             </button>
           ))}
@@ -92,20 +92,20 @@ function PersonForm({
 
         <div className="grid grid-cols-3 gap-1.5">
           <select value={form[`year${prefix}`] || '1990'} onChange={e => onChange(`year${prefix}`, e.target.value)}
-            className="bg-[#111314] border border-[#505457] rounded-lg px-1 py-2 text-xs text-white focus:outline-none">
+            className="bg-[#0c1119] border border-[#455365] rounded-lg px-1 py-2 text-xs text-white focus:outline-none">
             {YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
           </select>
           <select value={form[`month${prefix}`] || '1'} onChange={e => onChange(`month${prefix}`, e.target.value)}
-            className="bg-[#111314] border border-[#505457] rounded-lg px-1 py-2 text-xs text-white focus:outline-none">
+            className="bg-[#0c1119] border border-[#455365] rounded-lg px-1 py-2 text-xs text-white focus:outline-none">
             {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
           </select>
           <select value={form[`day${prefix}`] || '1'} onChange={e => onChange(`day${prefix}`, e.target.value)}
-            className="bg-[#111314] border border-[#505457] rounded-lg px-1 py-2 text-xs text-white focus:outline-none">
+            className="bg-[#0c1119] border border-[#455365] rounded-lg px-1 py-2 text-xs text-white focus:outline-none">
             {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
           </select>
         </div>
         <select value={form[`hour${prefix}`] || ''} onChange={e => onChange(`hour${prefix}`, e.target.value)}
-          className="w-full bg-[#111314] border border-[#505457] rounded-lg px-2 py-2 text-xs text-white focus:outline-none">
+          className="w-full bg-[#0c1119] border border-[#455365] rounded-lg px-2 py-2 text-xs text-white focus:outline-none">
           {HOURS.map(h => <option key={h.value} value={h.value}>{h.label}</option>)}
         </select>
         <div className="grid grid-cols-2 gap-1.5">
@@ -113,8 +113,8 @@ function PersonForm({
             <button key={g} onClick={() => onChange(`gender${prefix}`, g)}
               className="py-2 rounded-lg text-xs font-medium transition-all"
               style={form[`gender${prefix}`] === g
-                ? { background: activeColor, color: '#1f2224' }
-                : { background: '#111314', color: '#a7b3c3', border: '1px solid #505457' }}>
+                ? { background: activeColor, color: '#17202c' }
+                : { background: '#0c1119', color: '#a7b3c3', border: '1px solid #455365' }}>
               {g === 'male' ? '남성' : '여성'}
             </button>
           ))}
@@ -187,13 +187,13 @@ export default function GunghapPage() {
 
   if (stage === 'loading') {
     return (
-      <div className="palace-page palace-gunghap min-h-screen bg-[#111314] flex flex-col items-center justify-center text-white px-4">
+      <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
         <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-2 border-[#bf94a4]">
           <img src="/characters/portraits-v2/gumiho-silk.webp" alt="구미호" className="w-full h-full object-cover object-top" />
         </div>
         <p className="text-lg font-bold mb-2">{form.name1}님과 {form.name2}님의 궁합 분석 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">구미호 선생이 두 사람의 인연을 살펴보고 있어요</p>
-        <div className="w-64 h-1.5 bg-[#2a2d2f] rounded-full overflow-hidden">
+        <div className="w-64 h-1.5 bg-[#202b39] rounded-full overflow-hidden">
           <div className="h-full bg-[#bf94a4] rounded-full animate-pulse" style={{ width: '70%' }} />
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function GunghapPage() {
     const viewForm = sample ? { ...form, name1: '가상 인물 A', name2: '가상 인물 B' } : form
     const viewResult: Partial<GunghapResult> = sample ? gunghapExample : result
     return (
-      <div className="palace-page palace-gunghap editorial-result min-h-screen bg-[#111314] text-white pb-24">
+      <div className="palace-page palace-gunghap editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
           {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 궁합 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
@@ -227,14 +227,14 @@ export default function GunghapPage() {
           <div className="editorial-summary"><span>관계 유형</span><strong>{viewForm.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
           <nav aria-label="궁합 해석 목차" className="editorial-toc mb-4 flex flex-wrap gap-2">
             {SECTIONS.filter(section => viewResult[section.key as keyof GunghapResult]).map(section =>
-              <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#c4b293] px-3 py-2 text-sm text-[#e5d9c5]">{section.title}</a>)}
+              <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#d8ae6a] px-3 py-2 text-sm text-[#f3d8a5]">{section.title}</a>)}
           </nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
               const content = viewResult[s.key as keyof GunghapResult]
               if (!content) return null
               return (
-                <div key={s.key} id={`compat-${s.key}`} className="editorial-card rounded-lg p-4 bg-[#1f2224] border border-[#3e4144] scroll-mt-6">
+                <div key={s.key} id={`compat-${s.key}`} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151] scroll-mt-6">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
@@ -246,7 +246,7 @@ export default function GunghapPage() {
           </div>
 
           <button onClick={() => sample ? window.location.assign('/gunghap') : setStage('input')}
-            className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#3e4144]">
+            className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
             다시 보기
           </button>
           <Link href="/" className="block mt-3 text-center text-[#a7b3c3] text-sm">홈으로</Link>
@@ -256,7 +256,7 @@ export default function GunghapPage() {
   }
 
   return (
-    <div className="palace-page palace-gunghap min-h-screen bg-[#111314] text-white pb-24">
+    <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] text-white pb-24">
       <div className="max-w-md mx-auto px-4 pt-6">
         <p role="status" className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">계산 기준을 검증 중이라 지금은 이용할 수 없습니다. 이용이 가능해지면 안내해드릴게요. 엽전은 사용되지 않습니다.</p>
         {error && <p role="alert" className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
@@ -271,7 +271,7 @@ export default function GunghapPage() {
         <ProductIntroduction product="gunghap" />
 
         {!PRODUCT_OPEN.gunghap ? <ProductClosed character="gumiho" text="사주 풀이에서 ‘연애/결혼’을 고르면 내 관계 방식과 질문에 대한 답을 읽을 수 있어요." /> : <>
-        <div className="bg-[#1f2224] rounded-lg p-4 mb-4 border border-[#3e4144]">
+        <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
           <p className="text-xs text-[#bf94a4] mb-3 font-medium">💕 두 사람의 정보를 입력하세요</p>
 
           <div className="mb-3">
@@ -281,8 +281,8 @@ export default function GunghapPage() {
                 <button key={r} onClick={() => handleChange('relationship', r)}
                   className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
                   style={form.relationship === r
-                    ? { background: '#bf94a4', color: '#1f2224' }
-                    : { background: '#1f2224', color: '#a7b3c3', border: '1px solid #505457' }}>
+                    ? { background: '#bf94a4', color: '#17202c' }
+                    : { background: '#17202c', color: '#a7b3c3', border: '1px solid #455365' }}>
                   {r}
                 </button>
               ))}
@@ -302,7 +302,7 @@ export default function GunghapPage() {
 
         <button onClick={handleSubmit} disabled aria-disabled="true"
           className="w-full py-4 rounded-lg font-bold text-base disabled:opacity-40 disabled:cursor-not-allowed text-white"
-          style={{ background: '#b7a88e', color: '#1f2224' }}>
+          style={{ background: '#c6a66d', color: '#17202c' }}>
           궁합 이용 준비 중
         </button>
         </>}

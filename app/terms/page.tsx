@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#1a1c1e] text-white pb-24">
+    <div className="min-h-screen bg-[#141a24] text-white pb-24">
       <div className="max-w-md mx-auto px-4 pt-6">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/" className="text-gray-400 text-xl">←</Link>
@@ -79,7 +79,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-white font-bold mb-2">제8조 (문의)</h2>
             <p>서비스 관련 문의사항은 아래 이메일로 연락해 주세요.</p>
-            <p className="text-[#c8bdaa] font-medium mt-1">sajuya.help@gmail.com</p>
+            <p className="text-[#d4bc92] font-medium mt-1">sajuya.help@gmail.com</p>
           </section>
 
           <section>

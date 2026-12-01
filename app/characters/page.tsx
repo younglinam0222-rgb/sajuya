@@ -9,8 +9,8 @@ const CHARACTERS = [
     name: '건물주 백할매',
     title: '부와 운명의 관리자',
     img: '/characters/portraits-v2/baekhalma.webp',
-    color: '#b7a88e',
-    bg: 'linear-gradient(135deg, #292b2d, #34362f)',
+    color: '#c6a66d',
+    bg: 'linear-gradient(135deg, #222a34, #34362f)',
     tags: ['재물운', '직업운', '팩폭'],
     price: '사주 현재 무료',
     desc: '수백 년을 살아온 건물주 백할매. 달콤한 말 대신 날카로운 진실을 던진다.',
@@ -25,7 +25,7 @@ const CHARACTERS = [
     title: '사주의 근본을 꿰뚫는 자',
     img: '/characters/portraits-v2/doryeong.webp',
     color: '#8daabc',
-    bg: 'linear-gradient(135deg, #222527, #373c3f)',
+    bg: 'linear-gradient(135deg, #182431, #2a3c4c)',
     tags: ['사주분석', '성격', '종합운세'],
     price: '사주 현재 무료',
     desc: '조선 최고의 역술가 가문에서 태어난 근본도령. 형처럼 다정하게, 솔직하게.',
@@ -40,7 +40,7 @@ const CHARACTERS = [
     title: '연애와 인연의 지배자',
     img: '/characters/portraits-v2/gumiho-silk.webp',
     color: '#bf94a4',
-    bg: 'linear-gradient(135deg, #272726, #3a3837)',
+    bg: 'linear-gradient(135deg, #28232a, #443038)',
     tags: ['연애운', '궁합', '인연'],
     price: '사주 현재 무료',
     desc: '천 년을 살아온 구미호. 사랑에 관한 한 모든 것을 안다.',
@@ -70,7 +70,7 @@ export default function CharactersPage() {
   const [open, setOpen] = useState<string | null>(null)
 
   return (
-    <div className="palace-page palace-characters min-h-screen bg-[#111314] text-white pb-24">
+    <div className="palace-page palace-characters min-h-screen bg-[#0c1119] text-white pb-24">
       <div className="max-w-md mx-auto px-4 pt-6">
         <div className="flex items-center gap-3 mb-2">
           <Link href="/" className="text-[#a7b3c3] text-xl">←</Link>
@@ -82,7 +82,7 @@ export default function CharactersPage() {
           {CHARACTERS.map(c => (
             <div key={c.id}
               className="rounded-lg overflow-hidden transition-all duration-300"
-              style={{ border: `1px solid ${open === c.id ? c.color : '#3e4144'}`, background: '#1f2224' }}>
+              style={{ border: `1px solid ${open === c.id ? c.color : '#344151'}`, background: '#17202c' }}>
 
               <button
                 className="w-full flex items-center gap-4 p-4 text-left"
@@ -105,7 +105,7 @@ export default function CharactersPage() {
                   <p className="text-[#a7b3c3] text-xs">{c.title}</p>
                   <div className="flex gap-1 mt-1.5 flex-wrap">
                     {c.tags.map(t => (
-                      <span key={t} className="text-xs px-1.5 py-0.5 bg-[#2a2d2f] rounded-full text-[#a7b3c3]">#{t}</span>
+                      <span key={t} className="text-xs px-1.5 py-0.5 bg-[#202b39] rounded-full text-[#a7b3c3]">#{t}</span>
                     ))}
                   </div>
                 </div>
@@ -113,13 +113,13 @@ export default function CharactersPage() {
               </button>
 
               {open === c.id && (
-                <div className="border-t border-[#3e4144]/50">
+                <div className="border-t border-[#344151]/50">
                   {/* 캐릭터 큰 이미지 */}
                   <div className="h-48 relative overflow-hidden" style={{ background: c.bg }}>
                     <img src={c.img} alt={c.name}
                       className="w-full h-full object-cover object-top"
                       onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }} />
-                    <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 50%, #1f2224 100%)' }} />
+                    <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 50%, #17202c 100%)' }} />
                   </div>
 
                   <div className="px-4 pb-4">
@@ -130,17 +130,17 @@ export default function CharactersPage() {
                       <p className="text-[#e0e5ec] text-sm italic leading-relaxed">{c.quote}</p>
                     </div>
 
-                    <div className="p-3 rounded-md bg-[#1f2224] mb-3">
+                    <div className="p-3 rounded-md bg-[#17202c] mb-3">
                       <p className="text-xs text-[#a7b3c3] mb-1.5">📖 뒷이야기</p>
                       <p className="text-[#c4cdd8] text-sm leading-relaxed">{c.backstory}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 mb-3">
-                      <div className="p-2.5 rounded-md bg-[#1f2224]">
+                      <div className="p-2.5 rounded-md bg-[#17202c]">
                         <p className="text-xs text-[#a7b3c3] mb-1">성격</p>
                         <p className="text-xs text-[#c4cdd8]">{c.personality}</p>
                       </div>
-                      <div className="p-2.5 rounded-md bg-[#1f2224]">
+                      <div className="p-2.5 rounded-md bg-[#17202c]">
                         <p className="text-xs text-[#a7b3c3] mb-1">전문분야</p>
                         <p className="text-xs text-[#c4cdd8]">{c.specialty}</p>
                       </div>
@@ -148,7 +148,7 @@ export default function CharactersPage() {
 
                     <Link href={`/saju?character=${encodeURIComponent(c.id)}`}
                       className="block text-center py-3 rounded-md text-sm font-bold text-white"
-                      style={{ background: c.color, color: '#1f2224' }}>
+                      style={{ background: c.color, color: '#17202c' }}>
                       {c.name}에게 사주 물어보기 →
                     </Link>
                   </div>

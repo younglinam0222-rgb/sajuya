@@ -14,7 +14,7 @@ export default function Dust({ active, className = '' }: { active: boolean; clas
     grain.width = grain.height = 32
     const ink = grain.getContext('2d')!
     const glow = ink.createRadialGradient(16, 16, 0, 16, 16, 16)
-    glow.addColorStop(0, '#f1e7d6'); glow.addColorStop(.35, '#cfc0a5aa'); glow.addColorStop(1, '#cfc0a500')
+    glow.addColorStop(0, '#ffe7b0'); glow.addColorStop(.35, '#e0bd82aa'); glow.addColorStop(1, '#e0bd8200')
     ink.fillStyle = glow; ink.fillRect(0, 0, 32, 32)
     let frame = 0, last = 0, width = 0, height = 0, shown = true
     const size = () => {

@@ -39,7 +39,7 @@ export default function BirthProfileFields({
                 className="py-2.5 rounded-xl text-sm font-medium transition-all"
                 style={gender === g
                   ? { background: accentColor, color: 'white' }
-                  : { background: '#1a1c1e', color: '#9CA3AF', border: '1px solid #404345' }}>
+                  : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
                 {g === 'male' ? '남성' : '여성'}
               </button>
             ))}

@@ -21,7 +21,7 @@ export default function BirthPlaceField({
         {KOREA_REGIONS.map(r => <option key={r.name} value={r.name}>{r.name}</option>)}
       </select>
       {region && (
-        <p className="text-xs text-[#c8bdaa] mt-1.5 font-mono tracking-wide">
+        <p className="text-xs text-[#d4bc92] mt-1.5 font-mono tracking-wide">
           📍 북위 {region.latitude.toFixed(2)}° · 동경 {region.longitude.toFixed(2)}°
         </p>
       )}

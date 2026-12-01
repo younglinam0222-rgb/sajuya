@@ -34,7 +34,7 @@ const CHAR_IMG: Record<string, string> = {
   sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHAR_COLOR: Record<string, string> = {
-  baekhalma: '#b7a88e',
+  baekhalma: '#c6a66d',
   doRyeong: '#8daabc',
   gumiho: '#bf94a4',
   sinRyeong: '#94b29c',
@@ -73,7 +73,7 @@ export default function StoragePage() {
   }
 
   return (
-    <div className="palace-page palace-storage min-h-screen bg-[#111314] text-white pb-24">
+    <div className="palace-page palace-storage min-h-screen bg-[#0c1119] text-white pb-24">
       <div className="max-w-md mx-auto px-4 pt-6">
 
         {/* 헤더 */}
@@ -91,7 +91,7 @@ export default function StoragePage() {
             <div className="relative">
               <button
                 onClick={() => setShowLogout(!showLogout)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2a2d2f] text-xs text-[#c4cdd8]">
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#202b39] text-xs text-[#c4cdd8]">
                 {session.user?.image
                   ? <img src={session.user.image} className="w-5 h-5 rounded-full" alt="" />
                   : <span>👤</span>}
@@ -100,17 +100,17 @@ export default function StoragePage() {
               </button>
 
               {showLogout && (
-                <div className="absolute right-0 top-10 bg-[#2a2d2f] border border-[#505457] rounded-lg p-2 z-50 min-w-[180px]">
+                <div className="absolute right-0 top-10 bg-[#202b39] border border-[#455365] rounded-lg p-2 z-50 min-w-[180px]">
                   {/* ✅ 신규: 네이버 로그인 검수용 — 이메일 정보가 실제로 화면에
                       쓰이고 있다는 걸 증명하기 위해 계정 정보 표시 */}
-                  <div className="px-3 py-2 text-xs text-[#a7b3c3] border-b border-[#3e4144] mb-1">
+                  <div className="px-3 py-2 text-xs text-[#a7b3c3] border-b border-[#344151] mb-1">
                     <p className="text-[#c4cdd8] font-medium truncate">{session.user?.name}님</p>
                     <p className="truncate">{session.user?.email}</p>
-                    <p className="mt-1 text-[#c8bdaa]">{formatHeldNyang((session.user as {yeobjeun_balance?:number})?.yeobjeun_balance ?? 0)}</p>
+                    <p className="mt-1 text-[#d4bc92]">{formatHeldNyang((session.user as {yeobjeun_balance?:number})?.yeobjeun_balance ?? 0)}</p>
                   </div>
                   <button
                     onClick={() => signOut({ callbackUrl: '/' })}
-                    className="w-full px-3 py-2 text-sm text-red-400 hover:bg-[#2a2d2f] rounded-md text-left">
+                    className="w-full px-3 py-2 text-sm text-red-400 hover:bg-[#202b39] rounded-md text-left">
                     🚪 로그아웃
                   </button>
                 </div>
@@ -127,7 +127,7 @@ export default function StoragePage() {
             <p className="text-[#a7b3c3] text-sm mb-6">로그인하면 내 풀이를 저장하고<br />언제든 다시 볼 수 있어요</p>
             <Link href="/login?callbackUrl=%2Fstorage"
               className="inline-block px-6 py-3 rounded-lg font-bold text-white"
-              style={{ background: '#b7a88e', color: '#1f2224' }}>
+              style={{ background: '#c6a66d', color: '#17202c' }}>
               로그인하기
             </Link>
           </div>
@@ -143,7 +143,7 @@ export default function StoragePage() {
             <p className="text-[#a7b3c3] text-sm mb-6">사주를 풀이받으면 여기에 저장돼요</p>
             <Link href="/saju"
               className="inline-block px-6 py-3 rounded-lg font-bold text-white"
-              style={{ background: '#b7a88e', color: '#1f2224' }}>
+              style={{ background: '#c6a66d', color: '#17202c' }}>
               사주 풀이받기 →
             </Link>
           </div>
@@ -151,32 +151,32 @@ export default function StoragePage() {
           <>
             <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="보관함 종류 고르기">
               {['all', ...products].map(product => <button key={product} type="button" aria-pressed={filter === product} onClick={() => setFilter(product)}
-                className={`min-h-11 rounded-full border px-4 text-sm ${filter === product ? 'border-[#b7a88e] bg-[#b7a88e] font-bold text-[#1f2224]' : 'border-[#505457] text-[#c4cdd8]'}`}>
+                className={`min-h-11 rounded-full border px-4 text-sm ${filter === product ? 'border-[#c6a66d] bg-[#c6a66d] font-bold text-[#17202c]' : 'border-[#455365] text-[#c4cdd8]'}`}>
                 {product === 'all' ? '전체' : productName(product)} {product === 'all' ? readings.length : readings.filter(reading => reading.product === product).length}
               </button>)}
             </div>
             <div className="space-y-3">
               {shown.map(r => {
                 const form = getFormInfo(r.saju_data)
-                const color = CHAR_COLOR[r.character_id] ?? '#b7a88e'
+                const color = CHAR_COLOR[r.character_id] ?? '#c6a66d'
                 const img = CHAR_IMG[r.character_id] ?? `/characters/portraits-v2/${r.character_id.toLowerCase()}.webp`
                 const name = CHAR_NAMES[r.character_id] ?? CHAR_NAMES[r.character_id==='doryeong'?'doRyeong':r.character_id==='sinryeong'?'sinRyeong':r.character_id] ?? r.character_id
                 return (
                   <Link key={r.id} className="block" href={r.product==='conversation'?`/chat?guide=${r.character_id.toLowerCase()}&source=${encodeURIComponent(form?.conversation?.sourceId||'')}`:r.product==='chat'?'/consultation':`/result/${r.share_id}`}>
-                    <div className="rounded-lg overflow-hidden bg-[#1f2224] border border-[#3e4144] hover:border-[#5c6a7b] transition-all flex">
+                    <div className="rounded-lg overflow-hidden bg-[#17202c] border border-[#344151] hover:border-[#5c6a7b] transition-all flex">
                       <div className="w-20 flex-shrink-0 overflow-hidden relative">
                         {img && <img src={img} alt={name} className="w-full h-full object-cover object-top opacity-80" />}
-                        <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, transparent, #1f2224)' }} />
+                        <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, transparent, #17202c)' }} />
                       </div>
                       <div className="flex-1 p-3">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-bold" style={{ color }}>{name}</span>
                           {r.access_verified && (r.is_paid || ['daily','conversation'].includes(r.product)) && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-full bg-[#c8bdaa]/20 text-[#c8bdaa]">{r.is_paid?'유료':'무료 체험'}</span>
+                            <span className="text-xs px-1.5 py-0.5 rounded-full bg-[#d4bc92]/20 text-[#d4bc92]">{r.is_paid?'유료':'무료 체험'}</span>
                           )}
                         </div>
                         <p className="text-white font-bold text-base mb-0.5 [word-break:keep-all]">{form?.name ? `${form.name}님의 ` : ''}{productName(r.product)}</p>
-                        {form?.questionIntent && <p className="text-sm text-[#c8bdaa]">{form.questionIntent}</p>}
+                        {form?.questionIntent && <p className="text-sm text-[#d4bc92]">{form.questionIntent}</p>}
                         <p className="text-[#a7b3c3] text-xs">{formatDate(r.created_at)}</p>
                         <p className="text-xs mt-1.5 font-medium" style={{ color }}>다시 보기 →</p>
                       </div>
@@ -191,7 +191,7 @@ export default function StoragePage() {
         {session && readings.length > 0 && (
           <Link href="/saju"
             className="block w-full mt-6 py-4 rounded-lg text-center font-bold text-white"
-            style={{ background: '#b7a88e', color: '#1f2224' }}>
+            style={{ background: '#c6a66d', color: '#17202c' }}>
             + 새 풀이 받기
           </Link>
         )}
@@ -202,7 +202,7 @@ export default function StoragePage() {
         <div className="fixed inset-0 z-40" onClick={() => setShowLogout(false)} />
       )}
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#3e4144] bg-[#1a1c1e]" aria-label="주요 메뉴">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#344151] bg-[#141a24]" aria-label="주요 메뉴">
         <div className="mx-auto flex max-w-[1120px] items-stretch justify-center px-2 py-1 pb-[max(8px,env(safe-area-inset-bottom))]">
           {[
             { href: '/', label: '홈' },
@@ -220,7 +220,7 @@ export default function StoragePage() {
                 n.href === '/storage'
                   ? 'font-semibold text-[#f2f1ed]'
                   : n.href === '/chat'
-                    ? 'font-bold text-[#bbaf9a]'
+                    ? 'font-bold text-[#c9ac86]'
                     : 'text-[#a7afb9]'
               }`}
             >

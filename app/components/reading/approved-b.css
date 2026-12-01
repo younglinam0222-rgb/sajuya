@@ -32,11 +32,11 @@
 .rr.rr-large .rr-origin-cell span,.rr.rr-large .rr-origin-cell small{font-size:1rem}
 .rr.rr-large .rr-elements small,.rr.rr-large .rr-time-note,.rr.rr-large .rr-life-row>p{font-size:1rem}
 .rr .rr-footer>button,.rr .rr-footer>a{min-height:52px;font-size:1rem}
-.rr .rr-footer [role=alert],.rr .rr-incomplete,.rr .rr-missing{display:block;padding:18px;background:#302a1e;border:1px solid #817662;color:#e3d6bf;font-size:1rem;line-height:1.85;border-radius:8px}
-.rr .rr-footer [role=alert]{background:#262524;border-color:#a17782;color:#f0b5bd}
+.rr .rr-footer [role=alert],.rr .rr-incomplete,.rr .rr-missing{display:block;padding:18px;background:#302a1e;border:1px solid #8b754f;color:#f1d58c;font-size:1rem;line-height:1.85;border-radius:8px}
+.rr .rr-footer [role=alert]{background:#2a2028;border-color:#a17782;color:#f0b5bd}
 .rr .rr-incomplete{margin:24px 0}
-.rr .rr-incomplete p,.rr .rr-missing p{font-size:.875rem;margin:8px 0;color:#d7d2c8}
-.rr .rr-incomplete button{min-height:48px;padding:10px 14px;margin-top:10px;border:1px solid #bbaf9a;background:transparent;color:#e3d6bf;font-size:.875rem}
+.rr .rr-incomplete p,.rr .rr-missing p{font-size:.875rem;margin:8px 0;color:#ddd2bc}
+.rr .rr-incomplete button{min-height:48px;padding:10px 14px;margin-top:10px;border:1px solid #c9ac86;background:transparent;color:#f1d58c;font-size:.875rem}
 @media(max-width:767px){
  .rr .rr-content{padding:0 16px}
  .rr .rr-chapter{padding:24px 18px}

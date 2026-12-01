@@ -114,14 +114,14 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
   const nextIlju = ALL_ILJU[(currentIdx + 1) % 60]
 
   return (
-    <div style={{ background: '#1a1c1e', minHeight: '100vh', color: '#fff', maxWidth: '680px', margin: '0 auto', padding: '24px 16px', fontFamily: 'var(--palace-sans)' }}>
+    <div style={{ background: '#141a24', minHeight: '100vh', color: '#fff', maxWidth: '680px', margin: '0 auto', padding: '24px 16px', fontFamily: 'var(--palace-sans)' }}>
 
       {/* 헤더 */}
       <div style={{ marginBottom: '24px' }}>
-        <Link href="/" style={{ color: '#c8bdaa', fontSize: '13px', textDecoration: 'none' }}>← 사주보살 홈</Link>
+        <Link href="/" style={{ color: '#d4bc92', fontSize: '13px', textDecoration: 'none' }}>← 사주보살 홈</Link>
         <h1 style={{ fontSize: '26px', fontWeight: 900, marginTop: '12px', lineHeight: 1.3 }}>
           {ilju}일주 {job.emoji} {job.label}<br />
-          <span style={{ color: '#c8bdaa' }}>사주 완전분석</span>
+          <span style={{ color: '#d4bc92' }}>사주 완전분석</span>
         </h1>
         <p style={{ color: '#a7afb9', fontSize: '13px', marginTop: '8px' }}>
           {iljuInfo.element}({iljuInfo.element}) 기운 · {iljuInfo.trait}
@@ -129,7 +129,7 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
       </div>
 
       {/* 오행 배지 */}
-      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#232628', border: `1px solid ${iljuInfo.color}40`, borderRadius: '10px', padding: '8px 14px', marginBottom: '24px' }}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#1b2330', border: `1px solid ${iljuInfo.color}40`, borderRadius: '10px', padding: '8px 14px', marginBottom: '24px' }}>
         <span style={{ fontSize: '20px' }}>{ilju}</span>
         <div>
           <div style={{ fontSize: '11px', fontWeight: 700, color: iljuInfo.color }}>{iljuInfo.element} 기운</div>
@@ -143,7 +143,7 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
         { title: '재물·금전운', content: content.money, icon: '💰' },
         { title: '조언 & 전략', content: content.advice, icon: '💡' },
       ].map((section) => (
-        <div key={section.title} style={{ background: '#232628', borderRadius: '14px', padding: '16px', marginBottom: '12px', border: '1px solid #3e4144' }}>
+        <div key={section.title} style={{ background: '#1b2330', borderRadius: '14px', padding: '16px', marginBottom: '12px', border: '1px solid #344151' }}>
           <h2 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>{section.icon}</span>{section.title}
           </h2>
@@ -152,11 +152,11 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
       ))}
 
       {/* CTA - 사주보살로 상세 풀이 */}
-      <div style={{ background: 'linear-gradient(135deg,#3c3834,#282b2d)', borderRadius: '16px', padding: '20px', textAlign: 'center', border: '1px solid #b7a88e', marginBottom: '20px' }}>
+      <div style={{ background: 'linear-gradient(135deg,#552737,#202735)', borderRadius: '16px', padding: '20px', textAlign: 'center', border: '1px solid #c6a66d', marginBottom: '20px' }}>
         <div style={{ fontSize: '16px', fontWeight: 900, marginBottom: '6px' }}>내 사주를 직접 풀이받아 보세요</div>
         <div style={{ fontSize: '12px', color: '#a7afb9', marginBottom: '14px' }}>백할매가 {job.label} 맞춤 팩폭 풀이를 해드립니다</div>
         <Link href={`/?occupation=${params.job}`}
-          style={{ display: 'inline-block', background: '#ebe9e6', color: '#212426', padding: '12px 28px', borderRadius: '12px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>
+          style={{ display: 'inline-block', background: '#EEEAE3', color: '#19212E', padding: '12px 28px', borderRadius: '12px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>
           내 사주 무료로 보기
         </Link>
       </div>
@@ -164,26 +164,26 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
       {/* 관련 일주 내비게이션 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '20px' }}>
         <Link href={`/saju-info/${encodeURIComponent(prevIlju)}/${params.job}`}
-          style={{ background: '#232628', border: '1px solid #3e4144', borderRadius: '10px', padding: '10px 12px', textDecoration: 'none', color: '#a7afb9', fontSize: '12px' }}>
+          style={{ background: '#1b2330', border: '1px solid #344151', borderRadius: '10px', padding: '10px 12px', textDecoration: 'none', color: '#a7afb9', fontSize: '12px' }}>
           ← {prevIlju}일주 {job.label}
         </Link>
         <Link href={`/saju-info/${encodeURIComponent(nextIlju)}/${params.job}`}
-          style={{ background: '#232628', border: '1px solid #3e4144', borderRadius: '10px', padding: '10px 12px', textDecoration: 'none', color: '#a7afb9', fontSize: '12px', textAlign: 'right' }}>
+          style={{ background: '#1b2330', border: '1px solid #344151', borderRadius: '10px', padding: '10px 12px', textDecoration: 'none', color: '#a7afb9', fontSize: '12px', textAlign: 'right' }}>
           {nextIlju}일주 {job.label} →
         </Link>
       </div>
 
       {/* 직업 전체 보기 */}
-      <div style={{ background: '#232628', borderRadius: '12px', padding: '14px', border: '1px solid #3e4144' }}>
+      <div style={{ background: '#1b2330', borderRadius: '12px', padding: '14px', border: '1px solid #344151' }}>
         <div style={{ fontSize: '12px', fontWeight: 700, color: '#a7afb9', marginBottom: '10px' }}>{ilju}일주 다른 직업 보기</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
           {Object.values(OCCUPATIONS).map((occ) => (
             <Link key={occ.id} href={`/saju-info/${encodeURIComponent(ilju)}/${occ.id}`}
               style={{
-                background: occ.id === params.job ? 'rgba(183,168,142,.18)' : '#3e4144',
-                border: occ.id === params.job ? '1px solid #b7a88e' : '1px solid #3e4144',
+                background: occ.id === params.job ? 'rgba(198,166,109,.18)' : '#344151',
+                border: occ.id === params.job ? '1px solid #C6A66D' : '1px solid #344151',
                 borderRadius: '8px', padding: '5px 10px', textDecoration: 'none',
-                color: occ.id === params.job ? '#c8bdaa' : '#888', fontSize: '12px', fontWeight: 600,
+                color: occ.id === params.job ? '#d4bc92' : '#888', fontSize: '12px', fontWeight: 600,
               }}>
               {occ.emoji} {occ.label}
             </Link>

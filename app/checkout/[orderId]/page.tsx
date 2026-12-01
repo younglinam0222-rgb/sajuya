@@ -100,7 +100,7 @@ function PayPageContent() {
 
   if (status === 'loading') {
     return (
-      <div className="palace-page palace-checkout min-h-screen bg-[#111314] flex items-center justify-center text-[#a7b3c3] text-sm">
+      <div className="palace-page palace-checkout min-h-screen bg-[#0c1119] flex items-center justify-center text-[#a7b3c3] text-sm">
         불러오는 중...
       </div>
     )
@@ -108,12 +108,12 @@ function PayPageContent() {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="palace-page palace-checkout min-h-screen bg-[#111314] flex flex-col items-center justify-center text-white px-6 text-center">
+      <div className="palace-page palace-checkout min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-6 text-center">
         <div className="text-5xl mb-5">🔒</div>
         <div className="text-xl font-semibold mb-2">로그인 후 결제할 수 있어요</div>
         <button onClick={() => signIn(undefined, { callbackUrl: `/checkout/${orderId}` })}
           className="mt-4 px-6 py-3 rounded-lg font-bold text-sm text-white"
-          style={{ background: '#b7a88e', color: '#1f2224' }}>
+          style={{ background: '#c6a66d', color: '#17202c' }}>
           로그인하기
         </button>
         <Link href={'/storage'} className="mt-6 text-xs text-[#9eabbd]">← 결과로 돌아가기</Link>
@@ -122,8 +122,8 @@ function PayPageContent() {
   }
 
   return (
-    <div className="palace-page palace-checkout min-h-screen bg-[#111314] text-white max-w-[430px] mx-auto pb-10">
-      <div className="px-4 py-5 border-b border-[#3e4144] flex items-center gap-3">
+    <div className="palace-page palace-checkout min-h-screen bg-[#0c1119] text-white max-w-[430px] mx-auto pb-10">
+      <div className="px-4 py-5 border-b border-[#344151] flex items-center gap-3">
         <Link href={'/storage'} className="text-[#a7b3c3] text-xl">←</Link>
         <div>
           <p className="font-bold text-base">{order?.orderName??'결제 준비'}</p>
@@ -132,9 +132,9 @@ function PayPageContent() {
       </div>
 
       <div className="px-4 pt-5">
-        <div className="rounded-lg p-4 mb-4 bg-[#1f2224] border border-[#3e4144] flex items-center justify-between">
+        <div className="rounded-lg p-4 mb-4 bg-[#17202c] border border-[#344151] flex items-center justify-between">
           <span className="text-sm text-[#a7b3c3]">결제 금액</span>
-          <span className="text-xl font-semibold text-[#c8bdaa]">{order ? order.amount.toLocaleString() + '원' : '확인 중'}</span>
+          <span className="text-xl font-semibold text-[#d4bc92]">{order ? order.amount.toLocaleString() + '원' : '확인 중'}</span>
         </div>
 
         {error && (
@@ -147,16 +147,16 @@ function PayPageContent() {
         <div id="toss-agreement" className="mt-3" />
 
         {/* 구매 조건 확인: 엽전 충전과 콘텐츠 제공을 구분해 안내합니다. */}
-        <label className="flex items-start gap-2.5 mt-4 px-3.5 py-3 rounded-lg bg-[#1f2224] border border-[#3e4144] cursor-pointer select-none">
+        <label className="flex items-start gap-2.5 mt-4 px-3.5 py-3 rounded-lg bg-[#17202c] border border-[#344151] cursor-pointer select-none">
           <input
             type="checkbox"
             checked={agreed}
             onChange={e => setAgreed(e.target.checked)}
-            className="mt-0.5 w-4 h-4 accent-[#b7a88e] flex-shrink-0"
+            className="mt-0.5 w-4 h-4 accent-[#c6a66d] flex-shrink-0"
           />
           <span className="text-xs text-[#a7b3c3] leading-relaxed">
             선택한 상품의 가격과 제공 내용, 이용약관 및 환불 안내를 확인했습니다.
-            <Link href="/terms" target="_blank" className="text-[#b7a88e] underline ml-1">환불정책 보기</Link>
+            <Link href="/terms" target="_blank" className="text-[#c6a66d] underline ml-1">환불정책 보기</Link>
           </span>
         </label>
 
@@ -164,7 +164,7 @@ function PayPageContent() {
           onClick={handlePay}
           disabled={!ready || paying || !agreed}
           className="w-full mt-3 py-4 rounded-lg font-bold text-base text-white disabled:opacity-40 transition-all active:scale-95"
-          style={{ background: '#b7a88e', color: '#1f2224' }}>
+          style={{ background: '#c6a66d', color: '#17202c' }}>
           {paying ? '결제 처리 중...' : !agreed ? '위 내용에 동의해주세요' : `${order ? order.amount.toLocaleString() + '원' : '확인 중'} 결제하기`}
         </button>
       </div>

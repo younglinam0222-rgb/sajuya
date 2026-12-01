@@ -7,7 +7,7 @@ import { LEGAL_REVIEW_SOURCES } from '@/lib/legal/sources'
 function TocLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <a href={href} className="text-[#c8bdaa] underline underline-offset-2">{children}</a>
+      <a href={href} className="text-[#d4bc92] underline underline-offset-2">{children}</a>
     </li>
   )
 }
@@ -15,7 +15,7 @@ function TocLink({ href, children }: { href: string; children: React.ReactNode }
 function PublishedTerms() {
   return (
     <>
-      <nav className="rounded-2xl border border-gray-800 bg-[#232628] p-4 mb-6">
+      <nav className="rounded-2xl border border-gray-800 bg-[#1b2330] p-4 mb-6">
         <p className="text-white text-sm font-bold mb-2">목차</p>
         <ul className="space-y-1 text-sm text-gray-400">
           <TocLink href="#article-1">제1조 목적</TocLink>
@@ -98,7 +98,7 @@ function PublishedTerms() {
       <section id="article-8">
         <h2 className="text-white font-bold mb-2">제8조 (문의)</h2>
         <p>서비스 관련 문의사항은 아래 이메일로 연락해 주세요.</p>
-        <p className="text-[#c8bdaa] font-medium mt-1">{SUPPORT_EMAIL}</p>
+        <p className="text-[#d4bc92] font-medium mt-1">{SUPPORT_EMAIL}</p>
       </section>
 
       <section>
@@ -116,7 +116,7 @@ function DraftTerms() {
 
   return (
     <>
-      <nav className="rounded-2xl border border-gray-800 bg-[#232628] p-4 mb-6">
+      <nav className="rounded-2xl border border-gray-800 bg-[#1b2330] p-4 mb-6">
         <p className="text-white text-sm font-bold mb-2">목차</p>
         <ul className="space-y-1 text-sm text-gray-400">
           <TocLink href="#article-1">제1조 목적</TocLink>
@@ -241,7 +241,7 @@ function DraftTerms() {
       <section id="article-8">
         <h2 className="text-white font-bold mb-2">제8조 (문의)</h2>
         <p>서비스 관련 문의사항은 아래 이메일로 연락해 주세요.</p>
-        <p className="text-[#c8bdaa] font-medium mt-1">{SUPPORT_EMAIL}</p>
+        <p className="text-[#d4bc92] font-medium mt-1">{SUPPORT_EMAIL}</p>
       </section>
 
       <section id="article-9">
@@ -267,7 +267,7 @@ function DraftTerms() {
         <ul className="space-y-2 text-gray-400 text-xs">
           {LEGAL_REVIEW_SOURCES.map((source) => (
             <li key={source.url}>
-              <a href={source.url} className="text-[#c8bdaa] underline break-all" target="_blank" rel="noreferrer">
+              <a href={source.url} className="text-[#d4bc92] underline break-all" target="_blank" rel="noreferrer">
                 {source.title}
               </a>
               <span className="block text-gray-500 mt-0.5">{source.note}</span>
@@ -282,7 +282,7 @@ function DraftTerms() {
 export default function LegalTermsView({ mode }: { mode: LegalTermsMode }) {
   const isDraft = mode === 'draft_preview'
   return (
-    <div className="min-h-screen bg-[#1a1c1e] text-white pb-16">
+    <div className="min-h-screen bg-[#141a24] text-white pb-16">
       <div className="max-w-md mx-auto px-4 pt-6">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/" className="text-gray-400 text-xl">←</Link>

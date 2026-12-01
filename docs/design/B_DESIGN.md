@@ -84,3 +84,4 @@
 | `portraits-v2/gumiho-moon.webp` | 2026-12-02 운영자 선택(A 달빛 보라). 백할매와 겹치던 구미호의 옷과 부채를 달빛 보라 옷·흰 매화 부채로 바꿈. 얼굴과 머리카락은 원본 그대로, 원본 파일은 보존 |
 | `home/scene.css`, `TopicPicker.tsx`, `SampleHome.tsx`, `MenuShowcase.tsx`, `public/scenes/*`, `saju/page.tsx` | 2026-12-02 운영자 요청(최종 업그레이드). 인물별 배경, 배너 제목 물음표와 상품 이름표, 손가락으로 넘기기, 고민 6가지 바로 고르기, 준비 중 상품 축소, 인물 카드 글 판, 공유 줄을 아래로 |
 | 전체 색, `public/scenes/*-hanok.webp`, `gumiho-silk.webp`, `home/scene.css` | 2026-12-02 운영자 선택(A 한옥의 저녁). 중국풍으로 보이던 남색·보라·금색의 채도를 낮춰 먹빛·나무빛으로 바꾸고, 한옥 띠살문·달항아리·매화 담장·주상절리 배경과 소색 명주 옷으로 교체. 홈의 빛가루와 안개 제거. 밝기는 유지 |
+| 전체 색, `public/scenes/*-night.webp`, `MenuShowcase.tsx`, `home/scene.css` | 2026-12-02 운영자 요청. 먹빛 전환을 되돌려 남색·자주·금빛 색감과 그림 네 칸을 복원하고, 하트 궁합·한옥 배경·구미호 소색 옷·고민 고르기와 합침 |
