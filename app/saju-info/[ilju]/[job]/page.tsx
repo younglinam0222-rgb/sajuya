@@ -114,7 +114,7 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
   const nextIlju = ALL_ILJU[(currentIdx + 1) % 60]
 
   return (
-    <div style={{ background: '#141a24', minHeight: '100vh', color: '#fff', maxWidth: '680px', margin: '0 auto', padding: '24px 16px', fontFamily: 'Noto Sans KR, sans-serif' }}>
+    <div style={{ background: '#141a24', minHeight: '100vh', color: '#fff', maxWidth: '680px', margin: '0 auto', padding: '24px 16px', fontFamily: 'var(--palace-sans)' }}>
 
       {/* 헤더 */}
       <div style={{ marginBottom: '24px' }}>

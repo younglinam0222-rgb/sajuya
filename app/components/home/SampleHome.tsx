@@ -6,12 +6,14 @@ import './trust.css'
 import './premium-home.css'
 import '@/app/components/motion/motion.css'
 import Dust from '@/app/components/motion/Dust'
+import MenuShowcase,{Sunrise} from './MenuShowcase'
+import './home-lower.css'
 import TrustNote from './TrustNote'
 import ConversationBanner from '@/app/components/conversation/ConversationBanner'
 import ReviewsPreview from '@/app/components/reviews/ReviewsPreview'
 import HeaderAuthActions from './HeaderAuthActions'
 import SiteShareBar from './SiteShareBar'
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type CSSProperties} from 'react'
 import Link from 'next/link'
 import {usePathname,useRouter,useSearchParams} from 'next/navigation'
 import {useSession,signIn} from 'next-auth/react'
@@ -21,9 +23,8 @@ import {ResultProof,ProductConditions,ServiceFAQ,guideReasons} from './Conversio
 import {NYANG_PRICE} from '@/lib/pricing'
 import {formatNyang} from '@/lib/nyangDisplay'
 import {contentNoticeHref} from '@/lib/safeNextPath'
-import {CHAR_IMG,CHARACTERS,BANNERS,MENUS} from './data'
+import {CHAR_IMG,CHARACTERS,BANNERS} from './data'
 
-const icons:Record<string,string>={'/saju':'moon','/gunghap':'heart','/daeun':'wave','/taekil':'calendar','/yearly':'calendar','/daily':'sun'}
 const subjects=['재물과 직업','타고난 나의 기질','사랑과 관계','인생의 큰 흐름']
 function SlideTitle({first,title}:{first:boolean;title:string}){const Tag=first?'h1':'h2';return <Tag className="sg-hero-title">{title.split('\n').map(t=><span key={t}>{t}</span>)}</Tag>}
 export default function SampleHome(){
@@ -37,6 +38,7 @@ export default function SampleHome(){
  const chargeQuery=searchParams.get('open')==='charge'
  const showShop=shop||(status==='authenticated'&&chargeQuery)
  const playing=!paused&&!reduced&&!hovered&&!focusPaused&&visible&&!login&&!showShop
+ const motionOn=!paused&&!reduced&&visible&&!login&&!showShop
  useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>setCurrent(c=>(c+1)%BANNERS.length),6000);return()=>window.clearTimeout(timer)},[playing,current,cycle])
  const choose=(index:number)=>{setCurrent(index);setCycle(n=>n+1)}
  const balance=(session?.user as {yeobjeun_balance?:number})?.yeobjeun_balance??0
@@ -51,37 +53,29 @@ export default function SampleHome(){
   const query=next.toString()
   router.replace(query?`${pathname}?${query}`:pathname,{scroll:false})
  }
- return <><div className="direction direction-b">
+ return <><div className="direction direction-b" data-motion={motionOn?'on':'off'}>
   <header className="sg-header"><Link href="/" className="sg-brand" aria-label="사주보살 홈">사주보살<span>사주 · 운세</span></Link><div className="sg-header-actions"><Link className="sg-reviews-link" href="/reviews">후기 게시판</Link><HeaderAuthActions onLogin={()=>openLogin()} onCharge={charge}/></div></header>
   <main className="sg-main">
    <section data-autoplay-state={playing?'playing':reduced?'reduced':paused?'paused':focusPaused?'focus':hovered?'hover':!visible?'hidden':'dialog'} className="sg-hero" aria-label="추천 운세" aria-roledescription="캐러셀" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={e=>{if(!(e.target as HTMLElement).closest('.sg-playback')&&(e.target as HTMLElement).matches(':focus-visible'))setFocusPaused(true)}} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setFocusPaused(false)}}>
     <div className="sg-slides" aria-live="off">{BANNERS.map(slide=>{const guide=CHARACTERS.find(c=>c.id===slide.charId)!;const active=slide.id===current;return <div className={`sg-hero-body ${active?'is-current':''}`} key={slide.id} aria-hidden={!active} inert={!active}>
      <div className="sg-hero-copy"><p className="sg-eyebrow">{guide.name}의 {guide.tag}</p><SlideTitle first={slide.id===0} title={slide.title}/><p className="sg-hero-desc">{slide.desc}</p><Link href={slide.href} className="sg-primary">{slide.cta.replace(' →','')}<Icon name="arrow" size={20}/></Link><p className="sg-hero-price">{['12개 해석 · 현재 전체 무료','두 사람 궁합은 준비 중 · 사주 풀이는 무료','대운 단독 풀이는 준비 중 · 사주 풀이는 무료','계정당 최초 1회 무료'][slide.id]}</p><a className="cv-hero-example" href="#result-preview">결과 예시 먼저 보기</a></div>
      <figure className="sg-hero-portrait"><img src={CHAR_IMG[slide.charId]} alt={guide.name} fetchPriority={slide.id===0?'high':'auto'}/><figcaption>{guide.name}<span>{['재물과 직업','사랑과 관계','인생의 흐름','오늘의 기운'][slide.id]}</span></figcaption></figure>
-    </div>})}<div className="mo-fog" aria-hidden="true"/><Dust active={!paused&&!reduced&&visible&&!login&&!showShop}/></div>
+    </div>})}<div className="mo-fog" aria-hidden="true"/><Dust active={motionOn}/></div>
     <div className="sg-hero-controls"><div className="sg-slide-tabs" aria-label="추천 운세 선택">{BANNERS.map((item,i)=><button key={item.id} aria-label={`${i+1}번 추천: ${item.title.replace('\n',' ')}`} aria-pressed={i===current} onClick={()=>choose(i)}><span>{String(i+1).padStart(2,'0')}</span></button>)}</div><div className="sg-arrows"><button aria-label="이전 배너" onClick={()=>choose((current+3)%4)}><Icon name="left" size={19}/></button><button aria-label="다음 배너" onClick={()=>choose((current+1)%4)}><Icon name="right" size={19}/></button></div></div>
     <div className="sg-autoplay-row"><span><b>{String(current+1).padStart(2,'0')} / {String(BANNERS.length).padStart(2,'0')}</b><span>{reduced?'동작 줄이기 설정 적용':paused?'자동 넘김 멈춤':!playing?'읽는 동안 잠시 멈춤':'6초마다 사진 자동 넘김'}</span></span><button disabled={reduced} className="sg-playback" aria-label={paused?'사진 자동 넘김 시작':'사진 자동 넘김 일시 정지'} onClick={()=>{setPaused(v=>!v);setFocusPaused(false)}}><span aria-hidden="true">{paused?'▷':'Ⅱ'}</span>{paused?'재생':'일시 정지'}</button></div>
    </section>
    {status==='authenticated'&&<aside className="jr-return"><span>내가 받은 이야기</span><h2>저장한 풀이를 이어 읽어보세요</h2><p>완성된 결과는 보관함에서 다시 확인할 수 있어요.</p><Link href="/storage">내 보관함 보기 →</Link></aside>}
    <SiteShareBar/>
-   <div className="cv-value-strip"><b>한 번의 사주 풀이, 이런 이야기까지.</b><span>12개 해석 · 주의할 점 · 인생 전략 · 선택질문</span><small>입력한 사주 정보를 바탕으로 인공지능이 작성하는 해석</small></div>
-   <Link className="sg-daily" href="/daily"><Icon name="sun" size={28}/><div><h2>일일운세 첫 1회 무료</h2><p>계정당 최초 1회 · 결과 재열람 무료</p></div><span>체험하기<Icon name="arrow" size={18}/></span></Link>
-   <ConversationBanner/>
+   <div className="cv-value-strip"><b>한 번의 사주 풀이, 이런 이야기까지</b><ul className="vs">{["핵심 3가지","12편 풀이","인생 전략","질문 답변"].map(x=><li key={x}>{x}</li>)}</ul><small>입력한 사주 정보를 바탕으로 인공지능이 작성하는 해석</small></div>
+   <div className="hm-duo"><Link className="hm-daily" href="/daily"><span className="hm-art" aria-hidden="true"><Sunrise/></span><span className="hm-copy"><em className="ms-status on">첫 1회 무료</em><strong>일일운세</strong><b>오늘 하루의 기운을 한 장으로</b><span className="ms-go">오늘 운세 보기</span></span></Link>
+   <ConversationBanner/></div>
    <ReviewsPreview/>
-   <section className="sg-section sg-guides"><div className="sg-heading"><h2>어떤 이야기가 필요한가요?<span>04</span></h2><Link href="/characters">전체보기<Icon name="arrow" size={16}/></Link></div><div className="sg-guide-grid">{CHARACTERS.map((c,i)=><Link href={`/characters/${c.id}`} className="sg-guide" key={c.id}><div className="sg-guide-image"><img src={CHAR_IMG[c.id]} alt={c.name} loading="lazy"/><span aria-hidden="true">{['財','命','緣','運'][i]}</span></div><div className="sg-guide-copy"><p>{subjects[i]}</p><h3>{c.name}</h3><span className="sg-guide-description">{guideReasons[i]}</span></div></Link>)}</div></section>
+   <section className="sg-section sg-guides"><div className="sg-heading"><h2>누구에게 들어볼까요?<span>04</span></h2><Link href="/characters">전체보기<Icon name="arrow" size={16}/></Link></div><div className="sg-guide-grid"><Dust active={motionOn}/>{CHARACTERS.map((c,i)=><Link href={`/characters/${c.id}`} className="sg-guide" key={c.id} style={{'--glow':['#7a5532','#2f5566','#6d3550','#35564a'][i]} as CSSProperties}><div className="sg-guide-image"><img src={CHAR_IMG[c.id]} alt={c.name} loading="lazy"/><span aria-hidden="true">{['財','命','緣','運'][i]}</span></div><div className="sg-guide-copy"><p>{subjects[i]}</p><h3>{c.name}</h3><span className="sg-guide-description">{guideReasons[i]}</span></div></Link>)}</div></section>
    <section className="sg-section sg-menus" aria-labelledby="fortune-menu-title">
     <p className="sg-menu-eyebrow">사주보살 · 운세 안내</p>
-    <div className="sg-heading"><h2 id="fortune-menu-title">지금, 어떤 이야기가 필요한가요?</h2><button onClick={charge}>엽전 충전<Icon name="coin" size={17}/></button></div>
+    <div className="sg-heading"><h2 id="fortune-menu-title">어떤 풀이를 받아볼까요?</h2><button onClick={charge}>엽전 충전<Icon name="coin" size={17}/></button></div>
     <p className="sg-menu-intro">내 고민에 맞는 풀이를 천천히 골라보세요.</p>
-    <div className="sg-paid">{MENUS.filter(m=>m.paid).map(m=><Link key={m.href} href={m.href} className={`sg-menu ${m.href==='/saju'?'sg-menu-featured':'sg-menu-upcoming'}`}>
-     <span className="sg-menu-status">{m.href==='/saju'?'현재 무료':'준비 중'}</span>
-     <div><h3>{m.label}</h3><p>{m.href==='/saju'?'나를 이해하는 종합 사주 이야기':'두 사람의 차이와 관계를 이해하는 시간'}</p></div>
-     <span className="sg-menu-detail">{m.href==='/saju'?'생년월일시를 바탕으로 살펴보는 나의 기질과 흐름':'계산 검증 후 공개 예정'}</span>
-     {m.href==='/saju'?<span className="sg-menu-action">사주 풀이 시작하기</span>:<span className="sg-menu-detail">준비 현황 보기</span>}
-     {m.href==='/saju'&&<small>로그인 후 이용</small>}
-    </Link>)}</div>
-    <h3 className="sg-group">다른 운세도 살펴보세요</h3>
-    <div className="sg-free">{MENUS.filter(m=>!m.paid).map(m=><Link key={m.href} href={m.href} className="sg-menu"><Icon name={icons[m.href]} size={28}/><div><h3>{m.label}</h3><p>{m.desc}</p></div><span className="sg-menu-price">{m.badge}</span></Link>)}</div>
+    <MenuShowcase/>
     <ProductConditions/>
    </section>
    <ResultProof/>

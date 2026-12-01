@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import './typography.css'
 import { OG_IMAGE, SITE_URL } from '@/lib/site'
 import SessionProviderWrapper from '@/components/SessionProviderWrapper'
 import KakaoInit from '@/components/KakaoInit'
