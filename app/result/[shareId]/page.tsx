@@ -1,13 +1,13 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import { useParams } from 'next/navigation'
-import { useSession, signIn } from 'next-auth/react'
+import { useSession } from 'next-auth/react'
+import LoginChoices from '@/app/components/LoginChoices'
 import Link from 'next/link'
 import { josa } from '@/lib/siteBranding'
 import ReadingResult, { sajuReadingSections, type ReadingSection } from '@/app/components/reading/ReadingResult'
 import ReadingShareActions from '@/app/components/reading/ReadingShareActions'
 import { readingPersonalView } from '@/lib/sajuContract'
-import { contentNoticeHref } from '@/lib/safeNextPath'
 
 interface Section { id: string; emoji: string; title: string; body: string }
 interface ViewPillar { stem?:string; branch?:string; stemElement?:string; branchElement?:string; stemKr?:string; branchKr?:string; sipsinStem?:string; sipsinBranch?:string }
@@ -125,7 +125,6 @@ function ResultPageContent() {
 
   const charImg   = CHARACTER_IMG[characterId]   ?? '/characters/portraits-v2/baekhalma.webp'
   const charName  = CHARACTER_NAMES[characterId] ?? characterId
-  const resultLogin = contentNoticeHref(`/result/${shareId}`)
 
   // Authentication and server-verified result ownership are required before reading.
   // 데이터 로딩/에러 체크보다 먼저 와야 함 (비로그인 상태에선 fetchReading 자체를 안 돌림)
@@ -147,21 +146,7 @@ function ResultPageContent() {
           <span className="text-yellow-400 font-bold">같은 계정으로 저장한 결과를 다시 볼 수 있어요</span>
         </div>
         <div className="w-full max-w-xs space-y-3">
-          <button onClick={() => signIn('kakao', { callbackUrl: resultLogin })}
-            className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
-            style={{ background: '#fee500', color: '#3c1e1e' }}>
-            <span className="text-xl">💬</span> 카카오로 시작하기
-          </button>
-          <button onClick={() => signIn('google', { callbackUrl: resultLogin })}
-            className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
-            style={{ background: '#fff', color: '#333', border: '1px solid #e5e7eb' }}>
-            <span style={{ fontSize: '18px', fontWeight: 900, color: '#4285F4' }}>G</span> 구글로 시작하기
-          </button>
-          <button onClick={() => signIn('naver', { callbackUrl: resultLogin })}
-            className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
-            style={{ background: '#03c75a', color: '#fff' }}>
-            <span className="text-xl font-black">N</span> 네이버로 시작하기
-          </button>
+          <LoginChoices next={`/result/${shareId}`} />
         </div>
         <Link href="/" className="mt-6 text-xs text-gray-600">← 홈으로 돌아가기</Link>
       </div>
@@ -215,6 +200,7 @@ function ResultPageContent() {
     manse={sajuData}
     sections={readingSections}
     expectedCoreCount={hasFullAccess && titles.length > 0 ? 12 : undefined}
+    introId={product === 'saju' && hasFullAccess && isCompleteResult && allowedTitles.length > 0 ? shareId : undefined}
     statusLabel={hasFullAccess ? (wasPaid ? '보관함 · 나의 해석' : '무료 전체 풀이') : '무료 샘플 1개'}
     onReload={reloadReading}
     share={canShare ? <ReadingShareActions

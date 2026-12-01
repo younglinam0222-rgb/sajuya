@@ -14,3 +14,4 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 html{min-height:100%;scroll-behavior:smooth}body{min-height:100dvh;overflow-x:clip}button:disabled{cursor:not-allowed}
+body{word-break:keep-all;overflow-wrap:break-word}

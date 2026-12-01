@@ -58,11 +58,11 @@ export default function TimeNumberInput({ value, onChange, exactOnly = false }: 
   return (
     <div>
       <div className="flex items-center gap-2">
-        <select value={h} onChange={e => handleH(e.target.value)} className={selectClass}>
+        <select aria-label="태어난 시" value={h} onChange={e => handleH(e.target.value)} className={selectClass}>
           <option value="">시</option>
           {HOURS.map(hh => <option key={hh} value={hh}>{hh}시</option>)}
         </select>
-        <select value={m} onChange={e => handleM(e.target.value)} className={selectClass}>
+        <select aria-label="태어난 분" value={m} onChange={e => handleM(e.target.value)} className={selectClass}>
           <option value="">분</option>
           {MINUTES.map(mm => <option key={mm} value={mm}>{mm}분</option>)}
         </select>
@@ -72,28 +72,23 @@ export default function TimeNumberInput({ value, onChange, exactOnly = false }: 
         )}
       </div>
       {!exactOnly && (
-        <>
-          <div>
-            <p className="text-[10px] text-gray-500 mb-1">💭 시간을 전혀 모르면 — 대략 이때쯤이었다 싶은 것만 골라도 돼요</p>
-            <div className="flex flex-wrap gap-1.5">
-              {BROAD_PRESETS.map(p => (
-                <button key={p.label} type="button" onClick={() => handlePreset(p.h)}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-gray-900 border border-gray-700 text-gray-300 active:bg-gray-800">
-                  {p.label} <span className="text-gray-600">({p.range})</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-1.5 mt-3">
-            {SIJIN_PRESETS.map(p => (
+        <details className="mt-2 rounded-xl border border-gray-700 px-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-gray-300">정확한 시각을 몰라요</summary>
+          <p className="mb-2 text-sm leading-6 text-gray-400">전혀 모르면 비워두세요. 아래를 고르면 가운데 시각으로 어림해서 계산해요.</p>
+          <div className="mb-2 flex flex-wrap gap-2">
+            {BROAD_PRESETS.map(p => (
               <button key={p.label} type="button" onClick={() => handlePreset(p.h)}
-                className="px-2 py-1 rounded-lg text-[10px] font-medium bg-gray-900 border border-gray-800 text-gray-500 active:bg-gray-800">
-                {p.label}
-              </button>
+                className="min-h-11 rounded-lg border border-gray-700 bg-gray-900 px-3 text-sm text-gray-300">{p.label} {p.range}</button>
             ))}
           </div>
-          <p className="text-[10px] text-gray-600 mt-1">시간을 정확히 아시면 위 드롭다운에서 직접 선택, 어느 정도 아시면 12시진 버튼을, 전혀 모르시면 맨 위 큰 카테고리를 눌러주세요.</p>
-        </>
+          <p className="mb-2 text-sm text-gray-400">시진을 알고 있다면</p>
+          <div className="mb-3 grid grid-cols-4 gap-2">
+            {SIJIN_PRESETS.map(p => (
+              <button key={p.label} type="button" onClick={() => handlePreset(p.h)}
+                className="min-h-11 rounded-lg border border-gray-700 bg-gray-900 text-sm text-gray-300">{p.label}</button>
+            ))}
+          </div>
+        </details>
       )}
     </div>
   )

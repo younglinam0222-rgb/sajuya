@@ -5,11 +5,12 @@ import ReadingResult, { sajuReadingSections } from '@/app/components/reading/Rea
 import { Suspense, useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { josa } from '@/lib/siteBranding'
-import { useSession, signIn } from 'next-auth/react'
+import LoginStep from '@/app/components/LoginStep'
+import { clearDraft, readDraft, saveDraft } from '@/lib/reading-draft'
+import ReadingWait from '@/app/components/motion/ReadingWait'
+import { useSession } from 'next-auth/react'
 import TimeNumberInput from '@/app/components/TimeNumberInput'
 import { KOREA_REGIONS } from '@/lib/solarTime'
-import { contentNoticeHref } from '@/lib/safeNextPath'
 import { appendSseChunk, parseSseFrame } from '@/lib/sajuSse'
 import { assessCompletion, GROUP_IDS, LAST_GROUP_INDEX, normalizePersonalAnswer, sortTitlesById } from '@/lib/sajuContract'
 
@@ -57,14 +58,11 @@ const FINAL_WORD_LABEL: Record<string, { icon: string; label: string }> = {
   sinRyeong: { icon: '🙏', label: '신령님의 마지막 당부' },
 }
 
-const LOADING_TIPS = [
-  '사주팔자 계산하는 중...',
-  '오행 분석하는 중...',
-  '판결문 12개 작성하는 중...',
-  '인생 흐름 계산하는 중...',
-  '전성기 전략 수립하는 중...',
-]
-
+type SajuDraft = {
+  form: { name: string; year: string; month: string; day: string; hour: string; gender: string; occupation: string; maritalStatus: string; questionIntent: string; personalQuestion: string; birthPlace: string }
+  partnerForm: { name: string; year: string; month: string; day: string; hour: string; gender: string }
+  partnerOpen: boolean; calType: 'solar' | 'lunar'; characterId: string; showCustomOcc: boolean
+}
 type Stage = 'input' | 'loading' | 'result'
 type GenStatus = 'idle' | 'generating' | 'partial' | 'complete' | 'failed'
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed'
@@ -73,30 +71,6 @@ type FailedPart = {
   groupIndex?: number
   message: string
   retryable: boolean
-}
-
-function LoadingScreen({ name, character, saving }: { name: string; character: typeof CHARACTERS[0]; saving?: boolean }) {
-  const [tipIdx, setTipIdx] = useState(0)
-  const [progress, setProgress] = useState(0)
-  useEffect(() => {
-    const t1 = setInterval(() => setTipIdx(i => (i + 1) % LOADING_TIPS.length), 2000)
-    const t2 = setInterval(() => setProgress(p => Math.min(p + 2, saving ? 99 : 90)), 300)
-    return () => { clearInterval(t1); clearInterval(t2) }
-  }, [saving])
-  return (
-    <div className="min-h-screen bg-[#141a24] flex flex-col items-center justify-center text-white px-4">
-      <div className="w-24 h-24 rounded-full overflow-hidden mb-6 border-2" style={{ borderColor: character.color }}>
-        <img src={character.img} alt={character.name} className="w-full h-full object-cover object-top animate-breathe" />
-      </div>
-      <h2 className="text-xl font-bold mb-1">{saving ? '풀이 저장 중...' : `${name}님의 사주 분석 중`}</h2>
-      <p className="text-gray-500 text-sm mb-8">{saving ? '잠시만 기다려주세요' : `${josa(character.name, '이', '가')} 보고 있어요`}</p>
-      <div className="w-72 h-1.5 bg-gray-800 rounded-full overflow-hidden mb-4">
-        <div className="h-full rounded-full transition-all duration-300"
-          style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${character.color}, ${character.color}aa)` }} />
-      </div>
-      <p className="text-gray-400 text-xs animate-pulse">{saving ? '저장 완료 후 자동으로 이동해요' : LOADING_TIPS[tipIdx]}</p>
-    </div>
-  )
 }
 
 export default function SajuPage() {
@@ -111,6 +85,8 @@ function SajuRoute() {
 
 function SajuForm({ initialQuery }: { initialQuery: string }) {
   const initialParams = new URLSearchParams(initialQuery)
+  const [draft] = useState(() => readDraft<SajuDraft>('saju'))
+  const [askLogin, setAskLogin] = useState(false)
   const router = useRouter()
   const { status } = useSession()
   const [stage, setStage] = useState<Stage>('input')
@@ -124,20 +100,20 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   const [missingHint, setMissingHint] = useState<string[]>([])
   const [savedShareId, setSavedShareId] = useState<string | null>(null)
   const [incompleteSaved, setIncompleteSaved] = useState(false)
-  const [selectedChar, setSelectedChar] = useState(() => CHARACTERS.find(character => character.id === initialParams.get('character')) ?? CHARACTERS[0])
-  const [calType, setCalType] = useState<'solar'|'lunar'>(() => initialParams.get('calType') === 'lunar' ? 'lunar' : 'solar')
-  const [form, setForm] = useState(() => ({
+  const [selectedChar, setSelectedChar] = useState(() => CHARACTERS.find(character => character.id === (initialParams.get('character') ?? draft?.characterId)) ?? CHARACTERS[0])
+  const [calType, setCalType] = useState<'solar'|'lunar'>(() => draft?.calType ?? (initialParams.get('calType') === 'lunar' ? 'lunar' : 'solar'))
+  const [form, setForm] = useState(() => draft?.form ?? ({
     name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '',
     month: initialParams.get('month') ?? '', day: initialParams.get('day') ?? '',
-    hour: initialParams.get('hour') ?? '', gender: initialParams.get('gender') === 'male' ? 'male' : 'female',
+    hour: initialParams.get('hour') ?? '', gender: ['male', 'female'].includes(initialParams.get('gender') ?? '') ? initialParams.get('gender')! : '',
     occupation: '', maritalStatus: '', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
   }))
-  const [partnerForm, setPartnerForm] = useState({
-    name: '', year: '', month: '', day: '', hour: '', gender: 'male',
+  const [partnerForm, setPartnerForm] = useState(() => draft?.partnerForm ?? {
+    name: '', year: '', month: '', day: '', hour: '', gender: '',
   })
-  const [partnerOpen, setPartnerOpen] = useState(false)
+  const [partnerOpen, setPartnerOpen] = useState(() => draft?.partnerOpen ?? false)
   // ✅ 신규: 직업 '기타(직접입력)' — 목록에 없는 직업은 자유롭게 타이핑
-  const [showCustomOcc, setShowCustomOcc] = useState(false)
+  const [showCustomOcc, setShowCustomOcc] = useState(() => draft?.showCustomOcc ?? false)
 
   const finalResultRef = useRef<Partial<SajuResult>>({})
   const finalManseRef  = useRef<ManseData | null>(null)
@@ -162,8 +138,8 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   }, [])
 
   const isRomance = form.questionIntent === '연애/결혼'
-  const birthReady = Boolean(form.year && form.month && form.day)
-  const partnerDate = [partnerForm.year, partnerForm.month, partnerForm.day]
+  const birthReady = Boolean(form.year && form.month && form.day && form.gender)
+  const partnerDate = [partnerForm.year, partnerForm.month, partnerForm.day, partnerForm.gender]
   const partnerEntered = isRomance && partnerOpen && partnerDate.every(Boolean)
   const partnerPartial = isRomance && partnerOpen && partnerDate.some(Boolean) && !partnerEntered
 
@@ -284,12 +260,14 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     if (mode !== 'full' && mode !== 'retry') mode = 'full'
     if (!form.name.trim() || !birthReady || partnerPartial) return
     if (status !== 'authenticated') {
-      setErrorMsg('로그인 후 이용할 수 있어요.')
+      saveDraft('saju', { form, partnerForm, partnerOpen, calType, characterId: selectedChar.id, showCustomOcc })
+      setAskLogin(true)
       return
     }
 
     if (submittingRef.current) return
     submittingRef.current = true
+    clearDraft('saju')
     abortRef.current?.abort()
     saveAbortRef.current?.abort()
     const ac = new AbortController()
@@ -551,39 +529,14 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     )
   }
 
-  // ✅ 추가: 로그인 안 하면 사주 풀이 기능 자체를 못 쓰게 막음
-  if (status === 'unauthenticated') {
-    return (
-      <div className="min-h-screen bg-[#141a24] flex flex-col items-center justify-center text-white px-6 text-center">
-        <div className="text-5xl mb-5">🔮</div>
-        <div className="text-xl font-black mb-2">로그인하고 사주 풀이 받기</div>
-        <div className="text-sm text-gray-500 mb-8 leading-relaxed">
-          사주 풀이는 로그인 후 이용할 수 있어요<br />
-          <span className="text-[#d4bc92] font-bold">현재 전체 풀이 무료</span>
-        </div>
-        <div className="w-full max-w-xs space-y-3">
-          <button onClick={() => signIn('kakao', { callbackUrl: contentNoticeHref(`/saju?character=${encodeURIComponent(selectedChar.id)}`) })}
-            className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
-            style={{ background: '#fee500', color: '#3c1e1e' }}>
-            <span className="text-xl">💬</span> 카카오로 시작하기
-          </button>
-          <button onClick={() => signIn('google', { callbackUrl: contentNoticeHref(`/saju?character=${encodeURIComponent(selectedChar.id)}`) })}
-            className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
-            style={{ background: '#fff', color: '#333', border: '1px solid #e5e7eb' }}>
-            <span style={{ fontSize: '18px', fontWeight: 900, color: '#4285F4' }}>G</span> 구글로 시작하기
-          </button>
-          <button onClick={() => signIn('naver', { callbackUrl: contentNoticeHref(`/saju?character=${encodeURIComponent(selectedChar.id)}`) })}
-            className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
-            style={{ background: '#03c75a', color: '#fff' }}>
-            <span className="text-xl font-black">N</span> 네이버로 시작하기
-          </button>
-        </div>
-        <Link href="/" className="mt-6 text-xs text-gray-600">← 홈으로 돌아가기</Link>
-      </div>
-    )
-  }
+  if (askLogin && status === 'unauthenticated') return <LoginStep name={form.name.trim()} what="사주 풀이" onBack={() => setAskLogin(false)}
+    next={`/saju?character=${encodeURIComponent(selectedChar.id)}`} />
 
-  if (stage === 'loading') return <LoadingScreen name={form.name} character={selectedChar} />
+  // 결과는 저장까지 끝난 뒤 저장된 결과 화면에서 처음 열린다.
+  const finishing = stage === 'result' && genStatus === 'complete' && saveStatus !== 'failed'
+  if (stage === 'loading' || finishing || (stage === 'result' && genStatus === 'generating')) return <ReadingWait
+    name={form.name} character={selectedChar} title="사주를 펴는 중" saving={finishing}
+    birth={{ year: form.year, month: form.month, day: form.day, hour: form.hour, calType, longitude: KOREA_REGIONS.find(region => region.name === form.birthPlace)?.longitude }} />
 
   if (stage === 'result' && (result.titles?.length || manse || result.strategy || result.personalAnswer || genStatus === 'generating')) {
     const titleMap = new Map((result.titles ?? []).map(item => [String(item.id), item]))
@@ -639,6 +592,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
           </div>
         </div>
 
+        {draft && status === 'authenticated' && <p role="status" className="mb-4 rounded-xl border border-[#c9ac86]/50 bg-[#c9ac86]/10 p-3 text-base leading-7 text-[#f2e6d2]">로그인 전에 적은 내용을 다시 채웠어요. 확인하고 아래 버튼을 눌러주세요.</p>}
         {errorMsg && (
           <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-sm leading-6 space-y-1" role="alert">
             <p>{errorMsg}</p>
@@ -714,7 +668,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
           <p className="text-xs font-bold text-gray-400">{isRomance ? '👤 내 정보' : '👤 기본 정보'}</p>
           <div>
             <label className="text-xs text-gray-400 mb-1.5 block">이름</label>
-            <input type="text" placeholder="이름을 입력하세요" value={form.name}
+            <input type="text" aria-label="이름" placeholder="이름을 입력하세요" value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
               className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none" />
           </div>
@@ -779,7 +733,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
             <label className="text-xs text-gray-400 mb-1.5 block">성별</label>
             <div className="grid grid-cols-2 gap-2">
               {['male','female'].map(g => (
-                <button key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
+                <button key={g} type="button" aria-pressed={form.gender === g} onClick={() => setForm(f => ({ ...f, gender: g }))}
                   className="py-2.5 rounded-xl text-sm font-medium transition-all"
                   style={form.gender === g
                     ? { background: selectedChar.color, color: '#19212E' }
@@ -841,7 +795,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                 {partnerOpen ? '입력하지 않기' : '상대방 정보 넣기'}
               </button>
             </div>
-            <p className="text-sm leading-6 text-gray-400">{partnerOpen ? '입력한 내용만 풀이에 사용해요. 양력 생년월일을 모두 골라주세요.' : '넣지 않으면 내 사주만으로 관계를 풀이하고, 상대방에 대해서는 추측하지 않아요.'}</p>
+            <p className="text-sm leading-6 text-gray-400">{partnerOpen ? '입력한 내용만 풀이에 사용해요. 양력 생년월일과 성별을 골라주세요.' : '넣지 않으면 내 사주만으로 관계를 풀이하고, 상대방에 대해서는 추측하지 않아요.'}</p>
             {partnerOpen && <>
             <div>
               <label className="text-xs text-gray-400 mb-1.5 block">상대방 이름 <span className="text-gray-600">(선택)</span></label>
@@ -877,7 +831,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
               <label className="text-xs text-gray-400 mb-1.5 block">상대방 성별</label>
               <div className="grid grid-cols-2 gap-2">
                 {['male','female'].map(g => (
-                  <button key={g} onClick={() => setPartnerForm(f => ({ ...f, gender: g }))}
+                  <button key={g} type="button" aria-pressed={partnerForm.gender === g} onClick={() => setPartnerForm(f => ({ ...f, gender: g }))}
                     className="py-2.5 rounded-xl text-sm font-medium transition-all"
                     style={partnerForm.gender === g
                       ? { background: selectedChar.color, color: '#19212E' }
@@ -887,7 +841,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                 ))}
               </div>
             </div>
-            {partnerPartial && <p role="alert" className="text-sm text-amber-200">상대방 생년월일을 모두 고르거나 ‘입력하지 않기’를 눌러주세요.</p>}
+            {partnerPartial && <p role="alert" className="text-sm text-amber-200">상대방 생년월일과 성별을 모두 고르거나 ‘입력하지 않기’를 눌러주세요.</p>}
             </>}
           </div>
         )}
@@ -895,7 +849,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
         <button onClick={() => handleSubmit('full')} disabled={!form.name.trim() || !birthReady || partnerPartial}
           className="w-full py-4 rounded-2xl font-bold text-lg text-[#19212e] disabled:opacity-40 disabled:cursor-not-allowed"
           style={{ background: selectedChar.color }}>
-          {!form.name.trim() || !birthReady ? '이름과 생년월일을 입력해주세요' : `${selectedChar.name}에게 물어보기 →`}
+          {!form.name.trim() || !birthReady ? '이름·생년월일·성별을 입력해주세요' : `${selectedChar.name}에게 물어보기 →`}
         </button>
         <p className="text-center text-gray-400 text-sm leading-6 mt-3">완성까지 보통 1~3분 걸려요. 창을 닫지 말고 기다려주세요.</p>
       </div>

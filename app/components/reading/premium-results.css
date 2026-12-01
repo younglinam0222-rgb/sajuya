@@ -84,3 +84,6 @@ body.palace-theme .rr.rr .rr-reading-tools{flex-wrap:wrap;gap:12px}
 .rr.rr .rr-chapter h2,.rr.rr .rr-cover h1{word-break:keep-all;overflow-wrap:break-word}
 .rr.rr .rr-life-explain{color:#675249}.rr.rr .rr-life-row>span{color:#82415a;font-weight:700}
 .rr.rr .rr-toc small{word-break:keep-all}
+.rr.rr .rr-cover h1:focus{outline:none}
+.rr.rr .rr-fold>summary{display:flex;align-items:center;justify-content:center;min-height:56px;margin:8px 0 22px;border:1px solid #d8ae6a;border-radius:14px;background:#1d2a40;color:#ffedc8;font-size:1.05rem;font-weight:700;cursor:pointer}
+.rr.rr .rr-fold-action{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0 0 14px;border-radius:14px;background:#eeeae3;color:#19212e;font-size:1.05rem;font-weight:700;text-decoration:none}

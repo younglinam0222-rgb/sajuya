@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { sanitizeText } from '@/lib/sajuSanitize'
 import { PEAK_GUIDE_LABEL } from '@/lib/sajuContract'
+import ResultIntro, { shouldPlayIntro } from '@/app/components/motion/ResultIntro'
 import './results.css'
 import './approved-b.css'
 import './premium-results.css'
@@ -103,15 +104,16 @@ function lead(text?: string) {
 
 export default function ReadingResult({ title, subtitle, character = 'baekhalma', characterName, quote, sections,
   scores = [], manse, notice, children, share, onBack, actionLabel = '입력 화면으로', expectedCoreCount,
-  pending = false, onReload, statusLabel = '나의 해석', disclaimer, referenceAt, compact = false,
+  pending = false, onReload, statusLabel = '나의 해석', disclaimer, referenceAt, compact = false, introId, foldAfter, foldAction,
 }: {
   title: string; subtitle?: string; character?: string; characterName?: string; quote?: string
   sections: ReadingSection[]; scores?: { label: string; value?: number }[]; manse?: ReadingManse | null
   notice?: ReactNode; children?: ReactNode; share?: ReactNode; onBack?: () => void; actionLabel?: string
   expectedCoreCount?: number; pending?: boolean; onReload?: () => void; statusLabel?: string; disclaimer?: string
-  referenceAt?: string | null; compact?: boolean
+  referenceAt?: string | null; compact?: boolean; introId?: string; foldAfter?: number; foldAction?: ReactNode
 }) {
   const [large, setLarge] = useState(false)
+  const [intro, setIntro] = useState(() => shouldPlayIntro(introId))
   const core = sections.filter(section => section.core)
   const other = sections.filter(section => !section.core)
   const targetCount = expectedCoreCount ?? core.length
@@ -126,6 +128,9 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
   const personalSection = other.find(section => section.id === 'personal' && section.body)
   const conclusion = lead(personalSection?.body) || lead(other.find(section => section.id === 'overview')?.body) || lead(core[0]?.body)
   const has = (id: string) => other.some(section => section.id === id)
+  const introLine = conclusion.match(/^[^.!?]+[.!?]+/)?.[0] ?? conclusion
+  const playIntro = intro && !!introId && !!introLine
+  const endIntro = () => { setIntro(false); requestAnimationFrame(() => document.getElementById('reading-title')?.focus({ preventScroll: true })) }
   const steps = ([
     ['근거', '나의 사주 원국', manse ? 'reading-origin' : ''],
     ['상세', '주제별 해석', core.find(section => section.body) ? `reading-${core.find(section => section.body)!.id}` : ''],
@@ -140,52 +145,7 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
   const char = characterNames[normalizedCharacter] ? normalizedCharacter : 'baekhalma'
   const name = characterName || characterNames[char]
 
-  return <main className={`rr${large ? ' rr-large' : ''}${compact ? ' rr-daily' : ''}`}>
-    <div className="rr-inner">
-      <header className="rr-top"><Link href="/">← 사주보살</Link><span>{statusLabel}</span></header>
-      <div className="rr-cover">
-        <Image src={`/characters/portraits-v2/${char}.webp`} alt={name} fill sizes="(max-width: 540px) 50vw, 370px" priority />
-        <div className="rr-cover-copy"><p>{name}의 해석</p><h1>{title}</h1>{subtitle && <span>{subtitle}</span>}</div>
-      </div>
-      <div className="rr-content">
-        {notice}
-        {referenceAt && <p className="rr-reference">질문 기준 · <time>{referenceAt}</time><span>이 시각을 기준으로 남은 기간을 해석합니다.</span></p>}
-        {quote && <aside className="rr-quote"><span>오늘의 한마디</span><p>{sanitizeText(quote)}</p></aside>}
-        {!compact && core.length > 0 && <section className="rr-overview" aria-label="한눈에 보는 해석">
-          <div className="rr-overview-heading"><span>결론부터 보기</span><h2>{personalSection ? '내 질문에 대한 답' : '이번 해석의 핵심'}</h2></div>
-          {conclusion && <p className="rr-conclusion">{conclusion}</p>}
-          {personalSection && <p><a className="rr-conclusion-link" href="#reading-personal">질문 답변 전체 읽기</a></p>}
-          <div className="rr-overview-list">{steps.map(([step, text, id]) =>
-            <a key={id} href={`#${id}`}><span>{step}</span><strong>{text}</strong><span aria-hidden="true">↗</span></a>)}</div>
-        </section>}
-        {manse && <Pillars data={manse} />}
-        {missing > 0 && !pending && <aside className="rr-incomplete" role="status"><strong>{count}개 중 {missing}개 해석을 아직 받지 못했어요.</strong>
-          <p>누락된 항목은 저장된 결과에서 다시 확인할 수 있어요.</p>{onReload && <button onClick={onReload}>저장된 결과 다시 확인</button>}</aside>}
-        <div className="rr-reading-tools"><span>{coreCount ? '기본 해석' : '해석'} {count}편</span>
-          <button type="button" aria-pressed={large} onClick={() => setLarge(value => !value)}>글자 {large ? '기본으로' : '크게'} <b>가</b></button></div>
-        {share}
-        {!compact && visible.length > 0 && <details className="rr-toc"><summary>해석 목차 <span>원하는 이야기로 바로 이동 ↓</span></summary>
-          <nav aria-label="해석 목차">{visible.map((section, index) => <a key={section.id} href={`#reading-${section.id}`} onClick={event => {
-            event.preventDefault()
-            const id = `reading-${section.id}`
-            const details = event.currentTarget.closest('details')
-            if (details) details.open = false
-            requestAnimationFrame(() => {
-              const target = document.getElementById(id)
-              if (!target) return
-              target.scrollIntoView({ behavior: 'auto', block: 'start' })
-              target.focus({ preventScroll: true })
-              history.replaceState(null, '', `#${id}`)
-            })
-          }}><small>{label(section, index)}</small>{sanitizeText(section.title)}<span>↗</span></a>)}</nav>
-        </details>}
-        {compact && <p className="rr-daily-intro">오늘의 한마디와 사주 원국을 먼저 확인하세요. 주제별 해석은 아래에서 선택해 읽을 수 있습니다.</p>}
-        {compact ? <details className="rr-daily-details"><summary>오늘의 상세 해석 펼쳐 보기 <span>주제별 내용 ↓</span></summary><div className="rr-chapters">{visible.map((section, index) => <div key={section.id}>
-          <section className={`rr-chapter rr-tone-${tone(section)}`} id={`reading-${section.id}`} tabIndex={-1}>
-            <div className="rr-card-meta"><span className="rr-number">{String(index + 1).padStart(2, '0')}</span></div>
-            <h2>{sanitizeText(section.title)}</h2>{section.body && <div className="rr-prose">{sanitizeText(section.body).split(/\n\n+/).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div>}
-          </section>
-        </div>)}</div></details> : <div className="rr-chapters">{visible.map((section, index) => <div key={section.id}>
+  const chapter = (section: ReadingSection, index: number) => <div key={section.id}>
           {coreCount > 0 && index === coreCount && <header className="rr-group-heading"><h2>{section.id === 'personal' ? '내가 남긴 질문' : '인생 전략 분석'}</h2><span>흐름과 조언</span></header>}
           <section className={`rr-chapter rr-tone-${tone(section)}`} id={`reading-${section.id}`} tabIndex={-1}>
             <div className="rr-card-meta"><span className="rr-number">{label(section, index)}{(!coreCount || section.core) && ` / ${String(count).padStart(2, '0')}`}</span>
@@ -201,7 +161,65 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
             {section.core && !section.body && !section.content && <div className="rr-missing"><strong>{pending ? '해석을 작성하고 있어요.' : '이 항목을 아직 받지 못했어요.'}</strong>
               <p>{pending ? '도착하는 내용부터 차례로 보여드릴게요.' : '받은 해석은 계속 읽을 수 있어요. 같은 요청을 다시 확인해주세요.'}</p></div>}
           </section>
-        </div>)}</div>}
+        </div>
+  const reveal = (id: string) => {
+    const fold = document.getElementById(id)?.closest<HTMLDetailsElement>('details.rr-fold')
+    if (fold) fold.open = true
+  }
+
+  return <main className={`rr${large ? ' rr-large' : ''}${compact ? ' rr-daily' : ''}`}>
+    {playIntro && <ResultIntro id={introId} char={char} name={name} title={title} line={introLine} onClose={endIntro} />}
+    <div className="rr-inner" inert={playIntro}>
+      <header className="rr-top"><Link href="/">← 사주보살</Link><span>{statusLabel}</span></header>
+      <div className="rr-cover">
+        <Image src={`/characters/portraits-v2/${char}.webp`} alt={name} fill sizes="(max-width: 540px) 50vw, 370px" priority />
+        <div className="rr-cover-copy"><p>{name}의 해석</p><h1 id="reading-title" tabIndex={-1}>{title}</h1>{subtitle && <span>{subtitle}</span>}</div>
+      </div>
+      <div className="rr-content">
+        {notice}
+        {referenceAt && <p className="rr-reference">질문 기준 · <time>{referenceAt}</time><span>이 시각을 기준으로 남은 기간을 해석합니다.</span></p>}
+        {quote && <aside className="rr-quote"><span>오늘의 한마디</span><p>{sanitizeText(quote)}</p></aside>}
+        {!compact && core.length > 0 && <section className="rr-overview" aria-label="한눈에 보는 해석">
+          <div className="rr-overview-heading"><span>결론부터 보기</span><h2>{personalSection ? '내 질문에 대한 답' : '이번 해석의 핵심'}</h2></div>
+          {conclusion && <p className="rr-conclusion">{conclusion}</p>}
+          {personalSection && <p><a className="rr-conclusion-link" href="#reading-personal" onClick={() => reveal('reading-personal')}>질문 답변 전체 읽기</a></p>}
+          <div className="rr-overview-list">{steps.map(([step, text, id]) =>
+            <a key={id} href={`#${id}`} onClick={() => reveal(id)}><span>{step}</span><strong>{text}</strong><span aria-hidden="true">↗</span></a>)}</div>
+        </section>}
+        {manse && <Pillars data={manse} />}
+        {missing > 0 && !pending && <aside className="rr-incomplete" role="status"><strong>{count}개 중 {missing}개 해석을 아직 받지 못했어요.</strong>
+          <p>누락된 항목은 저장된 결과에서 다시 확인할 수 있어요.</p>{onReload && <button onClick={onReload}>저장된 결과 다시 확인</button>}</aside>}
+        <div className="rr-reading-tools"><span>{coreCount ? '기본 해석' : '해석'} {count}편</span>
+          <button type="button" aria-pressed={large} onClick={() => setLarge(value => !value)}>글자 {large ? '기본으로' : '크게'} <b>가</b></button></div>
+        {share}
+        {!compact && visible.length > 0 && <details className="rr-toc"><summary>해석 목차 <span>원하는 이야기로 바로 이동 ↓</span></summary>
+          <nav aria-label="해석 목차">{visible.map((section, index) => <a key={section.id} href={`#reading-${section.id}`} onClick={event => {
+            event.preventDefault()
+            const id = `reading-${section.id}`
+            const details = event.currentTarget.closest('details')
+            if (details) details.open = false
+            reveal(id)
+            requestAnimationFrame(() => {
+              const target = document.getElementById(id)
+              if (!target) return
+              target.scrollIntoView({ behavior: 'auto', block: 'start' })
+              target.focus({ preventScroll: true })
+              history.replaceState(null, '', `#${id}`)
+            })
+          }}><small>{label(section, index)}</small>{sanitizeText(section.title)}<span>↗</span></a>)}</nav>
+        </details>}
+        {compact && <p className="rr-daily-intro">오늘의 한마디와 사주 원국을 먼저 확인하세요. 주제별 해석은 아래에서 선택해 읽을 수 있습니다.</p>}
+        {compact ? <details className="rr-daily-details"><summary>오늘의 상세 해석 펼쳐 보기 <span>주제별 내용 ↓</span></summary><div className="rr-chapters">{visible.map((section, index) => <div key={section.id}>
+          <section className={`rr-chapter rr-tone-${tone(section)}`} id={`reading-${section.id}`} tabIndex={-1}>
+            <div className="rr-card-meta"><span className="rr-number">{String(index + 1).padStart(2, '0')}</span></div>
+            <h2>{sanitizeText(section.title)}</h2>{section.body && <div className="rr-prose">{sanitizeText(section.body).split(/\n\n+/).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div>}
+          </section>
+        </div>)}</div></details> : foldAfter && visible.length > foldAfter ? <>
+          <div className="rr-chapters">{visible.slice(0, foldAfter).map(chapter)}</div>
+          {foldAction}
+          <details className="rr-fold"><summary>나머지 {visible.length - foldAfter}편 펼쳐 보기</summary>
+            <div className="rr-chapters">{visible.slice(foldAfter).map((section, index) => chapter(section, index + foldAfter))}</div></details>
+        </> : <div className="rr-chapters">{visible.map(chapter)}</div>}
         <footer className="rr-footer">
           {children}{onBack && <button type="button" onClick={onBack}>{actionLabel} ↗</button>}
           <Link href="/">다른 이야기 둘러보기 →</Link>

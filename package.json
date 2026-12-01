@@ -14,6 +14,7 @@
     "test:manse": "node --experimental-strip-types tests/manse-facts.mjs",
     "test:reviews": "node --experimental-strip-types tests/reviews.mjs",
     "test:quality": "node --experimental-strip-types tests/reading-quality.mjs && node --experimental-strip-types tests/calendar-boundaries.mjs",
+    "test:motion": "node --experimental-strip-types tests/motion.mjs",
     "test:recovery": "node tests/daily-reviews-recovery.mjs && node tests/saju-free-recovery.mjs",
     "test:generation": "node tests/generation-http.mjs",
     "typecheck": "tsc --noEmit",

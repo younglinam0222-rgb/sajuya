@@ -3,6 +3,10 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { josa } from '@/lib/siteBranding'
+import LoginStep from '@/app/components/LoginStep'
+import TimeNumberInput from '@/app/components/TimeNumberInput'
+import { clearDraft, readDraft, saveDraft } from '@/lib/reading-draft'
+import ReadingWait from '@/app/components/motion/ReadingWait'
 import AccessNotice from '@/app/components/AccessNotice'
 import ReadingResult, { type ReadingSection } from '@/app/components/reading/ReadingResult'
 import ReadingShareActions from '@/app/components/reading/ReadingShareActions'
@@ -49,31 +53,6 @@ function getTodayKST() {
   })
 }
 
-const DAILY_LOADING_TIPS = ['오늘 날짜 기운 계산 중...', '만세력 대조 중...', '오늘 운세 판결 중...', '행운 포인트 찾는 중...']
-function LoadingScreen({ name, character }: { name: string; character: typeof CHARACTERS[0] }) {
-  const [progress, setProgress] = useState(0)
-  const [tipIdx, setTipIdx] = useState(0)
-  useEffect(() => {
-    const t1 = setInterval(() => setProgress(p => Math.min(p + 3, 90)), 200)
-    const t2 = setInterval(() => setTipIdx(i => (i + 1) % DAILY_LOADING_TIPS.length), 1800)
-    return () => { clearInterval(t1); clearInterval(t2) }
-  }, [])
-  return (
-    <div className="min-h-screen bg-[#141a24] flex flex-col items-center justify-center text-white px-4">
-      <div className="w-20 h-20 rounded-full overflow-hidden mb-5 border-2" style={{ borderColor: character.color }}>
-        <img src={character.img} alt={character.name} className="w-full h-full object-cover object-top" />
-      </div>
-      <h2 className="text-lg font-bold mb-1">{name}님의 오늘 운세</h2>
-      <p className="text-gray-500 text-sm mb-8">{josa(character.name, '이', '가')} 보고 있어요</p>
-      <div className="w-64 h-1.5 bg-gray-800 rounded-full overflow-hidden mb-3">
-        <div className="h-full rounded-full transition-all duration-200"
-          style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${character.color}, ${character.color}88)` }} />
-      </div>
-      <p className="text-xs text-gray-400 animate-pulse">{DAILY_LOADING_TIPS[tipIdx]}</p>
-    </div>
-  )
-}
-
 // ─── 메인 ─────────────────────────────────────────────
 export default function DailyPage() {
   const { data: session, status } = useSession()
@@ -84,21 +63,23 @@ export default function DailyPage() {
 
 function DailyReading({ authenticated }: { authenticated: boolean }) {
   const [error, setError] = useState('')
+  const [draft] = useState(() => readDraft<{ form: { name: string; year: string; month: string; day: string; hour: string; gender: string }; calType: 'solar' | 'lunar'; characterId: string }>('daily'))
+  const [askLogin, setAskLogin] = useState(false)
   const submittingRef = useRef(false)
   const requestRef = useRef<{ input: string; body: string } | null>(null)
   const [trialUsed, setTrialUsed] = useState(false)
   const [stage, setStage]       = useState<'input'|'loading'|'result'>('input')
   const [result, setResult]     = useState<Partial<DailyResult>>({})
   const [manse, setManse]       = useState<ManseData | null>(null)
-  const [selectedChar, setSelectedChar] = useState(CHARACTERS[0])
-  const [calType, setCalType] = useState<'solar'|'lunar'>('solar')
-  const [form, setForm] = useState({
-    name: '', year: '', month: '', day: '', hour: '', gender: 'female',
+  const [selectedChar, setSelectedChar] = useState(() => CHARACTERS.find(character => character.id === draft?.characterId) ?? CHARACTERS[0])
+  const [calType, setCalType] = useState<'solar'|'lunar'>(draft?.calType ?? 'solar')
+  const [form, setForm] = useState(draft?.form ?? {
+    name: '', year: '', month: '', day: '', hour: '', gender: '',
   })
   const [checkingCache, setCheckingCache] = useState(authenticated)
   const [shareId, setShareId] = useState('')
   const todayStr = getTodayKST()
-  const birthReady = /^\d{4}$/.test(form.year) && Boolean(form.month && form.day)
+  const birthReady = /^\d{4}$/.test(form.year) && Boolean(form.month && form.day && form.gender)
 
   // ✅ 추가: 로그인된 사용자면 오늘자 캐시가 있는지 먼저 확인.
   // 있으면 폼 없이 바로 결과 화면으로, 없으면 마지막 입력 프로필로 폼을 채워줌.
@@ -119,7 +100,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
           setShareId(typeof data.cached.shareId === 'string' ? data.cached.shareId : '')
           setStage('result')
         }
-        if (data.birthProfile) {
+        if (data.birthProfile && !draft) {
           const p = data.birthProfile
           setForm(f => ({
             ...f,
@@ -136,16 +117,18 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
       .catch(() => { if (!controller.signal.aborted) setError('이용 기록을 확인하지 못했어요. 새로고침해주세요. 무료 횟수는 줄어들지 않아요.') })
       .finally(() => { if (!controller.signal.aborted) setCheckingCache(false) })
     return () => controller.abort()
-  }, [authenticated])
+  }, [authenticated, draft])
 
   const handleSubmit = async () => {
     if (!form.name.trim() || !birthReady) return
     if (!authenticated) {
-      setError('로그인 후 계정당 첫 일일운세를 무료로 이용할 수 있어요.')
+      saveDraft('daily', { form, calType, characterId: selectedChar.id })
+      setAskLogin(true)
       return
     }
     if (submittingRef.current) return
     submittingRef.current = true
+    clearDraft('daily')
     setError('')
     setStage('loading')
     setResult({})
@@ -202,7 +185,9 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
     }
   }
 
-  if (stage === 'loading') return <LoadingScreen name={form.name} character={selectedChar} />
+  if (askLogin && !authenticated) return <LoginStep name={form.name.trim()} what="오늘 운세" next="/daily" onBack={() => setAskLogin(false)} />
+  if (stage === 'loading') return <ReadingWait name={form.name} character={selectedChar} title="오늘을 펴는 중"
+    birth={{ year: form.year, month: form.month, day: form.day, hour: form.hour, calType }} />
 
   // ✅ 추가: 로그인 사용자의 오늘자 캐시 확인 중 잠깐 뜨는 화면 (깜빡임 방지)
   if (checkingCache && stage === 'input') {
@@ -341,10 +326,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
             <label className="text-xs text-gray-400 mb-1.5 block">
               태어난 시간 <span className="text-gray-600">(선택 · 정확할수록 좋아요)</span>
             </label>
-            <input type="time" value={form.hour}
-              onChange={e => setForm(f => ({ ...f, hour: e.target.value }))}
-              className="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"
-              style={{ colorScheme: 'dark' }} />
+            <TimeNumberInput value={form.hour} onChange={value => setForm(f => ({ ...f, hour: value }))} />
             <p className="text-xs text-gray-600 mt-1">모르면 비워두세요</p>
           </div>
 
@@ -353,7 +335,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
             <label className="text-xs text-gray-400 mb-1.5 block">성별</label>
             <div className="grid grid-cols-2 gap-2">
               {['male','female'].map(g => (
-                <button key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
+                <button key={g} type="button" aria-pressed={form.gender === g} onClick={() => setForm(f => ({ ...f, gender: g }))}
                   className="py-2.5 rounded-xl text-sm font-medium transition-all"
                   style={form.gender === g
                     ? { background: selectedChar.color, color: '#19212E' }
@@ -370,7 +352,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
           style={{ background: selectedChar.color }}>
           {trialUsed ? '첫 무료 운세 이용 완료' : `${selectedChar.name}에게 오늘 운세 묻기 ✨`}
         </button>
-        {(!form.name.trim() || !birthReady) && !trialUsed && <p className="text-center text-gray-400 text-sm mt-3">이름과 생년월일을 모두 입력해주세요.</p>}
+        {(!form.name.trim() || !birthReady) && !trialUsed && <p className="text-center text-gray-400 text-sm mt-3">이름·생년월일·성별을 모두 입력해주세요.</p>}
       </div>
     </div>
   )

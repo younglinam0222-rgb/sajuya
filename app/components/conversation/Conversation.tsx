@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useSession, signIn } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import LoginChoices from '@/app/components/LoginChoices';
 import { v4 as uuid } from 'uuid';
 import { CHAT_GUIDES } from '@/lib/chat-flow';
 import { conversationRoom, readConversation, type ConversationInput, type ConversationTurn } from '@/lib/conversation';
@@ -133,7 +134,7 @@ function ConversationSession({ initialGuide, initialSource, authenticated }: Ini
         else { setConsent(false); setModal(true); }
     }
     const suggestions = turns.at(-1)?.answer.suggestions || ['지금 하는 일을 더 키워도 될까?', '요즘 마음이 복잡한데 무엇부터 정리할까?'];
-    const login = <section className="cn-login"><h2>내 사주를 아는 대화</h2><p>{'로그인하고 저장된 사주를 연결하면, 궁금한 것을 바로 물어볼 수 있어요.'}</p>{<div><button onClick={() => signIn('kakao', {callbackUrl: window.location.pathname + window.location.search})}>카카오로 시작하기</button><button onClick={() => signIn('google', {callbackUrl: window.location.pathname + window.location.search})}>구글로 시작하기</button><button onClick={() => signIn('naver', {callbackUrl: window.location.pathname + window.location.search})}>네이버로 시작하기</button></div>}</section>;
+    const login = <section className="cn-login"><h2>내 사주를 아는 대화</h2><p>{'로그인하고 저장된 사주를 연결하면, 궁금한 것을 바로 물어볼 수 있어요.'}</p><LoginChoices /></section>;
     return <main className={'cn-page' + (open ? ' cn-room' : '')}>
  {!open ? <><header className="cn-top"><Link href="/">← 사주보살</Link><span>1:1 대화</span></header><div className="cn-lobby"><p className="cn-eyebrow">말을 건네면, 이야기가 시작돼요.</p><h1>누구와 1:1 대화할까요?</h1><p className="cn-lead">정해진 질문 없이, 지금 마음에 걸리는 것을 물어보세요.</p>{!authenticated ? login : <><aside className="cn-ticket"><span>첫 대화 이용권</span><b>{!data ? '이용 정보를 확인하고 있어요' : data.freeAvailable ? '답변 1회 무료' : '첫 무료 답변을 사용했어요'}</b><p>계정당 최초 1회 · 네 캐릭터 공통</p></aside>{data?.profiles.length ? <label className="cn-profile">대화에 연결할 사주<select value={source} onChange={e => changeSource(e.target.value)}>{data.profiles.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label> : <p className="cn-notice">{loading ? '내 사주를 확인하고 있어요.' : <>먼저 <Link href="/daily">일일운세</Link> 또는 <Link href="/saju">사주 풀이</Link>를 받아주세요.</>}</p>}</>}
  <div className="cn-guides">{CHAT_GUIDES.map(g => { const last = data?.turns.filter(t => t.sourceId === source && t.characterId === g.id).at(-1); return <button key={g.id} onClick={() => enter(g.id)}><img src={'/characters/portraits-v2/' + g.id + '.webp'} alt=""/><div><h2>{g.name}</h2><p>{last?.answer.memo || g.intro}</p><span>{last ? '이어서 대화하기' : '새로운 이야기 시작'}</span></div><span aria-hidden="true">›</span></button>; })}</div><Link className="cn-guided-link" href="/consultation"><span>무엇을 물어볼지 막막하다면</span><b>24개 주제에서 골라 상담하기 →</b></Link>{error && <p className="cn-error" role="alert">{error}<button onClick={() => void reload()}>다시 불러오기</button></p>}</div></> : <>

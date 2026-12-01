@@ -27,12 +27,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#141a24',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
       <body className="palace-theme">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: '사주보살', url: SITE_URL, inLanguage: 'ko' }) }} />
         <KakaoInAppRedirect />
         <KakaoInit />
         <SessionProviderWrapper>

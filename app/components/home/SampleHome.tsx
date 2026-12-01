@@ -4,6 +4,8 @@ import './conversion.css'
 import './refinement.css'
 import './trust.css'
 import './premium-home.css'
+import '@/app/components/motion/motion.css'
+import Dust from '@/app/components/motion/Dust'
 import TrustNote from './TrustNote'
 import ConversationBanner from '@/app/components/conversation/ConversationBanner'
 import ReviewsPreview from '@/app/components/reviews/ReviewsPreview'
@@ -56,7 +58,7 @@ export default function SampleHome(){
     <div className="sg-slides" aria-live="off">{BANNERS.map(slide=>{const guide=CHARACTERS.find(c=>c.id===slide.charId)!;const active=slide.id===current;return <div className={`sg-hero-body ${active?'is-current':''}`} key={slide.id} aria-hidden={!active} inert={!active}>
      <div className="sg-hero-copy"><p className="sg-eyebrow">{guide.name}의 {guide.tag}</p><SlideTitle first={slide.id===0} title={slide.title}/><p className="sg-hero-desc">{slide.desc}</p><Link href={slide.href} className="sg-primary">{slide.cta.replace(' →','')}<Icon name="arrow" size={20}/></Link><p className="sg-hero-price">{['12개 해석 · 현재 전체 무료','두 사람 궁합은 준비 중 · 사주 풀이는 무료','대운 단독 풀이는 준비 중 · 사주 풀이는 무료','계정당 최초 1회 무료'][slide.id]}</p><a className="cv-hero-example" href="#result-preview">결과 예시 먼저 보기</a></div>
      <figure className="sg-hero-portrait"><img src={CHAR_IMG[slide.charId]} alt={guide.name} fetchPriority={slide.id===0?'high':'auto'}/><figcaption>{guide.name}<span>{['재물과 직업','사랑과 관계','인생의 흐름','오늘의 기운'][slide.id]}</span></figcaption></figure>
-    </div>})}</div>
+    </div>})}<div className="mo-fog" aria-hidden="true"/><Dust active={!paused&&!reduced&&visible&&!login&&!showShop}/></div>
     <div className="sg-hero-controls"><div className="sg-slide-tabs" aria-label="추천 운세 선택">{BANNERS.map((item,i)=><button key={item.id} aria-label={`${i+1}번 추천: ${item.title.replace('\n',' ')}`} aria-pressed={i===current} onClick={()=>choose(i)}><span>{String(i+1).padStart(2,'0')}</span></button>)}</div><div className="sg-arrows"><button aria-label="이전 배너" onClick={()=>choose((current+3)%4)}><Icon name="left" size={19}/></button><button aria-label="다음 배너" onClick={()=>choose((current+1)%4)}><Icon name="right" size={19}/></button></div></div>
     <div className="sg-autoplay-row"><span><b>{String(current+1).padStart(2,'0')} / {String(BANNERS.length).padStart(2,'0')}</b><span>{reduced?'동작 줄이기 설정 적용':paused?'자동 넘김 멈춤':!playing?'읽는 동안 잠시 멈춤':'6초마다 사진 자동 넘김'}</span></span><button disabled={reduced} className="sg-playback" aria-label={paused?'사진 자동 넘김 시작':'사진 자동 넘김 일시 정지'} onClick={()=>{setPaused(v=>!v);setFocusPaused(false)}}><span aria-hidden="true">{paused?'▷':'Ⅱ'}</span>{paused?'재생':'일시 정지'}</button></div>
    </section>
@@ -84,7 +86,6 @@ export default function SampleHome(){
    </section>
    <ResultProof/>
    <TrustNote/><ServiceFAQ/>
-   {status==='unauthenticated'&&<section className="sg-welcome"><p>처음 만나는 사주보살</p><h2>처음이라면<br/>일일운세 1회 무료</h2><span>가입 계정당 한 번, 부담 없이 만나보세요.</span><button className="sg-primary" onClick={()=>openLogin("/daily")}>첫 무료 운세 시작하기<Icon name="arrow" size={20}/></button></section>}
    <section className="sg-currency"><div><Icon name="coin" size={24}/><b>{formatNyang(1)}</b><span>{NYANG_PRICE.toLocaleString()}원</span></div><p>충전하기 전,<br/>받을 결과부터 확인하세요</p><button onClick={charge}>충전하기<Icon name="arrow" size={18}/></button></section>
    <footer className="sg-footer"><Link className="sg-brand" href="/">사주보살<span>사주 · 운세</span></Link><div className="sg-footer-links"><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link><Link href="/refund">환불정책</Link><a href="mailto:sajuya.help@gmail.com">고객센터</a></div><p>본 서비스는 사주명리학 기반 엔터테인먼트 콘텐츠입니다.<br/>의료·법률·재정 판단을 대체하지 않으며,<br/>만 14세 이상 이용 가능합니다.</p><p>© {new Date().getFullYear()} 사주보살 · sajuya.help@gmail.com</p></footer>
   </main>

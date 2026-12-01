@@ -141,3 +141,5 @@
 .direction :is(h1,h2,h3,h4,p,b,span,small,li,a,button,aside,summary,label){word-break:keep-all;overflow-wrap:break-word}
 .direction-b .sg-heading h2,.direction-b .cv-proof h2,.direction-b .sg-hero-title{word-break:keep-all!important;overflow-wrap:break-word!important}
 .direction-b .cv-sample-meta small{color:#6b4a3a!important}
+.direction-b .jr-more>summary{display:flex;align-items:center;min-height:52px;cursor:pointer;color:#f0d9ae;font-size:1rem}.direction-b .jr-more[open]>summary{margin-bottom:14px}
+@media(max-width:600px){.direction-b .sg-section{margin-top:48px}.direction-b .cv-proof-aside ol{display:none}}

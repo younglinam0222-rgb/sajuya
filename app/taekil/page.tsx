@@ -2,6 +2,8 @@
 import ProductIntroduction from '@/components/palace/ProductIntroduction'
 
 import { useState, useRef, useSyncExternalStore } from 'react'
+import ProductClosed from '@/app/components/ProductClosed'
+import { PRODUCT_OPEN } from '@/lib/product-status'
 import Link from 'next/link'
 import ResultEditorial from '@/app/components/reading/ResultEditorial'
 import { taekilExample } from '@/lib/productExamples'
@@ -216,6 +218,7 @@ export default function TaekilPage() {
 
         <ProductIntroduction product="taekil" />
 
+        {!PRODUCT_OPEN.taekil ? <ProductClosed character="doRyeong" text="날짜 고르기는 계산 검증이 끝난 뒤 열어요. 먼저 내 기질과 흐름을 살펴보세요." /> : <>
         <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
           <p className="text-xs text-[#c6a66d] mb-3 font-medium">🗓️ 정보를 입력하세요</p>
           <div className="space-y-3">
@@ -308,6 +311,7 @@ export default function TaekilPage() {
           style={{ background: '#c6a66d', color: '#17202c' }}>
           택일 이용 준비 중
         </button>
+        </>}
       </div>
     </div>
   )

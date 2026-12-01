@@ -6,6 +6,10 @@ import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { encode } from 'next-auth/jwt'
 import { PGlite } from '@electric-sql/pglite'
+import { registerHooks } from 'node:module'
+
+registerHooks({ resolve: (specifier, context, next) => next(/^\.\/[\w-]+$/.test(specifier) && context.parentURL?.includes('/lib/') ? specifier + '.ts' : specifier, context) })
+const { previewManse } = await import('../lib/reading-preview.ts')
 
 const origin = 'http://127.0.0.1:3133'
 const sql = path => readFileSync(path, 'utf8')
@@ -150,6 +154,20 @@ try {
     assert.ok(!text.includes('1990')); assert.match(text, /\[상대방 정보\] 입력되지 않음/); assert.equal(await stored(), null)
   }
   assert.equal((await post('p', 'saju', { ...saju, partnerInfo: { entered: true, year: '1990', month: '', day: '', gender: 'male' }, requestId: 'request-partner-4' })).status, 400)
+  // 기다리는 화면의 사주는 서버가 저장하는 사주와 같다.
+  await pg.exec("INSERT INTO users(id) VALUES ('w') ON CONFLICT DO NOTHING")
+  const cases = [{}, { hour: '' }, { hour: '23:30' }, { hour: '00:20' }, { year: '1990', month: '2', day: '4' }, { calType: 'lunar', year: '1988', month: '1', day: '15' }, { hour: '13:10', longitude: 126.85 }]
+  for (const [i, extra] of cases.entries()) {
+    await cool()
+    const input = { ...birth, ...extra, name: '비교' + i }
+    const out = await post('w', 'saju', { ...input, requestId: `request-preview-${i}` })
+    assert.equal(out.status, 200, out.text.slice(0, 200))
+    const server = out.text.split('\n').filter(line => line.startsWith('data: {')).map(line => JSON.parse(line.slice(6))).find(event => event.type === 'manse').data
+    const mine = previewManse(input)
+    for (const key of ['yearPillar', 'monthPillar', 'dayPillar', 'hourPillar'])
+      assert.equal(mine[key] && mine[key].stem + mine[key].branch, server[key] && server[key].stem + server[key].branch, JSON.stringify(extra) + key)
+    assert.deepEqual({ ...mine.elementCount }, server.elementCount)
+  }
   // 계산하지 않은 사실이 섞이면 다시 쓰고, 저장 결과에는 남지 않는다.
   badSajuOnce = '양인살이 있어서 1990년생 말띠 남자친구와는 어려워.'
   await run({ occupation: '다시쓰기' }, 'request-quality-1')

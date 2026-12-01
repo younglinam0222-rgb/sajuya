@@ -2,6 +2,8 @@
 import ProductIntroduction from '@/components/palace/ProductIntroduction'
 
 import { useState, useRef, useSyncExternalStore } from 'react'
+import ProductClosed from '@/app/components/ProductClosed'
+import { PRODUCT_OPEN } from '@/lib/product-status'
 import Link from 'next/link'
 import ResultEditorial from '@/app/components/reading/ResultEditorial'
 import { gunghapExample } from '@/lib/productExamples'
@@ -268,6 +270,7 @@ export default function GunghapPage() {
 
         <ProductIntroduction product="gunghap" />
 
+        {!PRODUCT_OPEN.gunghap ? <ProductClosed character="gumiho" text="사주 풀이에서 ‘연애/결혼’을 고르면 내 관계 방식과 질문에 대한 답을 읽을 수 있어요." /> : <>
         <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
           <p className="text-xs text-[#bf94a4] mb-3 font-medium">💕 두 사람의 정보를 입력하세요</p>
 
@@ -302,6 +305,7 @@ export default function GunghapPage() {
           style={{ background: '#c6a66d', color: '#17202c' }}>
           궁합 이용 준비 중
         </button>
+        </>}
       </div>
     </div>
   )
