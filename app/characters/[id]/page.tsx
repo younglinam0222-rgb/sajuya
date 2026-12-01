@@ -33,7 +33,7 @@ const CHARACTERS: Record<string, {
   },
   gumiho: {
     name: '구미호 선생', title: '연애와 인연의 지배자',
-    img: '/characters/portraits-v2/gumiho.webp', color: '#bf94a4', bg: '#28232a',
+    img: '/characters/portraits-v2/gumiho-moon.webp', color: '#bf94a4', bg: '#28232a',
     tags: ['연애운', '궁합', '인연'],
     desc: '천 년을 살아온 구미호. 수천 번의 인연과 이별을 목격한 그녀는 사랑에 관한 한 모든 것을 안다.',
     backstory: '천 년간 수많은 인간의 사랑을 지켜보고 때로는 직접 체험한 구미호. 달콤한 사랑 이야기보다 냉정한 궁합의 진실을 더 좋아한다. 독설이지만 그 안에 진심 어린 조언이 있다.',

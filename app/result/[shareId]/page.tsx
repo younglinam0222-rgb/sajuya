@@ -26,7 +26,7 @@ interface SajuTitle { id: string; category?: string; title: string; teaser: stri
 const CHARACTER_IMG: Record<string, string> = {
   baekhalma: '/characters/portraits-v2/baekhalma.webp',
   doRyeong:  '/characters/portraits-v2/doryeong.webp',
-  gumiho:    '/characters/portraits-v2/gumiho.webp',
+  gumiho:    '/characters/portraits-v2/gumiho-moon.webp',
   sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHARACTER_NAMES: Record<string, string> = {

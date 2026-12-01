@@ -49,7 +49,7 @@ const MARITAL_STATUSES = ['미혼(솔로)', '연애중', '기혼', '이혼/사�
 const CHARACTERS = [
   { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', desc: '팩폭 재물 전문', color: '#C6A66D' },
   { id: 'doRyeong',  name: '근본도령',       img: '/characters/portraits-v2/doryeong.webp',  desc: '다정한 종합 분석', color: '#8DAABC' },
-  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/portraits-v2/gumiho.webp',    desc: '연애 궁합 전문',  color: '#C18C9D' },
+  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/portraits-v2/gumiho-moon.webp',    desc: '연애 궁합 전문',  color: '#C18C9D' },
   { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/portraits-v2/sinryeong.webp', desc: '대운 인생 전문',  color: '#94B29C' },
 ]
 

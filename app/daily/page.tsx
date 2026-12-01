@@ -36,7 +36,7 @@ interface ManseData {
 const CHARACTERS = [
   { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', color: '#C6A66D', desc: '직설 팩폭' },
   { id: 'doRyeong',  name: '근본도령',      img: '/characters/portraits-v2/doryeong.webp',  color: '#8DAABC', desc: '다정 분석' },
-  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/portraits-v2/gumiho.webp',    color: '#C18C9D', desc: '감성 운세' },
+  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/portraits-v2/gumiho-moon.webp',    color: '#C18C9D', desc: '감성 운세' },
   { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/portraits-v2/sinryeong.webp', color: '#94B29C', desc: '묵직 판결' },
 ]
 

@@ -38,7 +38,7 @@ const CHARACTERS = [
     id: 'gumiho',
     name: '구미호 선생',
     title: '연애와 인연의 지배자',
-    img: '/characters/portraits-v2/gumiho.webp',
+    img: '/characters/portraits-v2/gumiho-moon.webp',
     color: '#bf94a4',
     bg: 'linear-gradient(135deg, #28232a, #443038)',
     tags: ['연애운', '궁합', '인연'],
