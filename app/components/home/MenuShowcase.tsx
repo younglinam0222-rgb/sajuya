@@ -62,9 +62,12 @@ export default function MenuShowcase() {
       </Link>
       <Link href="/gunghap" className="ms-card ms-gunghap">
         <span className="ms-aura" aria-hidden="true" />
-        <svg className="ms-thread" viewBox="0 0 480 360" preserveAspectRatio="none" aria-hidden="true"><path d="M30 300C120 210 180 330 250 230S380 150 460 70" /><path className="run" d="M30 300C120 210 180 330 250 230S380 150 460 70" /></svg>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ms-person a" src={CHAR_IMG.doRyeong} alt="" loading="lazy" width={768} height={768} /><img className="ms-person b" src={CHAR_IMG.gumiho} alt="" loading="lazy" width={768} height={768} />
+        <span className="ms-pair" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ms-person a" src={CHAR_IMG.doRyeong} alt="" loading="lazy" width={768} height={768} /><img className="ms-person b" src={CHAR_IMG.gumiho} alt="" loading="lazy" width={768} height={768} />
+          <svg className="ms-heart" viewBox="0 0 300 280"><path className="fill" d="M150 262C70 206 18 154 18 92 18 46 52 16 90 16c28 0 48 14 60 40 12-26 32-40 60-40 38 0 72 30 72 76 0 62-52 114-132 170Z" />
+            <path className="l" pathLength={1} d="M150 262C70 206 18 154 18 92 18 46 52 16 90 16c28 0 48 14 60 40" /><path className="r" pathLength={1} d="M150 262C230 206 282 154 282 92 282 46 248 16 210 16c-28 0-48 14-60 40" /><circle className="dot" cx="150" cy="56" r="5" /></svg>
+        </span>
         <span className="ms-copy"><em className="ms-status">준비 중</em><strong>궁합 해설</strong><b>두 사람의 차이와 관계를 이해하는 시간</b>
           <small>계산 검증이 끝나면 공개해요</small><span className="ms-go line">준비 현황 보기</span></span>
       </Link>
