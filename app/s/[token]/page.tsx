@@ -14,10 +14,10 @@ const CHARACTER_IMG: Record<string, string> = {
   sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHARACTER_COLOR: Record<string, string> = {
-  baekhalma: '#8B5CF6',
-  doRyeong: '#3B82F6',
-  gumiho: '#EC4899',
-  sinRyeong: '#10B981',
+  baekhalma: '#C6A66D',
+  doRyeong: '#8DAABC',
+  gumiho: '#C18C9D',
+  sinRyeong: '#94B29C',
 }
 const CHARACTER_NAMES: Record<string, string> = {
   baekhalma: '건물주 백할매',
@@ -68,13 +68,13 @@ export default function PublicSharePage() {
         <div className="text-5xl mb-4">🔒</div>
         <p className="font-black mb-2">볼 수 없는 공유 링크예요</p>
         <p className="text-sm text-gray-500 mb-6">{error}</p>
-        <Link href={startHref} onClick={onCta} className="px-6 py-3 rounded-2xl font-bold text-sm" style={{ background: '#7c3aed' }}>내 사주도 무료로 보기</Link>
+        <Link href={startHref} onClick={onCta} className="px-6 py-3 rounded-2xl font-bold text-sm" style={{ background: '#EEEAE3', color: '#19212E' }}>내 사주도 무료로 보기</Link>
       </div>
     )
   }
 
   const charImg = CHARACTER_IMG[view.characterId] ?? CHARACTER_IMG.baekhalma
-  const charColor = CHARACTER_COLOR[view.characterId] ?? '#8B5CF6'
+  const charColor = CHARACTER_COLOR[view.characterId] ?? '#C6A66D'
   const charName = CHARACTER_NAMES[view.characterId] ?? view.characterId
   const titles = Array.isArray(view.titles) ? view.titles as { id?: string; category?: string; title?: string; teaser?: string; content?: string }[] : []
   const strategy = view.strategy && typeof view.strategy === 'object'
@@ -84,7 +84,7 @@ export default function PublicSharePage() {
   return (
     <div className="bg-[#0a0a0a] min-h-screen text-white max-w-[430px] mx-auto pb-10">
       <div className="px-4 pt-4">
-        <Link href={startHref} onClick={onCta} className="block w-full py-3 rounded-2xl font-bold text-sm text-center" style={{ background: '#7c3aed' }}>
+        <Link href={startHref} onClick={onCta} className="block w-full py-3 rounded-2xl font-bold text-sm text-center" style={{ background: '#EEEAE3', color: '#19212E' }}>
           내 사주도 무료로 보기
         </Link>
       </div>
@@ -155,7 +155,7 @@ export default function PublicSharePage() {
       )}
 
       <div className="px-4 mt-8">
-        <Link href={startHref} onClick={onCta} className="block w-full py-4 rounded-2xl font-black text-base text-center" style={{ background: '#7c3aed' }}>
+        <Link href={startHref} onClick={onCta} className="block w-full py-4 rounded-2xl font-black text-base text-center" style={{ background: '#EEEAE3', color: '#19212E' }}>
           내 사주도 무료로 보기
         </Link>
         <p className="text-[11px] text-gray-600 text-center mt-3">이 화면은 친구가 공유한 읽기 전용 결과입니다. 결제 없이 볼 수 있어요.</p>

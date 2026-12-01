@@ -36,7 +36,7 @@ const columns = [
 ] as const
 
 export function Pillars({ data }: { data: ReadingManse }) {
-  return <section className="rr-pillar rr-origin" aria-label="사주 원국">
+  return <section className="rr-pillar rr-origin" id="reading-origin" tabIndex={-1} aria-label="사주 원국">
     <header><h2>나의 사주 원국</h2><span>만세력</span></header>
     <div className="rr-origin-grid">
       {columns.map(([label, key]) => <div className="rr-origin-label" key={key}>{label}</div>)}
@@ -54,6 +54,16 @@ export function Pillars({ data }: { data: ReadingManse }) {
       <span className={`rr-element-${elementTone[key] ?? 'unknown'}`} key={key}><b>{key}</b><small>{value}개</small></span>)}</div>}
     {data.todayPillar && <p className="rr-time-note">오늘 일진 · {data.todayPillar.stem}{data.todayPillar.branch} {data.todayPillar.stemKr}{data.todayPillar.branchKr}</p>}
     {(data.hourStr || data.animal) && <p className="rr-time-note">{[data.animal ? `${data.animal}띠` : '', data.hourStr ? `출생 시각 · ${data.hourStr}` : ''].filter(Boolean).join(' · ')}</p>}
+    {!data.hourStr?.includes('가상') && <details className="rr-basis"><summary>이 사주는 어떻게 계산했나요?</summary>
+      <ul>
+        <li>음력으로 입력하면 양력으로 바꾼 뒤 계산해요. 윤달 입력은 아직 지원하지 않아요.</li>
+        <li>한 해의 시작은 1월 1일이 아니라 입춘이에요. 달은 절기를 기준으로 나눠요.</li>
+        <li>입춘과 절기는 하루 단위로 판단해요. 절기 당일에 태어났다면 실제 절기 시각에 따라 다른 계산과 차이가 날 수 있어요.</li>
+        <li>태어난 시각은 두 시간 단위로 나눠요. 밤 11시 이후도 그날의 날짜로 계산해요.</li>
+        <li>{data.hourPillar ? (data.hourStr?.includes('보정') ? '선택한 지역의 경도에 맞춰 태어난 시각을 보정했어요.' : '지역 보정 없이 입력한 시각 그대로 계산했어요.') : '태어난 시각이 없어 시주는 비워 두었고, 오행 개수도 여섯 글자로만 셌어요.'}</li>
+        <li>간지와 오행은 계산 프로그램이 구하고, 풀이 문장은 인공지능이 썼어요.</li>
+      </ul>
+    </details>}
   </section>
 }
 
@@ -86,6 +96,11 @@ function tone(section: ReadingSection) {
   return 'plain'
 }
 
+function lead(text?: string) {
+  const sentences = sanitizeText(text ?? '').replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g)
+  return sentences?.slice(0, 2).join('').trim() ?? ''
+}
+
 export default function ReadingResult({ title, subtitle, character = 'baekhalma', characterName, quote, sections,
   scores = [], manse, notice, children, share, onBack, actionLabel = '입력 화면으로', expectedCoreCount,
   pending = false, onReload, statusLabel = '나의 해석', disclaimer, referenceAt, compact = false,
@@ -108,6 +123,16 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
   const missing = visible.filter(section => section.core && !section.body && !section.content).length
   const coreCount = core.length + placeholders.length
   const count = coreCount || visible.length
+  const personalSection = other.find(section => section.id === 'personal' && section.body)
+  const conclusion = lead(personalSection?.body) || lead(other.find(section => section.id === 'overview')?.body) || lead(core[0]?.body)
+  const has = (id: string) => other.some(section => section.id === id)
+  const steps = ([
+    ['근거', '나의 사주 원국', manse ? 'reading-origin' : ''],
+    ['상세', '주제별 해석', core.find(section => section.body) ? `reading-${core.find(section => section.body)!.id}` : ''],
+    ['흐름', '나이대별 흐름', has('lifecycle') ? 'reading-lifecycle' : ''],
+    ['주의', '조심할 시기', has('warning') ? 'reading-warning' : ''],
+    ['실행', PEAK_GUIDE_LABEL, has('peak_guide') ? 'reading-peak_guide' : ''],
+  ] as const).filter(step => step[2])
   const label = (section: ReadingSection, index: number) => coreCount && !section.core
     ? section.id === 'personal' ? '선택 질문' : '인생 전략 · 조언'
     : String(index + 1).padStart(2, '0')
@@ -126,11 +151,12 @@ export default function ReadingResult({ title, subtitle, character = 'baekhalma'
         {notice}
         {referenceAt && <p className="rr-reference">질문 기준 · <time>{referenceAt}</time><span>이 시각을 기준으로 남은 기간을 해석합니다.</span></p>}
         {quote && <aside className="rr-quote"><span>오늘의 한마디</span><p>{sanitizeText(quote)}</p></aside>}
-        {!compact && core.length > 0 && <section className="rr-overview" aria-label="한눈에 보는 해석 주제">
-          <div className="rr-overview-heading"><span>✦ 한눈에 보기</span><h2>이번 해석에서 읽을 이야기</h2></div>
-          <div className="rr-overview-list">{core.filter(section => Boolean(section.body)).slice(0, 3).map((section, index) =>
-            <a key={section.id} href={`#reading-${section.id}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{sanitizeText(section.title)}</strong><span aria-hidden="true">↗</span></a>)}</div>
-          <p>아래에서 사주 원국과 전체 해석을 순서대로 읽거나 목차에서 원하는 주제로 이동할 수 있습니다.</p>
+        {!compact && core.length > 0 && <section className="rr-overview" aria-label="한눈에 보는 해석">
+          <div className="rr-overview-heading"><span>결론부터 보기</span><h2>{personalSection ? '내 질문에 대한 답' : '이번 해석의 핵심'}</h2></div>
+          {conclusion && <p className="rr-conclusion">{conclusion}</p>}
+          {personalSection && <p><a className="rr-conclusion-link" href="#reading-personal">질문 답변 전체 읽기</a></p>}
+          <div className="rr-overview-list">{steps.map(([step, text, id]) =>
+            <a key={id} href={`#${id}`}><span>{step}</span><strong>{text}</strong><span aria-hidden="true">↗</span></a>)}</div>
         </section>}
         {manse && <Pillars data={manse} />}
         {missing > 0 && !pending && <aside className="rr-incomplete" role="status"><strong>{count}개 중 {missing}개 해석을 아직 받지 못했어요.</strong>

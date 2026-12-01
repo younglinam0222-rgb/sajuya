@@ -71,3 +71,6 @@
 | `app/components/home/refinement.css` | 1440px에서 고정 하단 메뉴가 `충전하기` 버튼을 가림. `scrollIntoView`가 버튼을 뷰포트 맨 아래에 두면 `.sg-bottom`과 겹침. `padding-bottom`과 `scroll-margin-bottom`을 늘려 클릭 가능하게 함 |
 | `app/components/reading/ReadingResult.tsx` | 목차 클릭이 `preventDefault`만 하고 `behavior: instant`로 이동해 해시가 비어 보임. 목차를 닫은 뒤 해당 챕터로 스크롤. 긴 본문 앞에도 공유 영역을 둠 |
 | `app/components/reading/approved-b.css` | 닫힌 `<details>`의 `nav`에 `display:grid`가 남아 챕터 위에 목차 링크가 겹침. 닫힘=`display:none`, 열림=`grid`. 목차 `z-index`와 챕터 `scroll-margin-top` 추가 |
+| `app/components/home/SampleHome.tsx`, `data.ts` | 화면에 `h1`이 네 개여서 첫 배너만 `h1`, 나머지는 `h2`(같은 모양 `.sg-hero-title`). 궁합·대운 배너가 이용할 수 없는 화면으로 바로 이어져, 현재 이용 가능한 사주 풀이로 연결하고 준비 중 문구를 배너에 먼저 표시. 궁합·대운 자체는 열지 않음 |
+| `app/components/reading/ReadingResult.tsx`, `premium-results.css` | 결과 순서는 그대로 두고 맨 위에 결론 요약과 근거·상세·흐름·주의·실행 바로가기를 추가. 원국 아래 계산 기준 설명 추가 |
+| `app/saju`, `app/daily`, `app/s` 등 | 이전 보라·분홍·파랑 강조색을 승인된 네 인물 색으로 통일. 밝은 강조색 위 글자는 `#19212e` |

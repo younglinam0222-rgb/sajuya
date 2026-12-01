@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: '상품별 결과 화면 예시 | 사주보살', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: '상품별 결과 화면 예시', robots: { index: false, follow: false } }
 
 const products = [
   { href: '/examples/saju', title: '종합 사주', detail: '사주 원국 · 12편 해석 · 인생 전략 · 개인질문', icon: '◉' },

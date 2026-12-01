@@ -7,8 +7,11 @@ import { decodeGeneration, replayWire } from './generation-result'
 import { AccessError, failure, requireUser, rpc } from './server-access'
 import { createServerSupabase } from './supabase'
 import {birthSolarDate,koreanDate} from './manse-facts'
+import {normalizePartner} from './reading-facts'
 
-const context = new AsyncLocalStorage<{ jobId: string }>()
+const context = new AsyncLocalStorage<{ jobId: string; today: ReturnType<typeof koreanDate> }>()
+/** 요청을 받은 순간의 한국 날짜. 자정을 넘겨 생성돼도 이용 기록과 결과 날짜가 같다. */
+export function generationDate() { return context.getStore()?.today ?? koreanDate() }
 export async function recordUsage(model: string, usage: {input_tokens:number;output_tokens:number;cache_read_input_tokens?:number|null;cache_creation_input_tokens?:number|null}) {
   const job = context.getStore()
   if (!job) return
@@ -35,6 +38,13 @@ export function guardedGeneration(product: string, generate: (req:NextRequest)=>
       try{birthSolarDate(Number(input['year'+suffix]),Number(input['month'+suffix]),Number(input['day'+suffix]),String(input['calType'+suffix]??'solar'))}
       catch{throw new AccessError(400,'실제 달력에 있는 생년월일인지 확인해주세요. 음력은 평달 기준입니다.')}
     }
+    if(product==='saju'){
+      try{
+        const partner=input.questionIntent==='연애/결혼'?normalizePartner(input.partnerInfo):undefined
+        if(partner)input.partnerInfo={...partner,entered:true}
+        else delete input.partnerInfo
+      }catch{throw new AccessError(400,'상대방 생년월일을 모두 입력하거나 모두 비워주세요.')}
+    }
     const requestId = typeof input.requestId==='string' && /^[\w-]{8,80}$/.test(input.requestId) ? input.requestId : randomUUID()
     delete input.requestId
     // Only full, server-validated results consume an entitlement. Partial retry flags cannot bypass this.
@@ -53,7 +63,7 @@ export function guardedGeneration(product: string, generate: (req:NextRequest)=>
       hash=job.fingerprint
     }
     const reserved=await rpc('reserve_generation',{p_user:userId,p_hash:hash,p_product:product,p_request:requestId,p_input:input})
-    const errors:Record<string,[number,string,('GENERATION_PENDING')?]>={
+    const errors:Record<string,[number,string,('GENERATION_PENDING'|'PRODUCT_UNAVAILABLE')?]>={
       balance:[402,'이 풀이에는 한냥이 필요합니다. 엽전을 충전해주세요.'],
       trial_used:[403,'계정당 최초 1회 무료 운세를 이미 이용하셨습니다. 저장된 결과는 다시 볼 수 있습니다.'],
       busy:[409,'이미 풀이를 생성 중입니다. 잠시 후 같은 내용으로 다시 확인해주세요.','GENERATION_PENDING'],
@@ -63,6 +73,7 @@ export function guardedGeneration(product: string, generate: (req:NextRequest)=>
       price_changed:[409,'첫 무료 대화를 이미 사용했어요. 다음 답변 이용 조건을 다시 확인해주세요.'],
       chat_limit:[429,'오늘 상담 5회를 모두 이용했습니다. 저장된 상담은 다시 볼 수 있어요.'],
       refunded:[403,'환불 처리된 결과입니다. 새 상담을 시작해주세요.'],
+      unavailable:[503,'이 풀이는 지금 준비 중이에요. 무료 이용권은 사용되지 않았어요.','PRODUCT_UNAVAILABLE'],
       account:[401,'로그인을 다시 해주세요.'], conflict:[409,'요청 정보가 변경됐습니다. 새로 시작해주세요.'],
     }
     if (reserved.error) { const [s,m,code]=errors[reserved.error]??[503,'잠시 후 다시 시도해주세요.']; throw new AccessError(s,m,code) }
@@ -71,7 +82,7 @@ export function guardedGeneration(product: string, generate: (req:NextRequest)=>
     reservation=reserved
     // Complete and persist on the server before delivering the result; a browser disconnect cannot forge/save partial content.
     const internal=new NextRequest(req.url,{method:'POST',headers:req.headers,body:JSON.stringify({...input,requestId}),signal:AbortSignal.timeout(290000)})
-    const wire=await context.run({jobId:reserved.id},async()=>{
+    const wire=await context.run({jobId:reserved.id,today},async()=>{
       const response=await generate(internal)
       if(!response.ok) throw new Error('Generation failed')
       return await response.text()

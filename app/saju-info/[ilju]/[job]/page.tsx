@@ -35,15 +35,15 @@ export async function generateMetadata({ params: pendingParams }: PageProps): Pr
   if (!job) return {}
 
   const title = `${ilju}일주 ${job.label} 사주 완전분석 | 사주보살`
-  const desc = `${ilju}일주 ${job.label}의 재물운, 직업운, 연애운을 AI가 분석합니다. ${job.label} 특화 맞춤 사주풀이 무료 제공.`
+  const desc = `${ilju}일주 ${job.label}의 기질과 일·돈·관계를 살펴보는 안내입니다. 태어난 정보 전체를 넣으면 종합 사주 풀이를 볼 수 있어요.`
 
   return {
-    title,
+    title: { absolute: title },
     description: desc,
     openGraph: {
       title,
       description: desc,
-      url: `https://saju-ya.com/saju-info/${params.ilju}/${params.job}`,
+      url: `https://sajuya.vercel.app/saju-info/${params.ilju}/${params.job}`,
     },
     // 구조화 데이터용
     other: {
@@ -61,8 +61,8 @@ const ILJU_INFO: Record<string, { element: string; color: string; trait: string 
   정: { element: '火', color: '#dc2626', trait: '섬세한 감수성' },
   무: { element: '土', color: '#d97706', trait: '안정과 신뢰' },
   기: { element: '土', color: '#d97706', trait: '실용적 사고' },
-  경: { element: '金', color: '#7c3aed', trait: '결단력과 원칙' },
-  신: { element: '金', color: '#7c3aed', trait: '날카로운 통찰' },
+  경: { element: '金', color: '#C6A66D', trait: '결단력과 원칙' },
+  신: { element: '金', color: '#C6A66D', trait: '날카로운 통찰' },
   임: { element: '水', color: '#2563eb', trait: '깊은 지혜와 흐름' },
   계: { element: '水', color: '#2563eb', trait: '섬세한 직관력' },
 }
@@ -118,10 +118,10 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
 
       {/* 헤더 */}
       <div style={{ marginBottom: '24px' }}>
-        <Link href="/" style={{ color: '#a78bfa', fontSize: '13px', textDecoration: 'none' }}>← 사주보살 홈</Link>
+        <Link href="/" style={{ color: '#d4bc92', fontSize: '13px', textDecoration: 'none' }}>← 사주보살 홈</Link>
         <h1 style={{ fontSize: '26px', fontWeight: 900, marginTop: '12px', lineHeight: 1.3 }}>
           {ilju}일주 {job.emoji} {job.label}<br />
-          <span style={{ color: '#a78bfa' }}>사주 완전분석</span>
+          <span style={{ color: '#d4bc92' }}>사주 완전분석</span>
         </h1>
         <p style={{ color: '#888', fontSize: '13px', marginTop: '8px' }}>
           {iljuInfo.element}({iljuInfo.element}) 기운 · {iljuInfo.trait}
@@ -161,7 +161,7 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
         <div style={{ fontSize: '16px', fontWeight: 900, marginBottom: '6px' }}>🔮 {form_name_placeholder}님의 사주를 직접 풀이받으세요</div>
         <div style={{ fontSize: '12px', color: '#888', marginBottom: '14px' }}>백할매가 {job.label} 맞춤 팩폭 풀이를 해드립니다</div>
         <Link href={`/?occupation=${params.job}`}
-          style={{ display: 'inline-block', background: '#7c3aed', color: '#fff', padding: '12px 28px', borderRadius: '12px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>
+          style={{ display: 'inline-block', background: '#EEEAE3', color: '#19212E', padding: '12px 28px', borderRadius: '12px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>
           🪙 1900원으로 내 사주 보기
         </Link>
       </div>
@@ -186,9 +186,9 @@ export default async function IljuJobPage({ params: pendingParams }: PageProps) 
             <Link key={occ.id} href={`/saju-info/${encodeURIComponent(ilju)}/${occ.id}`}
               style={{
                 background: occ.id === params.job ? 'rgba(124,58,237,.15)' : '#1a1a1a',
-                border: occ.id === params.job ? '1px solid #7c3aed' : '1px solid #222',
+                border: occ.id === params.job ? '1px solid #C6A66D' : '1px solid #222',
                 borderRadius: '8px', padding: '5px 10px', textDecoration: 'none',
-                color: occ.id === params.job ? '#a78bfa' : '#888', fontSize: '12px', fontWeight: 600,
+                color: occ.id === params.job ? '#d4bc92' : '#888', fontSize: '12px', fontWeight: 600,
               }}>
               {occ.emoji} {occ.label}
             </Link>

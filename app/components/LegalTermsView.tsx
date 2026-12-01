@@ -7,7 +7,7 @@ import { LEGAL_REVIEW_SOURCES } from '@/lib/legal/sources'
 function TocLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <a href={href} className="text-purple-300 underline underline-offset-2">{children}</a>
+      <a href={href} className="text-[#d4bc92] underline underline-offset-2">{children}</a>
     </li>
   )
 }
@@ -98,7 +98,7 @@ function PublishedTerms() {
       <section id="article-8">
         <h2 className="text-white font-bold mb-2">제8조 (문의)</h2>
         <p>서비스 관련 문의사항은 아래 이메일로 연락해 주세요.</p>
-        <p className="text-purple-400 font-medium mt-1">{SUPPORT_EMAIL}</p>
+        <p className="text-[#d4bc92] font-medium mt-1">{SUPPORT_EMAIL}</p>
       </section>
 
       <section>
@@ -241,7 +241,7 @@ function DraftTerms() {
       <section id="article-8">
         <h2 className="text-white font-bold mb-2">제8조 (문의)</h2>
         <p>서비스 관련 문의사항은 아래 이메일로 연락해 주세요.</p>
-        <p className="text-purple-400 font-medium mt-1">{SUPPORT_EMAIL}</p>
+        <p className="text-[#d4bc92] font-medium mt-1">{SUPPORT_EMAIL}</p>
       </section>
 
       <section id="article-9">
@@ -267,7 +267,7 @@ function DraftTerms() {
         <ul className="space-y-2 text-gray-400 text-xs">
           {LEGAL_REVIEW_SOURCES.map((source) => (
             <li key={source.url}>
-              <a href={source.url} className="text-purple-300 underline break-all" target="_blank" rel="noreferrer">
+              <a href={source.url} className="text-[#d4bc92] underline break-all" target="_blank" rel="noreferrer">
                 {source.title}
               </a>
               <span className="block text-gray-500 mt-0.5">{source.note}</span>

@@ -6,6 +6,8 @@ declare module 'lunar-javascript' {
     getDayInGanZhi(): string
     getTimeInGanZhi(): string
     getSolar(): Solar
+    getEightChar(): { getYun(gender: number): { getDaYun(count?: number): {
+      getStartYear(): number; getEndYear(): number; getStartAge(): number; getEndAge(): number; getGanZhi(): string }[] } }
   }
   class Solar {
     static fromYmd(year: number, month: number, day: number): Solar

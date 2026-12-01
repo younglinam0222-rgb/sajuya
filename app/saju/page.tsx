@@ -5,6 +5,7 @@ import ReadingResult, { sajuReadingSections } from '@/app/components/reading/Rea
 import { Suspense, useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { josa } from '@/lib/siteBranding'
 import { useSession, signIn } from 'next-auth/react'
 import TimeNumberInput from '@/app/components/TimeNumberInput'
 import { KOREA_REGIONS } from '@/lib/solarTime'
@@ -42,10 +43,10 @@ const MARITAL_STATUSES = ['미혼(솔로)', '연애중', '기혼', '이혼/사�
 const QUESTION_INTENTS = ['인생 전반', '돈/재물', '연애/결혼', '직업/진로', '건강']
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', desc: '팩폭 재물 전문', color: '#8B5CF6' },
-  { id: 'doRyeong',  name: '근본도령',       img: '/characters/portraits-v2/doryeong.webp',  desc: '다정한 종합 분석', color: '#3B82F6' },
-  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/portraits-v2/gumiho.webp',    desc: '연애 궁합 전문',  color: '#EC4899' },
-  { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/portraits-v2/sinryeong.webp', desc: '대운 인생 전문',  color: '#10B981' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', desc: '팩폭 재물 전문', color: '#C6A66D' },
+  { id: 'doRyeong',  name: '근본도령',       img: '/characters/portraits-v2/doryeong.webp',  desc: '다정한 종합 분석', color: '#8DAABC' },
+  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/portraits-v2/gumiho.webp',    desc: '연애 궁합 전문',  color: '#C18C9D' },
+  { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/portraits-v2/sinryeong.webp', desc: '대운 인생 전문',  color: '#94B29C' },
 ]
 
 // ✅ 신규: 전략 결과 맨 아래에 캐릭터별로 다르게 붙는 마무리 한마디 라벨
@@ -83,12 +84,12 @@ function LoadingScreen({ name, character, saving }: { name: string; character: t
     return () => { clearInterval(t1); clearInterval(t2) }
   }, [saving])
   return (
-    <div className="min-h-screen bg-[#0a0a0f] flex flex-col items-center justify-center text-white px-4">
+    <div className="min-h-screen bg-[#141a24] flex flex-col items-center justify-center text-white px-4">
       <div className="w-24 h-24 rounded-full overflow-hidden mb-6 border-2" style={{ borderColor: character.color }}>
         <img src={character.img} alt={character.name} className="w-full h-full object-cover object-top animate-breathe" />
       </div>
       <h2 className="text-xl font-bold mb-1">{saving ? '풀이 저장 중...' : `${name}님의 사주 분석 중`}</h2>
-      <p className="text-gray-500 text-sm mb-8">{saving ? '잠시만 기다려주세요' : `${character.name}이(가) 보고 있어요`}</p>
+      <p className="text-gray-500 text-sm mb-8">{saving ? '잠시만 기다려주세요' : `${josa(character.name, '이', '가')} 보고 있어요`}</p>
       <div className="w-72 h-1.5 bg-gray-800 rounded-full overflow-hidden mb-4">
         <div className="h-full rounded-full transition-all duration-300"
           style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${character.color}, ${character.color}aa)` }} />
@@ -99,7 +100,7 @@ function LoadingScreen({ name, character, saving }: { name: string; character: t
 }
 
 export default function SajuPage() {
-  return <Suspense fallback={<div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>}><SajuRoute /></Suspense>
+  return <Suspense fallback={<div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>}><SajuRoute /></Suspense>
 }
 
 function SajuRoute() {
@@ -126,14 +127,15 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   const [selectedChar, setSelectedChar] = useState(() => CHARACTERS.find(character => character.id === initialParams.get('character')) ?? CHARACTERS[0])
   const [calType, setCalType] = useState<'solar'|'lunar'>(() => initialParams.get('calType') === 'lunar' ? 'lunar' : 'solar')
   const [form, setForm] = useState(() => ({
-    name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '1990',
-    month: initialParams.get('month') ?? '1', day: initialParams.get('day') ?? '1',
+    name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '',
+    month: initialParams.get('month') ?? '', day: initialParams.get('day') ?? '',
     hour: initialParams.get('hour') ?? '', gender: initialParams.get('gender') === 'male' ? 'male' : 'female',
     occupation: '', maritalStatus: '', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
   }))
   const [partnerForm, setPartnerForm] = useState({
-    name: '', year: '1990', month: '1', day: '1', hour: '', gender: 'male',
+    name: '', year: '', month: '', day: '', hour: '', gender: 'male',
   })
+  const [partnerOpen, setPartnerOpen] = useState(false)
   // ✅ 신규: 직업 '기타(직접입력)' — 목록에 없는 직업은 자유롭게 타이핑
   const [showCustomOcc, setShowCustomOcc] = useState(false)
 
@@ -160,6 +162,10 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   }, [])
 
   const isRomance = form.questionIntent === '연애/결혼'
+  const birthReady = Boolean(form.year && form.month && form.day)
+  const partnerDate = [partnerForm.year, partnerForm.month, partnerForm.day]
+  const partnerEntered = isRomance && partnerOpen && partnerDate.every(Boolean)
+  const partnerPartial = isRomance && partnerOpen && partnerDate.some(Boolean) && !partnerEntered
 
   const publishResult = (next: Partial<SajuResult>) => {
     finalResultRef.current = next
@@ -276,7 +282,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
   const handleSubmit = async (mode: 'full' | 'retry' = 'full') => {
     if (mode !== 'full' && mode !== 'retry') mode = 'full'
-    if (!form.name.trim()) return
+    if (!form.name.trim() || !birthReady || partnerPartial) return
     if (status !== 'authenticated') {
       setErrorMsg('로그인 후 이용할 수 있어요.')
       return
@@ -328,7 +334,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
       const selectedRegion = KOREA_REGIONS.find(r => r.name === form.birthPlace)
       if(mode==='full'||!requestBodyRef.current)requestBodyRef.current=JSON.stringify({
         ...form,personalQuestion:form.personalQuestion,occupation:form.occupation||'',calType,
-        characterId:selectedChar.id,partnerInfo:isRomance?partnerForm:undefined,longitude:selectedRegion?.longitude,requestId,
+        characterId:selectedChar.id,partnerInfo:partnerEntered?{...partnerForm,entered:true}:undefined,longitude:selectedRegion?.longitude,requestId,
       })
       const res = await fetch('/api/saju', {
         method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,body:requestBodyRef.current,
@@ -539,7 +545,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center text-gray-500 text-sm">
+      <div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">
         불러오는 중...
       </div>
     )
@@ -548,12 +554,12 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   // ✅ 추가: 로그인 안 하면 사주 풀이 기능 자체를 못 쓰게 막음
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex flex-col items-center justify-center text-white px-6 text-center">
+      <div className="min-h-screen bg-[#141a24] flex flex-col items-center justify-center text-white px-6 text-center">
         <div className="text-5xl mb-5">🔮</div>
         <div className="text-xl font-black mb-2">로그인하고 사주 풀이 받기</div>
         <div className="text-sm text-gray-500 mb-8 leading-relaxed">
           사주 풀이는 로그인 후 이용할 수 있어요<br />
-          <span className="text-yellow-400 font-bold">계정당 첫 일일운세 1회 무료</span>
+          <span className="text-[#d4bc92] font-bold">현재 전체 풀이 무료</span>
         </div>
         <div className="w-full max-w-xs space-y-3">
           <button onClick={() => signIn('kakao', { callbackUrl: contentNoticeHref(`/saju?character=${encodeURIComponent(selectedChar.id)}`) })}
@@ -622,19 +628,19 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   }
 
   return (
-    <div className="palace-page palace-saju min-h-screen bg-[#0a0a0f] text-white pb-24">
+    <div className="palace-page palace-saju min-h-screen bg-[#141a24] text-white pb-24">
       <AccessNotice />
       <div className="max-w-md mx-auto px-4 pt-6">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/" className="text-gray-400 text-xl">←</Link>
           <div>
             <h1 className="text-xl font-bold">사주 풀이</h1>
-            <p className="text-gray-500 text-xs mt-0.5">현재 전체 풀이 무료 · 로그인 후 생성</p>
+            <p className="text-gray-400 text-sm mt-0.5">태어난 정보로 보는 12편의 이야기</p>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="mb-4 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs space-y-1">
+          <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-sm leading-6 space-y-1" role="alert">
             <p>{errorMsg}</p>
             {failedParts.length > 0 && failedParts.slice(0, 3).map((p, i) => (
               <p key={`${p.part}-${p.groupIndex ?? 'x'}-${i}`} className="text-red-300/80">
@@ -679,7 +685,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
               <button key={q} onClick={() => setForm(f => ({ ...f, questionIntent: q }))}
                 className="px-3 py-2 rounded-xl text-sm font-medium transition-all"
                 style={form.questionIntent === q
-                  ? { background: selectedChar.color, color: 'white' }
+                  ? { background: selectedChar.color, color: '#19212E' }
                   : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
                 {q}
               </button>
@@ -719,23 +725,26 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                 <button key={t} onClick={() => setCalType(t)}
                   className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
                   style={calType === t
-                    ? { background: selectedChar.color, color: 'white' }
+                    ? { background: selectedChar.color, color: '#19212E' }
                     : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
                   {t === 'solar' ? '양력' : '음력(평달)'}
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <select value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
+              <select aria-label="태어난 해" value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
                 className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
+                <option value="">년</option>
                 {YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
               </select>
-              <select value={form.month} onChange={e => setForm(f => ({ ...f, month: e.target.value }))}
+              <select aria-label="태어난 달" value={form.month} onChange={e => setForm(f => ({ ...f, month: e.target.value }))}
                 className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
+                <option value="">월</option>
                 {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
               </select>
-              <select value={form.day} onChange={e => setForm(f => ({ ...f, day: e.target.value }))}
+              <select aria-label="태어난 날" value={form.day} onChange={e => setForm(f => ({ ...f, day: e.target.value }))}
                 className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
+                <option value="">일</option>
                 {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
               </select>
             </div>
@@ -759,7 +768,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
             {form.birthPlace && (() => {
               const region = KOREA_REGIONS.find(r => r.name === form.birthPlace)
               return region ? (
-                <p className="text-xs text-purple-300/70 mt-1.5 font-mono tracking-wide">
+                <p className="text-xs text-[#d4bc92] mt-1.5 font-mono tracking-wide">
                   📍 북위 {region.latitude.toFixed(2)}° · 동경 {region.longitude.toFixed(2)}°
                 </p>
               ) : null
@@ -773,7 +782,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                 <button key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
                   className="py-2.5 rounded-xl text-sm font-medium transition-all"
                   style={form.gender === g
-                    ? { background: selectedChar.color, color: 'white' }
+                    ? { background: selectedChar.color, color: '#19212E' }
                     : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
                   {g === 'male' ? '남성' : '여성'}
                 </button>
@@ -787,7 +796,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                 <button key={m} onClick={() => setForm(f => ({ ...f, maritalStatus: m }))}
                   className="py-2.5 rounded-xl text-sm font-medium transition-all"
                   style={form.maritalStatus === m
-                    ? { background: selectedChar.color, color: 'white' }
+                    ? { background: selectedChar.color, color: '#19212E' }
                     : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
                   {m}
                 </button>
@@ -804,7 +813,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                   }}
                   className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
                   style={(o === '기타' ? showCustomOcc : (!showCustomOcc && form.occupation === o))
-                    ? { background: selectedChar.color, color: 'white' }
+                    ? { background: selectedChar.color, color: '#19212E' }
                     : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
                   {o === '기타' ? '기타(직접입력)' : o}
                 </button>
@@ -823,9 +832,17 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
         {isRomance && (
           <div className="bg-[#111118] rounded-2xl p-4 mb-3 border space-y-3"
             style={{ borderColor: `${selectedChar.color}40` }}>
-            <p className="text-xs font-bold" style={{ color: selectedChar.color }}>
-              {form.maritalStatus === '기혼' ? '💍 배우자 정보' : '💕 상대방 정보'}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-bold" style={{ color: selectedChar.color }}>
+                {form.maritalStatus === '기혼' ? '배우자 정보' : '상대방 정보'} <span className="font-normal text-gray-400">(선택)</span>
+              </p>
+              <button type="button" aria-expanded={partnerOpen} onClick={() => setPartnerOpen(open => !open)}
+                className="min-h-11 rounded-full px-4 text-sm border border-gray-700 text-gray-200">
+                {partnerOpen ? '입력하지 않기' : '상대방 정보 넣기'}
+              </button>
+            </div>
+            <p className="text-sm leading-6 text-gray-400">{partnerOpen ? '입력한 내용만 풀이에 사용해요. 양력 생년월일을 모두 골라주세요.' : '넣지 않으면 내 사주만으로 관계를 풀이하고, 상대방에 대해서는 추측하지 않아요.'}</p>
+            {partnerOpen && <>
             <div>
               <label className="text-xs text-gray-400 mb-1.5 block">상대방 이름 <span className="text-gray-600">(선택)</span></label>
               <input type="text" placeholder="몰라도 괜찮아요" value={partnerForm.name}
@@ -835,16 +852,19 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
             <div>
               <label className="text-xs text-gray-400 mb-1.5 block">상대방 생년월일</label>
               <div className="grid grid-cols-3 gap-2">
-                <select value={partnerForm.year} onChange={e => setPartnerForm(f => ({ ...f, year: e.target.value }))}
+                <select aria-label="상대방 태어난 해" value={partnerForm.year} onChange={e => setPartnerForm(f => ({ ...f, year: e.target.value }))}
                   className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
+                  <option value="">년</option>
                   {YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
                 </select>
-                <select value={partnerForm.month} onChange={e => setPartnerForm(f => ({ ...f, month: e.target.value }))}
+                <select aria-label="상대방 태어난 달" value={partnerForm.month} onChange={e => setPartnerForm(f => ({ ...f, month: e.target.value }))}
                   className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
+                  <option value="">월</option>
                   {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
                 </select>
-                <select value={partnerForm.day} onChange={e => setPartnerForm(f => ({ ...f, day: e.target.value }))}
+                <select aria-label="상대방 태어난 날" value={partnerForm.day} onChange={e => setPartnerForm(f => ({ ...f, day: e.target.value }))}
                   className="bg-gray-900 border border-gray-700 rounded-xl px-2 py-2.5 text-sm text-white focus:outline-none">
+                  <option value="">일</option>
                   {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
                 </select>
               </div>
@@ -860,22 +880,24 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                   <button key={g} onClick={() => setPartnerForm(f => ({ ...f, gender: g }))}
                     className="py-2.5 rounded-xl text-sm font-medium transition-all"
                     style={partnerForm.gender === g
-                      ? { background: selectedChar.color, color: 'white' }
+                      ? { background: selectedChar.color, color: '#19212E' }
                       : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
                     {g === 'male' ? '남성' : '여성'}
                   </button>
                 ))}
               </div>
             </div>
+            {partnerPartial && <p role="alert" className="text-sm text-amber-200">상대방 생년월일을 모두 고르거나 ‘입력하지 않기’를 눌러주세요.</p>}
+            </>}
           </div>
         )}
 
-        <button onClick={() => handleSubmit('full')} disabled={!form.name.trim()}
-          className="w-full py-4 rounded-2xl font-bold text-lg text-white disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: `linear-gradient(135deg, ${selectedChar.color}, ${selectedChar.color}bb)` }}>
-          {selectedChar.name}에게 물어보기 →
+        <button onClick={() => handleSubmit('full')} disabled={!form.name.trim() || !birthReady || partnerPartial}
+          className="w-full py-4 rounded-2xl font-bold text-lg text-[#19212e] disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ background: selectedChar.color }}>
+          {!form.name.trim() || !birthReady ? '이름과 생년월일을 입력해주세요' : `${selectedChar.name}에게 물어보기 →`}
         </button>
-        <p className="text-center text-gray-600 text-xs mt-3">현재 전체 풀이 무료 · 로그인 후 생성</p>
+        <p className="text-center text-gray-400 text-sm leading-6 mt-3">완성까지 보통 1~3분 걸려요. 창을 닫지 말고 기다려주세요.</p>
       </div>
     </div>
   )

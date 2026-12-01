@@ -2,7 +2,7 @@
 /* 1440px: fixed .sg-bottom (~67px) sat over 충전하기 when the button was scrolled into view. 84px page padding left no scroll-margin, so the click target was under the nav. */
 .direction{padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px))}
 .direction .sg-currency,.direction .sg-currency button,.direction .sg-footer{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
-.direction-b .sg-hero h1{letter-spacing:-.035em;line-height:1.28}
+.direction-b .sg-hero .sg-hero-title{letter-spacing:-.035em;line-height:1.28}
 .direction .sg-hero-price{font-size:.875rem;color:var(--sg-muted);margin-top:12px;line-height:1.7;max-width:24rem}
 .direction-b .sg-hero-price{color:#d4dbe4}
 .direction-b .sg-guide-description{display:block;font-size:.875rem;line-height:1.7;color:#d4dbe4}
@@ -24,7 +24,7 @@
 @media(max-width:767px){
  .direction-b .sg-hero-body{min-height:480px}
  .direction-b .sg-hero-copy{max-width:74%}
- .direction-b .sg-hero h1{font-size:2.25rem}
+ .direction-b .sg-hero .sg-hero-title{font-size:2.25rem}
  .direction-b .sg-hero-desc{font-size:1rem;max-width:210px;line-height:1.8}
  .direction-b .sg-hero-portrait:after{background:linear-gradient(90deg,#202735 0%,#202735bb 32%,#20273522 78%)}
  .direction .sg-eyebrow{font-size:.875rem}

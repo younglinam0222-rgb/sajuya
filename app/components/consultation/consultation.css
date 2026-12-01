@@ -4,3 +4,5 @@
 
 /* Shared palace treatment on the live guided consultation flow. */
 .cs-page{background:#111b2c;color:#fff2d9}.cs-guide{background:linear-gradient(125deg,#592531,#19283c);border-bottom:1px solid #d8ae6a}.cs-characters button[aria-pressed=true]{border-color:#d8ae6a;background:#592531}.cs-result .cs-answer{background:#fff2d9;color:#30242c;border:1px solid #d8ae6a;border-radius:16px;padding:24px}.cs-result .cs-answer h3{color:#692d3c;font-size:1.125rem}.cs-result .cs-answer p{font-size:1.0625rem;line-height:1.95}.cs-result .cs-action{background:#e9f0e2;border-color:#729075}.cs-result .cs-caution{background:#f6e4ca;border-color:#b78551}.cs-wait{background:linear-gradient(125deg,#592531,#202f3d);border:1px solid #d8ae6a66}.cs-page button,.cs-page select{min-width:0;white-space:normal;overflow-wrap:anywhere}.cs-page :is(input,textarea,select){font-size:1rem}.cs-guide>div{min-width:0}.cs-result blockquote{color:#f3d8a5;overflow-wrap:anywhere}
+.cs-page :is(h1,h2,h3,p,button){word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:540px){.cs-auth .cs-actions{display:grid!important;grid-template-columns:1fr;gap:10px}}

@@ -7,6 +7,8 @@ import { CHARACTERS } from '@/lib/characters'
 import { correctToTrueSolarTime } from '@/lib/solarTime'
 import {stemRelationship,branchRelationship,birthSolarDate} from '@/lib/manse-facts'
 import { GROUP_IDS, LAST_GROUP_INDEX } from '@/lib/sajuContract'
+import { normalizePartner, partnerFacts, partnerPrompt, rolePrompt, daeunFacts, daeunPrompt } from '@/lib/reading-facts'
+import { hardProblems, softProblems, endsCompletely, type QualityFacts } from '@/lib/reading-quality'
 import { sanitizeJudgmentTitles, sanitizeStrategy, sanitizeText } from '@/lib/sajuSanitize'
 import { requireContentNotice } from '@/lib/contentNoticeGuard'
 import LunarJS from 'lunar-javascript'
@@ -214,8 +216,25 @@ function getInterpretationRules(primaryTool: string, avoidTools: string) {
 [해석 근거 규칙]
 이번 판결문들은 반드시 "${primaryTool}"를 핵심 근거로 삼아서 써라.
 ${avoidTools ? `"${avoidTools}" 관련 얘기(예: 오행 과다·부족)는 이미 다른 판결문에서 여러 번 나왔을 가능성이 높으니, 여기서는 메인 근거로 쓰지 말고 있어도 1문장 이하로만 스치듯 언급해라.` : ''}
-명리학 정통 이론(격국·용신·조후·실전)에서 실제로 통용되는 해석만 써라. 근거 없이 지어낸 억지 해석 금지.
+위 [이 사람 사주 정보]에 적힌 계산값만 근거로 써라. 신살 이름(양인·도화·역마 등)은 계산하지 않았으니 절대 쓰지 마라.
+입력되지 않은 경력 기간(예: "3년차"), 직장, 가족, 연인, 과거 사건을 지어내지 마라.
+건강은 생활 습관으로만 말하고 병 이름·진단·겁주는 말은 쓰지 마라. 투자·퇴사·이별을 명령하지 마라.
 `
+}
+
+const CATEGORY_ROLE: Record<string, string> = {
+  '성격': '타고난 기질과 남이 보는 모습. 돈·연애 조언은 쓰지 마라.',
+  '재물운': '"돈과 현실" 기운의 개수와 일간의 힘을 비교해 버는 힘과 담는 힘을 설명. 저축·자동이체 조언은 이 편에서만.',
+  '애정운': '마음을 여는 방식과 관계에서 되풀이되는 행동.',
+  '직업운': '"일과 책임"과 "표현과 재능" 기운으로 맞는 일의 방식.',
+  '건강운': '기운의 치우침에서 오는 생활 습관. 병 이름 금지.',
+  '인간관계': '거절·부탁·거리 두기 같은 사람 사이의 습관.',
+  '대운': '서버가 계산한 10년 큰 흐름 구간을 나이와 함께 짚고, 지금 구간과 다음 구간의 차이를 설명. 한두 해 이야기로 끝내지 마라.',
+  '인생흐름': '지난 시기를 어떻게 지나왔는지와 앞으로의 방향. 10년 구간 숫자는 되풀이하지 마라.',
+  '어울리는 지역': '부족한 기운을 돕는 환경과 그 이유.',
+  '올해 총운': '질문 기준 시각에 남아 있는 기간과 내년을 나눠 설명.',
+  '위기관리': '흔들릴 때의 버릇과 멈추는 방법 한 가지.',
+  '결혼운': '함께 사는 생활의 규칙과 대화. 애정운과 다른 장면으로.',
 }
 
 // ─── 공통 스타일 룰 ────────────────────────────────
@@ -237,7 +256,7 @@ function getStyleRules() {
 "버는 힘은 좋은데, 모으는 재주가 약해."
 "통장은 늘 바쁜데, 잔고는 늘 한가해."
 
-[문장 공식 — 판결문마다 최소 3개 이상 섞어서]
+[문장 공식 — 판결문마다 1~2개만 골라 쓰고, 같은 공식을 두 번 쓰지 마라]
 1. "~가 아니라, ~다"
 2. "지금 힘든 이유? ~라서 그래"
 3. "겉으로는 ~, 속으로는 ~"
@@ -256,6 +275,7 @@ D. 공감 → 경고 → 비유 → 팩폭
 [절대 사용 금지]
 "~경향이 있다" / "~가능성이 있다" / "~하는 편이다" / "~것이다" / "~좋겠다" / "~추천한다"
 한자 명리 용어: 정재, 편재, 갑목, 계해, 일간, 식신, 관살 등 전부 금지
+"봐봐", "솔직히 말하면", "이거 하나만 고치면"은 판결문 하나에 합쳐서 한 번까지만 / 존댓말(~에요, ~습니다) 금지, 끝까지 반말 / 모든 문장을 끝까지 완성할 것
 같은 단어 한 문단에서 반복 금지 / 같은 문장 구조 한 문단에서 두 번 이상 반복 금지
 
 [제목 규칙]
@@ -280,7 +300,7 @@ async function generate(req: NextRequest) {
     const body = await req.json()
     const {
       name, year, month, day, hour, gender, characterId, occupation,
-      maritalStatus, questionIntent, partnerInfo, longitude, personalQuestion,
+      maritalStatus, questionIntent, longitude, personalQuestion,
       requestId: clientRequestId, retry,
     } = body
     const requestId = typeof clientRequestId === 'string' && clientRequestId.length > 0 && clientRequestId.length < 80
@@ -343,9 +363,16 @@ ${nextYearSeun.year}년(내년): 연간지 ${nextYearSeun.ganzhi} (십성: ${nex
         return `${names[el]} ${cnt}개`
       }).join(', ')
 
-    const partnerDesc = partnerInfo
-      ? `\n상대방 정보: ${partnerInfo.name || '이름 미상'} / ${partnerInfo.year}년 ${partnerInfo.month}월 ${partnerInfo.day}일생 / ${partnerInfo.gender === 'male' ? '남성' : '여성'}${partnerInfo.hour ? ` / 태어난 시간: ${partnerInfo.hour}` : ''}`
-      : ''
+    const partner = questionIntent === '연애/결혼' ? normalizePartner(body.partnerInfo) : undefined
+    const pillars = [manse.yearPillar, manse.monthPillar, manse.dayPillar, manse.hourPillar]
+    const daeun = daeunFacts(birth.year, birth.month, birth.day, hour ?? '', gender, currentYear)
+    const qualityFacts: QualityFacts = {
+      animals: [manse.animal, ...(partner ? [partnerFacts(partner).animal] : [])],
+      birthYears: [Number(year), birth.year, ...(partner ? [partner.year] : [])],
+      hasPartner: !!partner,
+      elementCount: manse.elementCount,
+      userText: `${typeof personalQuestion === 'string' ? personalQuestion : ''} ${occupation ?? ''}`,
+    }
 
     const sajuInfo = `
 [이 사람 사주 정보]
@@ -361,7 +388,10 @@ ${temporalInstructions(askedAt)}
 "올해", "내년", "조만간" 같은 막연한 말 대신, 위에 계산된 실제 연도와 상반기/하반기를 구체적으로 짚어서 말해라.
 예: "${currentYear + 1}년 상반기에 계획을 점검해 볼 수 있어" (○) / "언젠가 좋은 일이 생길 거야" (✗ 너무 막연함)
 단, 확정짓듯 말하지 말고 "~할 가능성이 높아", "~일 수 있어" 처럼 확률적으로 말해라. 특정 사건(합격, 이별, 사고 등)을 "반드시 일어난다"고 단정하지 마라.
-연주: ${manse.yearPillar.stem}${manse.yearPillar.branch} / 월주: ${manse.monthPillar.stem}${manse.monthPillar.branch} / 일주: ${manse.dayPillar.stem}${manse.dayPillar.branch} / 시주: ${manse.hourPillar ? manse.hourPillar.stem+manse.hourPillar.branch : '미상'}${partnerDesc}
+연주: ${manse.yearPillar.stem}${manse.yearPillar.branch} / 월주: ${manse.monthPillar.stem}${manse.monthPillar.branch} / 일주: ${manse.dayPillar.stem}${manse.dayPillar.branch} / 시주: ${manse.hourPillar ? manse.hourPillar.stem+manse.hourPillar.branch : '미상'}
+${rolePrompt(manse.dayPillar.stemIdx, pillars)}
+${daeunPrompt(daeun)}
+${partnerPrompt(partner)}
 
 [결혼 상태 반영 규칙 — 반드시 지킬 것]
 - 결혼 상태가 '미상'이면: 미혼·기혼·연애 중이라고 전제하지 말고 관계 일반의 소통 방식으로만 써라.
@@ -402,6 +432,8 @@ ${temporalInstructions(askedAt)}
 ${getInterpretationRules(primaryTool, avoidTools)}
 
 판결문 ${ids.join('번, ')}번을 작성해. 서로 겹치지 않게 각각 새로운 각도로 파고들어.
+[이 판결문들의 역할 — 다른 편의 역할을 침범하지 마라]
+${categoryHints.map(c => `- ${c}: ${CATEGORY_ROLE[c] ?? ''}`).join('\n')}
 각 판결문은 500자 이상 700자 이하. 800자를 넘기면 실격.
 
 [소제목(category) 규칙 — 반드시 지킬 것]
@@ -437,8 +469,8 @@ ${lifecycleRows}
     const toolPool = [
       '오행 균형(목·화·토·금·수 과다·부족)',
       '십성 구조(비겁·식상·재성·관성·인성의 조합과 힘)',
-      '신살과 특이 조합(지장간, 12운성 포함)',
-      '대운·세운의 시기별 흐름',
+      '태어난 날 자리와 나머지 세 기둥의 관계(무엇이 돕고 무엇이 부딪히는지)',
+      '서버가 계산한 10년 큰 흐름과 올해·내년 흐름',
     ]
     const toolGroups = idGroups.map((_, gi) => toolPool[gi % toolPool.length])
 
@@ -525,10 +557,10 @@ ${lifecycleRows}
 [이 사람이 직접 남긴 질문 — 이것에 집중해서 답해라]
 "${q}"
 
-${getInterpretationRules('이 질문과 가장 직접적으로 관련된 명리 요소(질문 내용에 맞춰 오행/십성/신살/대운 중 적절한 것)', '')}
+${getInterpretationRules('이 질문과 가장 직접적으로 관련된 명리 요소(질문 내용에 맞춰 오행/십성/10년 흐름 중 적절한 것)', '')}
 
 이 사람의 질문에 사주를 근거로 직접 답하는 도구를 호출해. 500~700자로, 질문과 상관없는 일반론 늘어놓지 말고 정확히 이 질문에 대한 답을 해라.
-${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 들어있다 — 질문이 그 사람과의 관계·궁합에 관한 것이라면, 반드시 두 사람의 사주를 같이 놓고 궁합 관점에서 답해라.' : ''}
+${partner ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 들어있다 — 질문이 그 사람과의 관계·궁합에 관한 것이라면, 반드시 두 사람의 사주를 같이 놓고 궁합 관점에서 답해라.' : ''}
 `
 
     const trimmedPersonalQ = typeof personalQuestion === 'string' ? personalQuestion.trim().slice(0, 200) : ''
@@ -565,8 +597,16 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
         || msg.includes('누락')
         || msg.includes('너무 짧음')
         || msg.includes('지난 시기 미래형')
+        || msg.includes('품질 검사')
       ) return 'validation'
       return 'transient'
+    }
+
+    // 사실과 다른 문장은 항상 다시 쓰고, 말투 문제는 마지막 시도에서만 통과시킨다.
+    function assertQuality(text: unknown, label: string, finalTry: boolean) {
+      if (typeof text !== 'string') return
+      const problems = [...hardProblems(text, qualityFacts), ...(finalTry ? [] : softProblems(text))]
+      if (problems.length) throw new Error(`품질 검사 ${label}: ${problems.join(', ')}`)
     }
 
     function sleep(ms: number) {
@@ -583,16 +623,16 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
     async function callWithRetry(
       params: Anthropic.MessageCreateParamsNonStreaming,
       label: string,
-      validate?: (result: Record<string, unknown>) => void,
+      validate?: (result: Record<string, unknown>, finalTry: boolean) => void,
     ) {
       let lastErr: unknown = null
       let lastKind: ErrorKind = 'transient'
-      const maxAttempts = 2
+      const maxAttempts = 3
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         if (workAbort.signal.aborted) throw new Error('aborted')
         const remaining = deadlineAt - Date.now()
-        if (remaining < 8_000) {
+        if (remaining < (attempt === 1 ? 8_000 : 45_000)) {
           throw lastErr instanceof Error ? lastErr : new Error('전체 제한시간 부족')
         }
 
@@ -603,7 +643,12 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
 
         try {
           const res = await client.messages.create(
-            { ...params, max_tokens: callMaxTokens },
+            { ...params, max_tokens: callMaxTokens,
+              // 다시 쓸 때는 앞선 답의 문제를 알려준다.
+              ...(attempt > 1 && lastKind === 'validation' ? { messages: params.messages.map((message, index) => index === params.messages.length - 1 && typeof message.content === 'string'
+                ? { ...message, content: `${message.content}
+
+[앞선 답의 문제 — 이번에는 반드시 고칠 것] ${lastErr instanceof Error ? lastErr.message : ''}` } : message) } : {}) },
             { signal: workAbort.signal, maxRetries: 0 },
           )
           await recordUsage(String(params.model), res.usage)
@@ -631,7 +676,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
           const toolUse = res.content.find((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use')
           if (!toolUse) throw new Error('도구 호출 결과 없음')
           const result = toolUse.input as Record<string, unknown>
-          if (validate) validate(result)
+          if (validate) validate(result, attempt === maxAttempts || deadlineAt - Date.now() < 90_000)
           return result
         } catch (e) {
           lastErr = e
@@ -646,7 +691,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
             kind: lastKind,
             retries: attempt - 1,
             ok: false,
-            err: e instanceof Error ? e.message : String(e),
+            err: (e instanceof Error ? e.message : String(e)).replace(/\([^)]*\)/g, ''),
           }))
           if (lastKind === 'fatal') break
           if (attempt < maxAttempts && lastKind === 'transient') {
@@ -713,7 +758,7 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
                     role: 'user',
                     content: makeJudgmentPrompt(ids, FREE_IDS, categoryGroups[gi], toolGroups[gi], gi === 0 ? '' : toolPool[(gi - 1) % toolPool.length]),
                   }],
-                }, `group${gi}`, (result) => {
+                }, `group${gi}`, (result, finalTry) => {
                   const titles = result.titles
                   if (!Array.isArray(titles) || titles.length !== ids.length) {
                     throw new Error(`판결문 개수 불일치 — 기대: ${ids.length}개, 실제: ${Array.isArray(titles) ? titles.length : '배열 아님'}개`)
@@ -728,6 +773,8 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
                       throw new Error(`판결문 내용 부족 id=${t?.id}`)
                     }
                     if (hasElapsedPeriodFutureClaim(t.content, askedAt)) throw new Error(`지난 시기 미래형 문장 id=${t.id}`)
+                    assertQuality(t.content, `id=${t.id}`, finalTry)
+                    if (hardProblems(`${t.title}.`, qualityFacts).length) throw new Error(`품질 검사 제목 id=${t.id}`)
                   }
                 })
                 send({ type: 'group', groupIndex: gi, titles: sanitizeJudgmentTitles(result.titles) })
@@ -764,14 +811,18 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
                   tools: [strategyTool],
                   tool_choice: { type: 'tool', name: 'submit_strategy' },
                   messages: [{ role: 'user', content: prompt3 }],
-                }, 'strategy', (result) => {
+                }, 'strategy', (result, finalTry) => {
                   const fw = result.final_word
                   if (typeof fw !== 'string' || fw.trim().length < 20) {
                     throw new Error(`final_word 누락 또는 너무 짧음 (${typeof fw === 'string' ? fw.length : 'undefined'}자)`)
                   }
                   for (const text of [result.overview, result.golden_period, result.peak_guide, result.warning, result.final_word]) {
                     if (typeof text === 'string' && hasElapsedPeriodFutureClaim(text, askedAt)) throw new Error('지난 시기 미래형 문장')
+                    assertQuality(text, 'strategy', finalTry)
                   }
+                  for (const key of ['overview', 'golden_period', 'peak_guide', 'warning'] as const)
+                    if (!endsCompletely(result[key])) throw new Error(`품질 검사 strategy: ${key} 누락`)
+                  if (!Array.isArray(result.lifecycle) || result.lifecycle.length < 3) throw new Error('lifecycle 누락')
                 })
                 send({ type: 'strategy', data: sanitizeStrategy(result) })
               } catch (e) {
@@ -798,11 +849,12 @@ ${partnerInfo ? '위 [이 사람 사주 정보]에 상대방 정보도 함께 �
                   tools: [personalAnswerTool],
                   tool_choice: { type: 'tool', name: 'submit_personal_answer' },
                   messages: [{ role: 'user', content: makePersonalPrompt(trimmedPersonalQ) }],
-                }, 'personal', (result) => {
+                }, 'personal', (result, finalTry) => {
                   if (typeof result.answer !== 'string' || result.answer.trim().length < 50) {
                     throw new Error('개인질문 답변 누락 또는 너무 짧음')
                   }
                   if (hasElapsedPeriodFutureClaim(result.answer, askedAt)) throw new Error('지난 시기 미래형 문장')
+                  assertQuality(result.answer, 'personal', finalTry)
                 })
                 send({
                   type: 'personal',

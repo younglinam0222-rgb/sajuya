@@ -143,7 +143,7 @@ function ResultPageContent() {
         <div className="text-xl font-black mb-2">로그인하고 결과 확인하기</div>
         <div className="text-sm text-gray-500 mb-8 leading-relaxed">
           사주 풀이 결과는 로그인 후 볼 수 있어요<br />
-          <span className="text-yellow-400 font-bold">계정당 첫 일일운세 1회 무료</span>
+          <span className="text-yellow-400 font-bold">같은 계정으로 저장한 결과를 다시 볼 수 있어요</span>
         </div>
         <div className="w-full max-w-xs space-y-3">
           <button onClick={() => signIn('kakao', { callbackUrl: resultLogin })}
@@ -184,7 +184,7 @@ function ResultPageContent() {
         <div className="text-5xl mb-4">😶</div>
         <div className="text-lg font-black mb-2">풀이를 찾을 수 없어요</div>
         <div className="text-sm text-[#9aa6b8] mb-6">{error}</div>
-        <Link href="/saju" className="px-6 py-3 rounded-2xl font-bold text-sm" style={{ background: '#7c3aed', color: '#fff' }}>새로 풀이받기</Link>
+        <Link href="/saju" className="px-6 py-3 rounded-2xl font-bold text-sm" style={{ background: '#EEEAE3', color: '#19212E' }}>새로 풀이받기</Link>
       </div>
     </div>
   )

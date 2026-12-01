@@ -1,32 +1,26 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { OG_IMAGE, SITE_URL } from '@/lib/site'
 import SessionProviderWrapper from '@/components/SessionProviderWrapper'
 import KakaoInit from '@/components/KakaoInit'
 import KakaoInAppRedirect from '@/components/KakaoInAppRedirect'
 
+const DESCRIPTION = '태어난 정보로 나의 기질과 일·돈·관계를 읽어보는 사주보살. 네 안내자가 쉬운 말로 풀어드려요.'
 export const metadata: Metadata = {
-  title: '사주보살 — 당신의 운명을 읽다',
-  description: '태어난 시간이 모든 걸 말해준다. 건물주 백할매·근본도령·구미호 선생의 팩폭 사주 풀이.',
-  keywords: ['사주', '사주팔자', '운세', '무료운세', '사주풀이', '오늘의운세', '궁합', '대운', '신탁', '운명'],
+  metadataBase: new URL(SITE_URL),
+  title: { default: '사주보살 — 나를 읽는 사주 풀이', template: '%s | 사주보살' },
+  description: DESCRIPTION,
+  keywords: ['사주', '사주팔자', '사주풀이', '일일운세', '오늘의 운세', '사주보살'],
   openGraph: {
-    title: '사주보살 — 당신의 운명을 읽다',
-    description: '태어난 순간이 이미 다 정해져 있었다. 건물주 백할매가 팩폭으로 알려주는 내 사주.',
-    url: 'https://sajuya.vercel.app',
+    title: '사주보살 — 나를 읽는 사주 풀이',
+    description: DESCRIPTION,
+    url: SITE_URL,
     siteName: '사주보살',
+    locale: 'ko_KR',
     type: 'website',
-    images: [{
-      url: 'https://sajuya.vercel.app/characters/portraits-v2/baekhalma.webp',
-      width: 800,
-      height: 800,
-      alt: '사주보살 — 당신의 운명을 읽다',
-    }],
+    images: [OG_IMAGE],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: '사주보살 — 당신의 운명을 읽다',
-    description: '태어난 순간이 이미 다 정해져 있었다.',
-    images: ['https://sajuya.vercel.app/characters/portraits-v2/baekhalma.webp'],
-  },
+  twitter: { card: 'summary_large_image', title: '사주보살 — 나를 읽는 사주 풀이', description: DESCRIPTION, images: [OG_IMAGE.url] },
   robots: { index: true, follow: true },
 }
 

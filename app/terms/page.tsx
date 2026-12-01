@@ -79,7 +79,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-white font-bold mb-2">제8조 (문의)</h2>
             <p>서비스 관련 문의사항은 아래 이메일로 연락해 주세요.</p>
-            <p className="text-purple-400 font-medium mt-1">sajuya.help@gmail.com</p>
+            <p className="text-[#d4bc92] font-medium mt-1">sajuya.help@gmail.com</p>
           </section>
 
           <section>

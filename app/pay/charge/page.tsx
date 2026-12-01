@@ -100,7 +100,7 @@ function ChargeContent() {
       <div className="min-h-screen bg-[#0a0a0f] flex flex-col items-center justify-center text-white px-6 text-center">
         <p className="text-xl font-black mb-2">로그인 후 충전할 수 있어요</p>
         <button onClick={() => signIn(undefined, { callbackUrl: `/pay/charge?packageId=${packageId}` })}
-          className="mt-4 px-6 py-3 rounded-2xl font-bold text-sm text-white" style={{ background: '#7c3aed' }}>
+          className="mt-4 px-6 py-3 rounded-2xl font-bold text-sm " style={{ background: '#EEEAE3', color: '#19212E' }}>
           로그인하기
         </button>
       </div>
@@ -138,15 +138,15 @@ function ChargeContent() {
         <div id="toss-agreement" className="mt-3" />
         <label className="flex items-start gap-2.5 mt-4 px-3.5 py-3 rounded-2xl bg-[#111118] border border-gray-800 cursor-pointer select-none">
           <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}
-            className="mt-0.5 w-4 h-4 accent-purple-500 flex-shrink-0" />
+            className="mt-0.5 w-4 h-4 accent-[#c9ac86] flex-shrink-0" />
           <span className="text-xs text-gray-400 leading-relaxed">
             결제와 동시에 엽전이 계정에 지급되며, 이미 콘텐츠 열람에 사용된 엽전은 환불이 제한될 수 있음을 확인했습니다.
-            <Link href="/terms" target="_blank" className="text-purple-400 underline ml-1">이용약관</Link>
+            <Link href="/terms" target="_blank" className="text-[#d4bc92] underline ml-1">이용약관</Link>
           </span>
         </label>
         <button onClick={handlePay} disabled={!ready || paying || !agreed || !order}
           className="w-full mt-3 py-4 rounded-2xl font-bold text-base text-white disabled:opacity-40"
-          style={{ background: 'linear-gradient(135deg, #7c3aed, #a78bfa)' }}>
+          style={{ background: '#EEEAE3', color: '#19212E' }}>
           {paying ? '결제 처리 중...' : !agreed ? '위 내용에 동의해주세요' : order ? `${order.amount.toLocaleString()}원 결제하기` : '준비 중...'}
         </button>
         <button onClick={() => router.back()} className="w-full mt-3 text-xs text-gray-600">취소</button>
