@@ -18,8 +18,11 @@ export default function PaidGuide({ guide = 'baekhalma' }: { guide?: string }) {
     if (status !== 'authenticated') return
     const controller = new AbortController()
     fetch('/api/conversation', { signal: controller.signal, cache: 'no-store' })
-      .then(async response => { if (!response.ok) throw Error(); return response.json() })
-      .then(value => { if (!controller.signal.aborted) setState(value) })
+      .then(async response => { if (!response.ok) throw Error('status'); return response.json() })
+      .then((value: Partial<Status>) => {
+        if (typeof value?.enabled !== 'boolean') throw Error('unexpected')
+        if (!controller.signal.aborted) setState({ enabled: value.enabled, freeAvailable: value.freeAvailable === true, balance: Number(value.balance) || 0, remaining: Number(value.remaining) || 0, profiles: Array.isArray(value.profiles) ? value.profiles : [] })
+      })
       .catch(() => { if (!controller.signal.aborted) setFailed(true) })
     return () => controller.abort()
   }, [status])
