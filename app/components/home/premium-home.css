@@ -77,3 +77,12 @@
 @media(max-width:900px){.direction-b .sg-free{grid-template-columns:repeat(2,minmax(0,1fr))}.direction-b .cv-conditions{grid-template-columns:1fr 1fr}.direction-b .cv-conditions h3{grid-column:1/-1}}
 @media(max-width:600px){.direction-b .sg-paid{grid-template-columns:1fr}.direction-b .sg-paid .sg-menu{padding:24px;gap:15px}.direction-b .sg-free .sg-menu>div{order:0}.direction-b .sg-free .sg-menu{padding:18px 14px}.direction-b .sg-hero{border-radius:0}.direction-b .sg-heading h2{font-size:1.65rem}.direction-b .cv-conditions{grid-template-columns:1fr;padding:22px}.direction-b .sg-menu-intro{font-size:1rem}.direction-b .sg-header{height:auto;min-height:76px;flex-wrap:wrap;padding-block:12px}.direction-b .sg-header-actions{flex-wrap:wrap}.direction-b .sg-bottom a{font-size:.75rem}}
 @media(max-width:359px){.direction-b .sg-free{grid-template-columns:1fr}.direction-b .sg-guide-grid{grid-template-columns:1fr}.direction-b .sg-daily>div{min-width:0}.direction-b .sg-daily>span{margin-left:0}}
+
+/* Multi-paragraph FAQs: comfortable reading after expanding an answer. */
+.direction-b .cv-faq details>div{max-width:54rem;padding:0 0 26px}
+.direction-b .cv-faq details>div>p{margin:0 0 16px;color:#ddd6cb;font-size:1rem;line-height:1.95;word-break:keep-all;overflow-wrap:anywhere}
+.direction-b .cv-faq details>div>p:last-child{margin-bottom:0}
+.direction-b .cv-faq details[open]{border-bottom-color:#c9a36b}
+.direction-b .cv-faq details[open] summary{color:#f2d29b}
+.direction-b .cv-faq summary>span{flex-shrink:0}
+.direction-b .cv-faq>.cv-intro{margin-bottom:22px;color:#c7c4c2;font-size:1rem;line-height:1.8}
