@@ -19,4 +19,10 @@ FROM unnest(ARRAY['public.users','public.readings','public.reviews','public.revi
 UNION ALL
 SELECT '4. 열', v.t||'.'||v.c, CASE WHEN EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name=v.t AND column_name=v.c) THEN '있음' ELSE '없음' END
 FROM (VALUES ('users','daily_trial_used'),('readings','access_verified'),('readings','product')) AS v(t,c)
+UNION ALL
+SELECT '5. 사이트가 부르는 함수', x, CASE WHEN EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=x) THEN '있음' ELSE '없음' END
+FROM unnest(ARRAY['bind_payment','cancel_payment','check_attendance','claim_refund','clear_refund_review','complete_fullview','complete_payment','decide_refund','deduct_yeobjeun','delete_my_review','expire_fullview_due','expire_stale_daily_usage','external_refund_quote','finish_generation','flag_external_refund','grant_yeobjeun_charge','list_public_reviews','mark_refund','my_review_status','refund_daily_usage','refund_review_quote','refund_snapshot','refund_yeobjeun','register_legacy_payment','request_refund','reserve_fullview','reserve_generation','restore_yeobjeun_unlock','save_my_review','settle_canceled_unlock','settle_external_refund','settle_refund','start_fullview_job','try_api_rate']) AS x
+UNION ALL
+SELECT '6. 사이트가 쓰는 표', t, CASE WHEN to_regclass('public.'||t) IS NULL THEN '없음' ELSE '있음' END
+FROM unnest(ARRAY['generation_requests','generation_attempts','orders','daily_readings','reading_cache']) AS t
 ORDER BY 1,2;
