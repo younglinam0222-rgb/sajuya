@@ -7,7 +7,7 @@ export const CHAR_IMG: Record<string, string> = {
 
 export const SCENE_IMG: Record<string, string> = {
   baekhalma: '/scenes/baekhalma-night.webp',
-  doRyeong:  '/scenes/doryeong-myeongri.webp',
+  doRyeong:  '/scenes/doryeong-moon.webp',
   gumiho:    '/scenes/gumiho-night.webp',
   sinRyeong: '/scenes/sinryeong-night.webp',
 }
