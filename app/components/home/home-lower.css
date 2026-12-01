@@ -35,3 +35,4 @@
 .direction-b .sg-currency :is(b){font-size:1.4rem!important;font-family:var(--palace-serif)}.direction-b .sg-currency :is(span,p){font-size:1.02rem!important}.direction-b .sg-currency button{min-height:50px;padding:0 20px;border:1px solid #f4d493;border-radius:14px;font-size:1.02rem!important;color:#ffe9c0}
 .direction-b .jr-trust h2{color:#fff4de!important}.direction-b .cv-value-strip>b{text-wrap:balance}.direction-b .cv-faq>.cv-intro{font-size:1.1rem!important;color:#dcd5c9!important}
 .direction-b .cv-conditions small a{color:#6a2f43;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.direction-b .sg-currency{margin-top:36px}
