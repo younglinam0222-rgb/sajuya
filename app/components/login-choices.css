@@ -1,9 +1,9 @@
 body .login-choices.login-choices{display:block!important;width:100%;max-width:430px;text-align:left}
 body .login-choices .login-agree{display:flex!important;align-items:flex-start;gap:12px;min-height:44px;margin:0 0 14px;cursor:pointer;color:#dfe3e8;font-size:1rem;line-height:1.75}
-body .login-choices .login-agree input{flex:none;width:20px!important;height:20px!important;min-height:0!important;margin:4px 0 0!important;padding:0!important;accent-color:#c9ac86}
+body .login-choices .login-agree input{flex:none;width:20px!important;height:20px!important;min-height:0!important;margin:4px 0 0!important;padding:0!important;accent-color:#bbaf9a}
 body .login-choices .login-agree a{color:inherit;text-decoration:underline;text-underline-offset:4px}
 body .login-choices .login-buttons{display:grid!important;grid-template-columns:1fr;gap:12px;margin:0}
 body .login-choices .login-buttons button{width:100%;min-height:56px;margin:0;padding:0 16px;border:0;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer}
-body .login-choices .login-buttons button:disabled{background:#2a3340!important;color:#b9c0ca!important;cursor:not-allowed;opacity:1}
-body .login-choices .login-buttons button:focus-visible{outline:3px solid #f2e6d2;outline-offset:2px}
+body .login-choices .login-buttons button:disabled{background:#333537!important;color:#b9c0ca!important;cursor:not-allowed;opacity:1}
+body .login-choices .login-buttons button:focus-visible{outline:3px solid #ece7de;outline-offset:2px}
 body .login-choices .login-hint{margin:12px 0 0;text-align:center;color:#b9c0ca;font-size:.95rem}

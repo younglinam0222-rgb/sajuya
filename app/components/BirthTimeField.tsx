@@ -34,7 +34,7 @@ export default function BirthTimeField({
             className="py-2 rounded-xl text-[11px] font-medium transition-all"
             style={timeMode === opt.id
               ? { background: accentColor, color: 'white' }
-              : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
+              : { background: '#1a1c1e', color: '#9CA3AF', border: '1px solid #404345' }}>
             {opt.label}
           </button>
         ))}
@@ -56,7 +56,7 @@ export default function BirthTimeField({
                 className="py-2.5 rounded-xl text-xs font-medium transition-all"
                 style={timePeriod === p.id
                   ? { background: accentColor, color: 'white' }
-                  : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
+                  : { background: '#1a1c1e', color: '#9CA3AF', border: '1px solid #404345' }}>
                 {p.label} <span className="text-gray-500">({p.rangeLabel})</span>
               </button>
             ))}

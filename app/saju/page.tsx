@@ -47,9 +47,9 @@ const OCCUPATIONS = ['직장인', '사업가', '학생', '주부', '프리랜서
 const MARITAL_STATUSES = ['미혼(솔로)', '연애중', '기혼', '이혼/사별']
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', desc: '팩폭 재물 전문', color: '#C6A66D' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', desc: '팩폭 재물 전문', color: '#b7a88e' },
   { id: 'doRyeong',  name: '근본도령',       img: '/characters/portraits-v2/doryeong.webp',  desc: '다정한 종합 분석', color: '#8DAABC' },
-  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/portraits-v2/gumiho-moon.webp',    desc: '연애 궁합 전문',  color: '#C18C9D' },
+  { id: 'gumiho',    name: '구미호 선생',    img: '/characters/portraits-v2/gumiho-silk.webp',    desc: '연애 궁합 전문',  color: '#C18C9D' },
   { id: 'sinRyeong', name: '무등산 신령님',  img: '/characters/portraits-v2/sinryeong.webp', desc: '대운 인생 전문',  color: '#94B29C' },
 ]
 
@@ -77,7 +77,7 @@ type FailedPart = {
 }
 
 export default function SajuPage() {
-  return <Suspense fallback={<div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>}><SajuRoute /></Suspense>
+  return <Suspense fallback={<div className="min-h-screen bg-[#1a1c1e] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>}><SajuRoute /></Suspense>
 }
 
 function SajuRoute() {
@@ -557,7 +557,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">
+      <div className="min-h-screen bg-[#1a1c1e] flex items-center justify-center text-gray-500 text-sm">
         불러오는 중...
       </div>
     )

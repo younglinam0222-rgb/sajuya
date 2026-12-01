@@ -26,7 +26,7 @@ interface SajuTitle { id: string; category?: string; title: string; teaser: stri
 const CHARACTER_IMG: Record<string, string> = {
   baekhalma: '/characters/portraits-v2/baekhalma.webp',
   doRyeong:  '/characters/portraits-v2/doryeong.webp',
-  gumiho:    '/characters/portraits-v2/gumiho-moon.webp',
+  gumiho:    '/characters/portraits-v2/gumiho-silk.webp',
   sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHARACTER_NAMES: Record<string, string> = {
@@ -152,7 +152,7 @@ function ResultPageContent() {
   // 데이터 로딩/에러 체크보다 먼저 와야 함 (비로그인 상태에선 fetchReading 자체를 안 돌림)
   if (authStatus === 'loading') {
     return (
-      <div className="bg-[#141a24] min-h-screen flex items-center justify-center text-gray-500 text-sm">
+      <div className="bg-[#1a1c1e] min-h-screen flex items-center justify-center text-gray-500 text-sm">
         불러오는 중...
       </div>
     )
@@ -160,7 +160,7 @@ function ResultPageContent() {
 
   if (authStatus === 'unauthenticated') {
     return (
-      <div className="bg-[#141a24] min-h-screen flex flex-col items-center justify-center text-white px-6 text-center max-w-[430px] mx-auto">
+      <div className="bg-[#1a1c1e] min-h-screen flex flex-col items-center justify-center text-white px-6 text-center max-w-[430px] mx-auto">
         <div className="text-5xl mb-5">🔒</div>
         <div className="text-xl font-black mb-2">로그인하고 결과 확인하기</div>
         <div className="text-sm text-gray-500 mb-8 leading-relaxed">
@@ -177,7 +177,7 @@ function ResultPageContent() {
 
   // ── 로딩 ──────────────────────────────────────────
   if (loading || loadedFor !== shareId) return (
-    <div className="bg-[#141a24] min-h-screen flex items-center justify-center text-white">
+    <div className="bg-[#1a1c1e] min-h-screen flex items-center justify-center text-white">
       <div className="text-center">
         <div className="text-4xl mb-4 animate-spin">🔮</div>
         <div className="text-sm text-[#9aa6b8]">풀이를 불러오는 중...</div>
@@ -187,12 +187,12 @@ function ResultPageContent() {
 
   // ── 에러 ──────────────────────────────────────────
   if (error) return (
-    <div className="bg-[#141a24] min-h-screen flex items-center justify-center text-white max-w-[430px] mx-auto px-4">
+    <div className="bg-[#1a1c1e] min-h-screen flex items-center justify-center text-white max-w-[430px] mx-auto px-4">
       <div className="text-center">
         <div className="text-5xl mb-4">😶</div>
         <div className="text-lg font-black mb-2">풀이를 찾을 수 없어요</div>
         <div className="text-sm text-[#9aa6b8] mb-6">{error}</div>
-        <Link href="/saju" className="px-6 py-3 rounded-2xl font-bold text-sm" style={{ background: '#EEEAE3', color: '#19212E' }}>새로 풀이받기</Link>
+        <Link href="/saju" className="px-6 py-3 rounded-2xl font-bold text-sm" style={{ background: '#ebe9e6', color: '#212426' }}>새로 풀이받기</Link>
       </div>
     </div>
   )

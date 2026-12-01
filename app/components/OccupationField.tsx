@@ -23,7 +23,7 @@ export default function OccupationField({
             className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
             style={!custom && value === o
               ? { background: accentColor, color: 'white' }
-              : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
+              : { background: '#282b2e', color: '#9CA3AF', border: '1px solid #404345' }}>
             {o}
           </button>
         ))}
@@ -32,7 +32,7 @@ export default function OccupationField({
           className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
           style={selectedCustom && (custom || value === '')
             ? { background: accentColor, color: 'white' }
-            : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
+            : { background: '#282b2e', color: '#9CA3AF', border: '1px solid #404345' }}>
           기타(직접입력)
         </button>
       </div>

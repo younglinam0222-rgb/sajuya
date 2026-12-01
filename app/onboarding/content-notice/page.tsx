@@ -60,7 +60,7 @@ export default function ContentNoticeOnboardingPage() {
 
   if (status === 'loading' || !ready) {
     return (
-      <div className="min-h-screen bg-[#141a24] text-gray-400 text-sm flex flex-col items-center justify-center px-6 text-center gap-3">
+      <div className="min-h-screen bg-[#1a1c1e] text-gray-400 text-sm flex flex-col items-center justify-center px-6 text-center gap-3">
         <p>{loadError || (sessionStuck ? '로그인 상태를 확인하지 못했습니다.' : '확인 단계를 준비하고 있어요...')}</p>
         {loadError && <button type="button" onClick={() => window.location.reload()} className="underline text-gray-300">다시 확인</button>}
         {sessionStuck && (
@@ -73,7 +73,7 @@ export default function ContentNoticeOnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#141a24] text-white pb-16">
+    <div className="min-h-screen bg-[#1a1c1e] text-white pb-16">
       <div className="max-w-md mx-auto px-4 pt-6">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/" className="text-gray-400 text-xl">←</Link>

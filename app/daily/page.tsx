@@ -34,14 +34,14 @@ interface ManseData {
 // ─── 상수 ─────────────────────────────────────────────
 
 const CHARACTERS = [
-  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', color: '#C6A66D', desc: '직설 팩폭' },
+  { id: 'baekhalma', name: '건물주 백할매', img: '/characters/portraits-v2/baekhalma.webp', color: '#b7a88e', desc: '직설 팩폭' },
   { id: 'doRyeong',  name: '근본도령',      img: '/characters/portraits-v2/doryeong.webp',  color: '#8DAABC', desc: '다정 분석' },
-  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/portraits-v2/gumiho-moon.webp',    color: '#C18C9D', desc: '감성 운세' },
+  { id: 'gumiho',    name: '구미호 선생',   img: '/characters/portraits-v2/gumiho-silk.webp',    color: '#C18C9D', desc: '감성 운세' },
   { id: 'sinRyeong', name: '무등산 신령님', img: '/characters/portraits-v2/sinryeong.webp', color: '#94B29C', desc: '묵직 판결' },
 ]
 
 const SECTIONS = [
-  { key: 'overall', scoreKey: 'overall_score', icon: '⭐', title: '오늘의 총운', color: '#C6A66D' },
+  { key: 'overall', scoreKey: 'overall_score', icon: '⭐', title: '오늘의 총운', color: '#b7a88e' },
   { key: 'money',   scoreKey: 'money_score',   icon: '💰', title: '재물운',     color: '#94B29C' },
   { key: 'love',    scoreKey: 'love_score',     icon: '💕', title: '연애운',     color: '#C18C9D' },
   { key: 'health',  scoreKey: 'health_score',   icon: '🌿', title: '건강운',     color: '#8DAABC' },
@@ -56,7 +56,7 @@ function getTodayKST() {
 // ─── 메인 ─────────────────────────────────────────────
 export default function DailyPage() {
   const { data: session, status } = useSession()
-  if (status === 'loading') return <div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>
+  if (status === 'loading') return <div className="min-h-screen bg-[#1a1c1e] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>
   const userId = (session?.user as { id?: string } | undefined)?.id
   return <DailyReading key={userId ?? status} authenticated={status === 'authenticated'} />
 }
@@ -197,7 +197,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
   // ✅ 추가: 로그인 사용자의 오늘자 캐시 확인 중 잠깐 뜨는 화면 (깜빡임 방지)
   if (checkingCache && stage === 'input') {
     return (
-      <div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">
+      <div className="min-h-screen bg-[#1a1c1e] flex items-center justify-center text-gray-500 text-sm">
         오늘의 운세 불러오는 중...
       </div>
     )
@@ -247,7 +247,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
       <div className="fl-top"><Link href="/" aria-label="홈으로">‹</Link><b>일일운세</b><span>{todayStr}</span></div>
       <div className="fl-guide"><img src={selectedChar.img} alt="" width={108} height={108} /><p>{guideLines(selectedChar.id).steps[1]}</p></div>
       <h1 className="fl-title">오늘 하루를 펴볼까요?</h1>
-      {trialUsed ? <p className="fl-where" role="status"><b>첫 무료 운세를 이미 이용했어요</b><Link href="/storage" style={{ color: '#f0c987' }}>보관함에서 결과 다시 보기</Link></p>
+      {trialUsed ? <p className="fl-where" role="status"><b>첫 무료 운세를 이미 이용했어요</b><Link href="/storage" style={{ color: '#ddcdb2' }}>보관함에서 결과 다시 보기</Link></p>
         : <p className="fl-lead">계정당 처음 한 번 무료예요. 저장된 결과는 언제든 다시 볼 수 있어요.</p>}
       {error && <p className="fl-error" role="alert">{error}</p>}
       <div className="fl-label">누구에게 들을까요? <small>말투만 달라져요</small></div>

@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 
 export default function ContentNoticeLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#141a24] text-gray-400 text-sm flex items-center justify-center">확인 단계를 준비하고 있어요...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#1a1c1e] text-gray-400 text-sm flex items-center justify-center">확인 단계를 준비하고 있어요...</div>}>
       {children}
     </Suspense>
   )

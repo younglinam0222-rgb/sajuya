@@ -1,5 +1,5 @@
 /* Shared page frame for the approved B design. */
-.palace-page{min-height:100dvh;background:#141a24;color:#f2f1ed;padding-bottom:5rem}
+.palace-page{min-height:100dvh;background:#1a1c1e;color:#f2f1ed;padding-bottom:5rem}
 .palace-page>.max-w-md{max-width:680px;padding-top:28px;padding-inline:24px}
 .palace-page :is(input,select,textarea){min-height:44px}
 .palace-page.palace-characters>.max-w-md{max-width:860px}

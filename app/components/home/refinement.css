@@ -26,7 +26,7 @@
  .direction-b .sg-hero-copy{max-width:74%}
  .direction-b .sg-hero .sg-hero-title{font-size:2.25rem}
  .direction-b .sg-hero-desc{font-size:1rem;max-width:210px;line-height:1.8}
- .direction-b .sg-hero-portrait:after{background:linear-gradient(90deg,#202735 0%,#202735bb 32%,#20273522 78%)}
+ .direction-b .sg-hero-portrait:after{background:linear-gradient(90deg,#282b2d 0%,#282b2dbb 32%,#282b2d22 78%)}
  .direction .sg-eyebrow{font-size:.875rem}
  .direction .sg-primary{font-size:.9375rem!important}
  .direction-b .sg-guide-image{min-height:320px}

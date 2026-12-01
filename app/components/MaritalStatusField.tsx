@@ -20,7 +20,7 @@ export default function MaritalStatusField({
             className="py-2.5 rounded-xl text-sm font-medium transition-all"
             style={value === opt.value
               ? { background: accentColor, color: 'white' }
-              : { background: '#111827', color: '#9CA3AF', border: '1px solid #374151' }}>
+              : { background: '#1a1c1e', color: '#9CA3AF', border: '1px solid #404345' }}>
             {opt.label}
           </button>
         ))}

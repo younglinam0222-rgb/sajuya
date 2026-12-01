@@ -43,11 +43,11 @@ const HOURS = [
 const SECTIONS = [
   { key: 'current', icon: '🌊', title: '현재 대운 분석', color: '#94b29c' },
   { key: 'next10', icon: '🔭', title: '향후 10년 흐름', color: '#8daabc' },
-  { key: 'career', icon: '💼', title: '직업·재물 대운', color: '#c6a66d' },
+  { key: 'career', icon: '💼', title: '직업·재물 대운', color: '#b7a88e' },
   { key: 'love', icon: '💕', title: '인연·관계 대운', color: '#bf94a4', paid: true },
   { key: 'health', icon: '🌿', title: '건강 대운', color: '#94b29c', paid: true },
   { key: 'warning', icon: '⚠️', title: '조심할 것들', color: '#dc9292', paid: true },
-  { key: 'advice', icon: '🧙', title: '무등산 신령님의 핵심 조언', color: '#c6a66d', paid: true },
+  { key: 'advice', icon: '🧙', title: '무등산 신령님의 핵심 조언', color: '#b7a88e', paid: true },
 ]
 
 export default function DaeunPage() {
@@ -106,13 +106,13 @@ export default function DaeunPage() {
 
   if (stage === 'loading') {
     return (
-      <div className="palace-page palace-daeun min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
+      <div className="palace-page palace-daeun min-h-screen bg-[#111314] flex flex-col items-center justify-center text-white px-4">
         <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-2 border-[#94b29c]">
           <img src="/characters/portraits-v2/sinryeong.webp" alt="무등산 신령님" className="w-full h-full object-cover object-top" />
         </div>
         <p className="text-lg font-bold mb-2">{form.name}님의 대운 분석 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">무등산 신령님이 대운의 흐름을 살펴보고 있어요</p>
-        <div className="w-64 h-1.5 bg-[#202b39] rounded-full overflow-hidden">
+        <div className="w-64 h-1.5 bg-[#2a2d2f] rounded-full overflow-hidden">
           <div className="h-full bg-[#94b29c] rounded-full animate-pulse" style={{ width: '65%' }} />
         </div>
       </div>
@@ -123,7 +123,7 @@ export default function DaeunPage() {
     const viewForm = sample ? { ...form, name: '가상 인물' } : form
     const viewResult = sample ? daeunExample : result
     return (
-      <div className="palace-page palace-daeun editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-daeun editorial-result min-h-screen bg-[#111314] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
           {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 대운 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
@@ -140,7 +140,7 @@ export default function DaeunPage() {
               const content = viewResult[s.key as keyof DaeunResult]
               if (!content) return null
               return (
-                <div key={s.key} id={`daeun-${s.key}`} className="editorial-card scroll-mt-6 rounded-lg p-4 bg-[#17202c] border border-[#344151]">
+                <div key={s.key} id={`daeun-${s.key}`} className="editorial-card scroll-mt-6 rounded-lg p-4 bg-[#1f2224] border border-[#3e4144]">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-lg">{s.icon}</span>
                     <span className="font-bold text-sm" style={{ color: s.color }}>{s.title}</span>
@@ -151,7 +151,7 @@ export default function DaeunPage() {
             })}
           </div>
           <button onClick={() => sample ? window.location.assign('/daeun') : setStage('input')}
-            className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
+            className="w-full mt-6 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#3e4144]">
             다시 보기
           </button>
           <Link href="/" className="block mt-3 text-center text-[#a7b3c3] text-sm">홈으로</Link>
@@ -161,7 +161,7 @@ export default function DaeunPage() {
   }
 
   return (
-    <div className="palace-page palace-daeun min-h-screen bg-[#0c1119] text-white pb-24">
+    <div className="palace-page palace-daeun min-h-screen bg-[#111314] text-white pb-24">
       <div className="max-w-md mx-auto px-4 pt-6">
         <p role="status" className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">계산 기준을 검증 중이라 지금은 이용할 수 없습니다. 이용이 가능해지면 안내해드릴게요. 엽전은 사용되지 않습니다.</p>
         {error && <p role="alert" className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
@@ -176,14 +176,14 @@ export default function DaeunPage() {
         <ProductIntroduction product="daeun" />
 
         {!PRODUCT_OPEN.daeun ? <ProductClosed character="sinRyeong" text="사주 풀이 안에 지금과 다음 10년의 흐름을 함께 담았어요." /> : <>
-        <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
+        <div className="bg-[#1f2224] rounded-lg p-4 mb-4 border border-[#3e4144]">
           <p className="text-xs text-[#94b29c] mb-3 font-medium">🌿 생년월일시를 입력하세요</p>
           <div className="space-y-3">
             <div>
               <label className="text-xs text-[#a7b3c3] mb-1.5 block">이름</label>
               <input type="text" placeholder="이름을 입력하세요" value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                className="w-full bg-[#17202c] border border-[#455365] rounded-md px-3 py-2.5 text-sm text-white placeholder-[#9eabbd] focus:outline-none focus:border-[#94b29c]" />
+                className="w-full bg-[#1f2224] border border-[#505457] rounded-md px-3 py-2.5 text-sm text-white placeholder-[#9eabbd] focus:outline-none focus:border-[#94b29c]" />
             </div>
 
             <div>
@@ -194,23 +194,23 @@ export default function DaeunPage() {
                   <button key={t} onClick={() => setCalType(t)}
                     className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
                     style={calType === t
-                      ? { background: '#94b29c', color: '#17202c' }
-                      : { background: '#202b39', color: '#a7b3c3', border: '1px solid #455365' }}>
+                      ? { background: '#94b29c', color: '#1f2224' }
+                      : { background: '#2a2d2f', color: '#a7b3c3', border: '1px solid #505457' }}>
                     {t === 'solar' ? '양력' : '음력(평달)'}
                   </button>
                 ))}
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <select value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
                 </select>
                 <select value={form.month} onChange={e => setForm(f => ({ ...f, month: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
                 </select>
                 <select value={form.day} onChange={e => setForm(f => ({ ...f, day: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
                 </select>
               </div>
@@ -219,7 +219,7 @@ export default function DaeunPage() {
             <div>
               <label className="text-xs text-[#a7b3c3] mb-1.5 block">태어난 시간 <span className="text-[#9eabbd]">(선택)</span></label>
               <select value={form.hour} onChange={e => setForm(f => ({ ...f, hour: e.target.value }))}
-                className="w-full bg-[#17202c] border border-[#455365] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none">
+                className="w-full bg-[#1f2224] border border-[#505457] rounded-md px-3 py-2.5 text-sm text-white focus:outline-none">
                 {HOURS.map(h => <option key={h.value} value={h.value}>{h.label}</option>)}
               </select>
             </div>
@@ -231,8 +231,8 @@ export default function DaeunPage() {
                   <button key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
                     className="py-2.5 rounded-md text-sm font-medium transition-all"
                     style={form.gender === g
-                      ? { background: '#94b29c', color: '#17202c' }
-                      : { background: '#17202c', color: '#a7b3c3', border: '1px solid #455365' }}>
+                      ? { background: '#94b29c', color: '#1f2224' }
+                      : { background: '#1f2224', color: '#a7b3c3', border: '1px solid #505457' }}>
                     {g === 'male' ? '남성' : '여성'}
                   </button>
                 ))}
@@ -243,7 +243,7 @@ export default function DaeunPage() {
 
         <button onClick={handleSubmit} disabled aria-disabled="true"
           className="w-full py-4 rounded-lg font-bold text-base text-white disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: '#c6a66d', color: '#17202c' }}>
+          style={{ background: '#b7a88e', color: '#1f2224' }}>
           대운 이용 준비 중
         </button>
         </>}

@@ -101,12 +101,12 @@ export default function TaekilPage() {
 
   if (stage === 'loading') {
     return (
-      <div className="palace-page palace-taekil min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
+      <div className="palace-page palace-taekil min-h-screen bg-[#111314] flex flex-col items-center justify-center text-white px-4">
         <div className="text-5xl mb-4">🗓️</div>
         <p className="text-lg font-bold mb-2">{form.name}님의 {form.eventType} 길일 선정 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">최고의 날을 찾고 있어요</p>
-        <div className="w-64 h-1.5 bg-[#202b39] rounded-full overflow-hidden">
-          <div className="h-full bg-[#c6a66d] rounded-full animate-pulse" style={{ width: '60%' }} />
+        <div className="w-64 h-1.5 bg-[#2a2d2f] rounded-full overflow-hidden">
+          <div className="h-full bg-[#b7a88e] rounded-full animate-pulse" style={{ width: '60%' }} />
         </div>
       </div>
     )
@@ -120,11 +120,11 @@ export default function TaekilPage() {
       { data: viewResult.best2, rank: 2 },
       { data: viewResult.best3, rank: 3 },
     ]
-    const rankColors = ['#c6a66d', '#a7b3c3', '#CD7C3A']
+    const rankColors = ['#b7a88e', '#a7b3c3', '#a78c5d']
     const rankLabels = ['후보 1', '후보 2', '후보 3']
 
     return (
-      <div className="palace-page palace-taekil editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
+      <div className="palace-page palace-taekil editorial-result min-h-screen bg-[#111314] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
           {sample && <p className="editorial-sample" role="status">화면 예시 · 실제 택일 계산 및 AI 결과가 아닙니다</p>}
           <div className="flex items-center gap-3 mb-6">
@@ -137,10 +137,10 @@ export default function TaekilPage() {
 
           <ResultEditorial character="doryeong" eyebrow="중요한 날의 선택" title={`${viewForm.eventType} 날짜 비교`} description="추천 후보와 그 근거를 나란히 확인한 후, 현실 일정과 함께 결정하세요." />
           {viewResult.intro && (
-            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#1f2224] border border-[#3e4144]">
               <div className="flex items-center gap-2 mb-2">
                 <span>✨</span>
-                <span className="font-bold text-sm text-[#d4bc92]">택일 총평</span>
+                <span className="font-bold text-sm text-[#c8bdaa]">택일 총평</span>
               </div>
               <p className="text-[#c4cdd8] text-sm leading-relaxed">{viewResult.intro}</p>
             </div>
@@ -150,21 +150,21 @@ export default function TaekilPage() {
             {bestDates.map(({ data, rank }) => {
               if (!data) return null
               return (
-                <details key={rank} open={rank === 1} className="editorial-date rounded-lg p-4 bg-[#17202c]"
+                <details key={rank} open={rank === 1} className="editorial-date rounded-lg p-4 bg-[#1f2224]"
                   style={{ border: `1px solid ${rankColors[rank - 1]}50` }}>
                   <summary className="cursor-pointer min-h-11">
                     <span className="font-bold text-sm" style={{ color: rankColors[rank - 1] }}>{rankLabels[rank - 1]}</span>
                     <span className="block font-bold text-base mt-2 text-white">{data.date}</span>
                     <span className="block text-xs mt-1 text-[#a7b3c3]">⏰ {data.time} · 근거 보기 ▾</span>
                   </summary>
-                  <p className="text-[#c4cdd8] text-sm leading-relaxed mt-3 border-t border-[#d8ae6a]/40 pt-3">{data.reason}</p>
+                  <p className="text-[#c4cdd8] text-sm leading-relaxed mt-3 border-t border-[#c4b293]/40 pt-3">{data.reason}</p>
                 </details>
               )
             })}
           </div>
 
           {viewResult.avoid && (
-            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#17202c] border border-red-900/30">
+            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#1f2224] border border-red-900/30">
               <div className="flex items-center gap-2 mb-2">
                 <span>🚫</span>
                 <span className="font-bold text-sm text-red-400">피해야 할 날</span>
@@ -174,7 +174,7 @@ export default function TaekilPage() {
           )}
 
           {viewResult.preparation && (
-            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+            <div className="editorial-card rounded-lg p-4 mb-3 bg-[#1f2224] border border-[#3e4144]">
               <div className="flex items-center gap-2 mb-2">
                 <span>📋</span>
                 <span className="font-bold text-sm text-[#8daabc]">준비사항</span>
@@ -184,7 +184,7 @@ export default function TaekilPage() {
           )}
 
           {viewResult.warning && (
-            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#17202c] border border-[#344151]">
+            <div className="editorial-card editorial-warning rounded-lg p-4 mb-3 bg-[#1f2224] border border-[#3e4144]">
               <div className="flex items-center gap-2 mb-2">
                 <span>⚠️</span>
                 <span className="font-bold text-sm text-red-400">조심할 것들</span>
@@ -194,7 +194,7 @@ export default function TaekilPage() {
           )}
 
           <button onClick={() => sample ? window.location.assign('/taekil') : setStage('input')}
-            className="w-full mt-3 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#344151]">
+            className="w-full mt-3 py-3 rounded-lg text-sm text-[#a7b3c3] border border-[#3e4144]">
             다시 보기
           </button>
           <Link href="/" className="block mt-3 text-center text-[#a7b3c3] text-sm">홈으로</Link>
@@ -204,7 +204,7 @@ export default function TaekilPage() {
   }
 
   return (
-    <div className="palace-page palace-taekil min-h-screen bg-[#0c1119] text-white pb-24">
+    <div className="palace-page palace-taekil min-h-screen bg-[#111314] text-white pb-24">
       <div className="max-w-md mx-auto px-4 pt-6">
         <p role="status" className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">계산 기준을 검증 중이라 지금은 이용할 수 없습니다. 이용이 가능해지면 안내해드릴게요. 엽전은 사용되지 않습니다.</p>
         {error && <p role="alert" className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
@@ -219,14 +219,14 @@ export default function TaekilPage() {
         <ProductIntroduction product="taekil" />
 
         {!PRODUCT_OPEN.taekil ? <ProductClosed character="doRyeong" text="날짜 고르기는 계산 검증이 끝난 뒤 열어요. 먼저 내 기질과 흐름을 살펴보세요." /> : <>
-        <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
-          <p className="text-xs text-[#c6a66d] mb-3 font-medium">🗓️ 정보를 입력하세요</p>
+        <div className="bg-[#1f2224] rounded-lg p-4 mb-4 border border-[#3e4144]">
+          <p className="text-xs text-[#b7a88e] mb-3 font-medium">🗓️ 정보를 입력하세요</p>
           <div className="space-y-3">
             <div>
               <label className="text-xs text-[#a7b3c3] mb-1.5 block">이름</label>
               <input type="text" placeholder="이름을 입력하세요" value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                className="w-full bg-[#17202c] border border-[#455365] rounded-md px-3 py-2.5 text-sm text-white placeholder-[#9eabbd] focus:outline-none focus:border-[#c6a66d]" />
+                className="w-full bg-[#1f2224] border border-[#505457] rounded-md px-3 py-2.5 text-sm text-white placeholder-[#9eabbd] focus:outline-none focus:border-[#b7a88e]" />
             </div>
 
             <div>
@@ -237,23 +237,23 @@ export default function TaekilPage() {
                   <button key={t} onClick={() => setCalType(t)}
                     className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
                     style={calType === t
-                      ? { background: '#c6a66d', color: '#17202c' }
-                      : { background: '#202b39', color: '#a7b3c3', border: '1px solid #455365' }}>
+                      ? { background: '#b7a88e', color: '#1f2224' }
+                      : { background: '#2a2d2f', color: '#a7b3c3', border: '1px solid #505457' }}>
                     {t === 'solar' ? '양력' : '음력(평달)'}
                   </button>
                 ))}
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <select value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
                 </select>
                 <select value={form.month} onChange={e => setForm(f => ({ ...f, month: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
                 </select>
                 <select value={form.day} onChange={e => setForm(f => ({ ...f, day: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {DAYS.map(d => <option key={d} value={d}>{d}일</option>)}
                 </select>
               </div>
@@ -266,8 +266,8 @@ export default function TaekilPage() {
                   <button key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
                     className="py-2.5 rounded-md text-sm font-medium transition-all"
                     style={form.gender === g
-                      ? { background: '#c6a66d', color: '#17202c' }
-                      : { background: '#17202c', color: '#a7b3c3', border: '1px solid #455365' }}>
+                      ? { background: '#b7a88e', color: '#1f2224' }
+                      : { background: '#1f2224', color: '#a7b3c3', border: '1px solid #505457' }}>
                     {g === 'male' ? '남성' : '여성'}
                   </button>
                 ))}
@@ -281,8 +281,8 @@ export default function TaekilPage() {
                   <button key={e.value} onClick={() => setForm(f => ({ ...f, eventType: e.value }))}
                     className="py-2.5 rounded-md text-sm font-medium transition-all flex flex-col items-center gap-1"
                     style={form.eventType === e.value
-                      ? { background: '#c6a66d', color: '#17202c' }
-                      : { background: '#17202c', color: '#a7b3c3', border: '1px solid #455365' }}>
+                      ? { background: '#b7a88e', color: '#1f2224' }
+                      : { background: '#1f2224', color: '#a7b3c3', border: '1px solid #505457' }}>
                     <span className="text-lg">{e.icon}</span>
                     <span className="text-xs">{e.label}</span>
                   </button>
@@ -294,11 +294,11 @@ export default function TaekilPage() {
               <label className="text-xs text-[#a7b3c3] mb-1.5 block">희망 기간</label>
               <div className="grid grid-cols-2 gap-2">
                 <select value={form.targetYear} onChange={e => setForm(f => ({ ...f, targetYear: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {TARGET_YEARS.map(y => <option key={y} value={y}>{y}년</option>)}
                 </select>
                 <select value={form.targetMonth} onChange={e => setForm(f => ({ ...f, targetMonth: e.target.value }))}
-                  className="bg-[#17202c] border border-[#455365] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
+                  className="bg-[#1f2224] border border-[#505457] rounded-md px-2 py-2.5 text-sm text-white focus:outline-none">
                   {MONTHS.map(m => <option key={m} value={m}>{m}월</option>)}
                 </select>
               </div>
@@ -308,7 +308,7 @@ export default function TaekilPage() {
 
         <button onClick={handleSubmit} disabled aria-disabled="true"
           className="w-full py-4 rounded-lg font-bold text-base text-white disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: '#c6a66d', color: '#17202c' }}>
+          style={{ background: '#b7a88e', color: '#1f2224' }}>
           택일 이용 준비 중
         </button>
         </>}
