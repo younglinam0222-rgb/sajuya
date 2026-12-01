@@ -93,11 +93,11 @@ function ChargeContent() {
   }
 
   if (status === 'loading') {
-    return <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>
+    return <div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>
   }
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex flex-col items-center justify-center text-white px-6 text-center">
+      <div className="min-h-screen bg-[#141a24] flex flex-col items-center justify-center text-white px-6 text-center">
         <p className="text-xl font-black mb-2">로그인 후 충전할 수 있어요</p>
         <button onClick={() => signIn(undefined, { callbackUrl: `/pay/charge?packageId=${packageId}` })}
           className="mt-4 px-6 py-3 rounded-2xl font-bold text-sm " style={{ background: '#EEEAE3', color: '#19212E' }}>
@@ -108,7 +108,7 @@ function ChargeContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white max-w-[430px] mx-auto pb-10">
+    <div className="min-h-screen bg-[#141a24] text-white max-w-[430px] mx-auto pb-10">
       <div className="px-4 py-5 border-b border-gray-800 flex items-center gap-3">
         <Link href="/" className="text-gray-400 text-xl">←</Link>
         <div>
@@ -118,7 +118,7 @@ function ChargeContent() {
       </div>
       <div className="px-4 pt-5">
         {order && (
-          <div className="rounded-2xl p-4 mb-4 bg-[#111118] border border-gray-800 space-y-1.5 text-sm">
+          <div className="rounded-2xl p-4 mb-4 bg-[#1b2330] border border-gray-800 space-y-1.5 text-sm">
             <div className="flex justify-between"><span className="text-gray-400">패키지</span><span>{formatNyang(order.pkg.totalNyang)}</span></div>
             <div className="flex justify-between"><span className="text-gray-400">결제금액</span><span className="text-yellow-400 font-black">{order.amount.toLocaleString()}원</span></div>
             {!!order.pkg.discountKrw && (
@@ -136,7 +136,7 @@ function ChargeContent() {
         )}
         <div id="toss-payment-method" />
         <div id="toss-agreement" className="mt-3" />
-        <label className="flex items-start gap-2.5 mt-4 px-3.5 py-3 rounded-2xl bg-[#111118] border border-gray-800 cursor-pointer select-none">
+        <label className="flex items-start gap-2.5 mt-4 px-3.5 py-3 rounded-2xl bg-[#1b2330] border border-gray-800 cursor-pointer select-none">
           <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}
             className="mt-0.5 w-4 h-4 accent-[#c9ac86] flex-shrink-0" />
           <span className="text-xs text-gray-400 leading-relaxed">
@@ -157,7 +157,7 @@ function ChargeContent() {
 
 export default function ChargePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#141a24] flex items-center justify-center text-gray-500 text-sm">불러오는 중...</div>}>
       <ChargeContent />
     </Suspense>
   )

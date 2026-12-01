@@ -110,7 +110,7 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
       </button>
 
       {open && (
-        <div className="rounded-2xl border border-[#455365] bg-[#111118] p-4 space-y-3">
+        <div className="rounded-2xl border border-[#455365] bg-[#1b2330] p-4 space-y-3">
           <p className="text-sm font-bold">공유하기 전에 확인할 것</p>
           <p className="text-[11px] text-gray-500 leading-relaxed">
             링크를 받은 사람은 로그인·결제 없이 아래 미리보기와 같은 내용을 봅니다. 받은 사람이 다시 전달하거나 화면을 캡처할 수 있어요.
@@ -119,14 +119,14 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
             <input
               value={displayName}
               onChange={e => setDisplayName(e.target.value.slice(0, 12))}
-              className="mt-1 w-full rounded-xl bg-[#0a0a0a] border border-gray-800 px-3 py-2 text-sm text-white"
+              className="mt-1 w-full rounded-xl bg-[#141a24] border border-gray-800 px-3 py-2 text-sm text-white"
             />
           </label>
           <label className="flex items-center gap-2 text-xs text-gray-300">
             <input type="checkbox" checked={includePersonal} onChange={e => setIncludePersonal(e.target.checked)} />
             족집게 질문·답변도 포함
           </label>
-          <div className="rounded-xl bg-[#0a0a0a] border border-gray-800 p-3 max-h-56 overflow-auto">
+          <div className="rounded-xl bg-[#141a24] border border-gray-800 p-3 max-h-56 overflow-auto">
             <p className="text-xs text-[#d4bc92] mb-2">공개될 실제 내용 미리보기</p>
             <p className="text-sm font-bold mb-2">{preview.displayName}님의 사주 풀이</p>
             <p className="text-[11px] text-gray-500 mb-2">

@@ -15,7 +15,7 @@ function TocLink({ href, children }: { href: string; children: React.ReactNode }
 function PublishedTerms() {
   return (
     <>
-      <nav className="rounded-2xl border border-gray-800 bg-[#111118] p-4 mb-6">
+      <nav className="rounded-2xl border border-gray-800 bg-[#1b2330] p-4 mb-6">
         <p className="text-white text-sm font-bold mb-2">목차</p>
         <ul className="space-y-1 text-sm text-gray-400">
           <TocLink href="#article-1">제1조 목적</TocLink>
@@ -116,7 +116,7 @@ function DraftTerms() {
 
   return (
     <>
-      <nav className="rounded-2xl border border-gray-800 bg-[#111118] p-4 mb-6">
+      <nav className="rounded-2xl border border-gray-800 bg-[#1b2330] p-4 mb-6">
         <p className="text-white text-sm font-bold mb-2">목차</p>
         <ul className="space-y-1 text-sm text-gray-400">
           <TocLink href="#article-1">제1조 목적</TocLink>
@@ -282,7 +282,7 @@ function DraftTerms() {
 export default function LegalTermsView({ mode }: { mode: LegalTermsMode }) {
   const isDraft = mode === 'draft_preview'
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white pb-16">
+    <div className="min-h-screen bg-[#141a24] text-white pb-16">
       <div className="max-w-md mx-auto px-4 pt-6">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/" className="text-gray-400 text-xl">←</Link>

@@ -135,7 +135,7 @@ export default function DaeunPage() {
           <nav className="editorial-toc editorial-periods" aria-label="대운 해석 목차">{SECTIONS.filter(s => viewResult[s.key as keyof DaeunResult]).map(s => <a href={`#daeun-${s.key}`} key={s.key}>{s.title} ↗</a>)}</nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
-              const content = result[s.key as keyof DaeunResult]
+              const content = viewResult[s.key as keyof DaeunResult]
               if (!content) return null
               return (
                 <div key={s.key} id={`daeun-${s.key}`} className="editorial-card scroll-mt-6 rounded-lg p-4 bg-[#17202c] border border-[#344151]">

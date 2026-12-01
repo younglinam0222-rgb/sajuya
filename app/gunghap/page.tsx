@@ -200,7 +200,7 @@ export default function GunghapPage() {
 
   if (stage === 'result' || (sample && stage === 'input')) {
     const viewForm = sample ? { ...form, name1: '가상 인물 A', name2: '가상 인물 B' } : form
-    const viewResult = sample ? gunghapExample : result
+    const viewResult: Partial<GunghapResult> = sample ? gunghapExample : result
     return (
       <div className="palace-page palace-gunghap editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
@@ -224,12 +224,12 @@ export default function GunghapPage() {
           </section>
           <div className="editorial-summary"><span>관계 유형</span><strong>{viewForm.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
           <nav aria-label="궁합 해석 목차" className="editorial-toc mb-4 flex flex-wrap gap-2">
-            {SECTIONS.filter(section => result[section.key as keyof GunghapResult]).map(section =>
+            {SECTIONS.filter(section => viewResult[section.key as keyof GunghapResult]).map(section =>
               <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#d8ae6a] px-3 py-2 text-sm text-[#f3d8a5]">{section.title}</a>)}
           </nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
-              const content = result[s.key as keyof GunghapResult]
+              const content = viewResult[s.key as keyof GunghapResult]
               if (!content) return null
               return (
                 <div key={s.key} id={`compat-${s.key}`} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151] scroll-mt-6">

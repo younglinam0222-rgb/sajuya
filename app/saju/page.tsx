@@ -660,7 +660,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
                 className="p-3 rounded-2xl text-left transition-all border overflow-hidden"
                 style={selectedChar.id === c.id
                   ? { borderColor: c.color, background: `${c.color}15` }
-                  : { borderColor: '#1f2937', background: '#111118' }}>
+                  : { borderColor: '#1f2937', background: '#1b2330' }}>
                 <div className="flex items-center gap-2">
                   <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 border"
                     style={{ borderColor: selectedChar.id === c.id ? c.color : '#374151' }}>
@@ -710,7 +710,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
         </div>
 
         {/* 내 정보 */}
-        <div className="bg-[#111118] rounded-2xl p-4 mb-3 border border-gray-800 space-y-3">
+        <div className="bg-[#1b2330] rounded-2xl p-4 mb-3 border border-gray-800 space-y-3">
           <p className="text-xs font-bold text-gray-400">{isRomance ? '👤 내 정보' : '👤 기본 정보'}</p>
           <div>
             <label className="text-xs text-gray-400 mb-1.5 block">이름</label>
@@ -830,7 +830,7 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
 
         {/* 상대방 정보 */}
         {isRomance && (
-          <div className="bg-[#111118] rounded-2xl p-4 mb-3 border space-y-3"
+          <div className="bg-[#1b2330] rounded-2xl p-4 mb-3 border space-y-3"
             style={{ borderColor: `${selectedChar.color}40` }}>
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-bold" style={{ color: selectedChar.color }}>

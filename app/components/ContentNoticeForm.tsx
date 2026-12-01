@@ -53,7 +53,7 @@ export default function ContentNoticeForm({ onConfirmed, submitLabel = '확인�
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-gray-800 bg-[#111118] p-4">
+      <div className="rounded-2xl border border-gray-800 bg-[#1b2330] p-4">
         <h2 className="text-white text-sm font-bold mb-3">콘텐츠 안내</h2>
         <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">
           {CONTENT_NOTICE_BODY}

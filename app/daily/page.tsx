@@ -241,7 +241,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
       share={shareId ? <ReadingShareActions
         shareId={shareId}
         title={form.name ? `${form.name}님의 오늘 운세` : '오늘의 운세'}
-        description={`${selectedChar.name}이 본 일일운세입니다. 생년월일은 공유에 넣지 않습니다.`}
+        description={`${josa(selectedChar.name, '이', '가')} 본 일일운세입니다. 생년월일은 공유에 넣지 않습니다.`}
         imagePath={selectedChar.img}
       /> : undefined}
     >
@@ -276,7 +276,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
                 className="flex flex-col items-center gap-1 p-2 rounded-2xl border transition-all"
                 style={selectedChar.id === c.id
                   ? { borderColor: c.color, background: `${c.color}15` }
-                  : { borderColor: '#1f2937', background: '#111118' }}>
+                  : { borderColor: '#1f2937', background: '#1b2330' }}>
                 <div className="w-12 h-12 rounded-full overflow-hidden border-2"
                   style={{ borderColor: selectedChar.id === c.id ? c.color : '#374151' }}>
                   <img src={c.img} alt={c.name} className="w-full h-full object-cover object-top"
@@ -291,7 +291,7 @@ function DailyReading({ authenticated }: { authenticated: boolean }) {
         </div>
 
         {/* 입력 폼 */}
-        <div className="bg-[#111118] rounded-2xl p-4 mb-4 border border-gray-800 space-y-3">
+        <div className="bg-[#1b2330] rounded-2xl p-4 mb-4 border border-gray-800 space-y-3">
           <p className="text-xs font-medium" style={{ color: selectedChar.color }}>✨ 오늘 하루의 운세를 확인하세요</p>
 
           {/* 이름 */}

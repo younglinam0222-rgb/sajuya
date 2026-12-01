@@ -125,7 +125,7 @@ export default function YearlyPage() {
           <nav className="editorial-toc editorial-periods" aria-label="연도별 해석 목차">{SECTIONS.filter(s => viewResult[s.key as keyof YearlyResult]).map(s => <a href={`#yearly-${s.key}`} key={s.key}>{s.title} ↗</a>)}</nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
-              const content = result[s.key as keyof YearlyResult]
+              const content = viewResult[s.key as keyof YearlyResult]
               if (!content) return null
               return (
                 <div key={s.key} id={`yearly-${s.key}`} className="editorial-card scroll-mt-6 rounded-lg p-4 bg-[#17202c] border border-[#344151]">

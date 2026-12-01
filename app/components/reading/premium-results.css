@@ -82,3 +82,5 @@ body.palace-theme .rr.rr .rr-reading-tools{flex-wrap:wrap;gap:12px}
 .rr.rr .rr-basis li{margin:6px 0;font-size:.95rem;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
 .rr.rr .rr-prose p,.rr.rr .rr-status p{word-break:keep-all;overflow-wrap:anywhere}
 .rr.rr .rr-chapter h2,.rr.rr .rr-cover h1{word-break:keep-all;overflow-wrap:break-word}
+.rr.rr .rr-life-explain{color:#675249}.rr.rr .rr-life-row>span{color:#82415a;font-weight:700}
+.rr.rr .rr-toc small{word-break:keep-all}
