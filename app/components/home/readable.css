@@ -1,0 +1,42 @@
+/* 휴대전화 가독성: 한 줄에 18자 이상, 줄간격 1.6~1.7, 겹친 카드의 안쪽 여백 축소 */
+.direction-b :is(p,small,.sg-guide-description,.hm-copy b,.ms-copy b){text-wrap:pretty}
+@media(max-width:600px){
+ .direction-b .sg-hero-desc{max-width:78%!important;line-height:1.6!important}
+ .direction-b .sg-autoplay-row>span>span{font-size:13px!important;color:#c9ced8}.direction-b .sg-autoplay-row .sg-playback{color:#e6e2da!important;font-size:13px!important}
+
+ /* 인물 카드: 그림 왼쪽, 글 오른쪽으로 한 줄씩 */
+ .direction-b .sg-guide-grid{grid-template-columns:1fr!important;gap:12px}
+ .direction-b .sg-guide{display:grid!important;grid-template-columns:40% 1fr;align-items:stretch;min-height:0}
+ .direction-b .sg-guide-image{min-height:176px!important;height:auto!important}
+ .direction-b .sg-guide-image:after{display:none}
+ .direction-b .sg-guide .sg-guide-copy{position:static!important;height:auto!important;display:flex;flex-direction:column;justify-content:center;padding:16px 16px 16px 14px!important;background:#151b2c}
+ .direction-b .sg-guide .sg-guide-copy h3{font-size:1.2rem!important;margin:2px 0 6px}
+ .direction-b .sg-guide .sg-guide-description{font-size:.98rem!important;line-height:1.55!important}
+
+ /* 일일운세·1:1 대화 */
+ .hm-copy{padding:22px 18px!important}.hm-duo .conversation-banner-link{padding:22px 18px 0!important}
+ .hm-duo .conversation-banner-copy{max-width:64%!important}.hm-duo .conversation-banner-portraits{width:46%!important}
+ .hm-duo .conversation-banner-copy p{line-height:1.55!important}
+
+ /* 사주 풀이·궁합 카드 */
+ .direction-b .ms-copy{padding:26px 20px!important}.direction-b .ms-copy b,.direction-b .ms-copy small{max-width:72%!important;line-height:1.55!important}
+ .direction-b .ms-gunghap .ms-copy b,.direction-b .ms-gunghap .ms-copy small{max-width:none!important}
+
+ /* 이용 안내는 한 칸씩 */
+ .direction-b .cv-conditions{grid-template-columns:1fr!important}
+ .direction-b .cv-conditions p{line-height:1.6}
+
+ /* 결과 미리 보기 편지 */
+ .direction-b .rp-stage{padding:16px 12px!important}.direction-b .rp-letter{padding:20px 16px!important}
+ .direction-b .rp-letter p{font-size:1.04rem!important;line-height:1.7!important}.direction-b .rp-letter h3{font-size:1.4rem!important}
+
+ /* 풀이 방식 */
+ .direction-b .jr-trust{padding:24px 14px!important}.direction-b .jr-trust li{padding:18px 16px!important}
+ .direction-b .jr-trust li>b{width:38px!important;height:38px!important;font-size:.95rem!important}
+ .direction-b .jr-trust li p{line-height:1.65!important}
+
+ /* 자주 묻는 질문 */
+ .direction-b .cv-faq details>div>p,.direction-b .cv-faq details p{line-height:1.7!important}
+ .direction-b .cv-faq summary{padding:16px!important;line-height:1.45}
+ .direction-b .cv-faq details>div{padding:0 16px 20px!important}
+}

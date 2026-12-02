@@ -2,6 +2,8 @@
 import ProductIntroduction from '@/components/palace/ProductIntroduction'
 
 import { useState, useRef, useSyncExternalStore } from 'react'
+import ProductClosed from '@/app/components/ProductClosed'
+import { PRODUCT_OPEN } from '@/lib/product-status'
 import Link from 'next/link'
 import ResultEditorial from '@/app/components/reading/ResultEditorial'
 import { yearlyExample } from '@/lib/productExamples'
@@ -125,7 +127,7 @@ export default function YearlyPage() {
           <nav className="editorial-toc editorial-periods" aria-label="연도별 해석 목차">{SECTIONS.filter(s => viewResult[s.key as keyof YearlyResult]).map(s => <a href={`#yearly-${s.key}`} key={s.key}>{s.title} ↗</a>)}</nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
-              const content = result[s.key as keyof YearlyResult]
+              const content = viewResult[s.key as keyof YearlyResult]
               if (!content) return null
               return (
                 <div key={s.key} id={`yearly-${s.key}`} className="editorial-card scroll-mt-6 rounded-lg p-4 bg-[#17202c] border border-[#344151]">
@@ -164,6 +166,7 @@ export default function YearlyPage() {
 
         <ProductIntroduction product="yearly" />
 
+        {!PRODUCT_OPEN.yearly ? <ProductClosed character="baekhalma" text="사주 풀이 안에 올해 남은 기간과 내년의 흐름을 함께 담았어요." /> : <>
         <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
           <p className="text-xs text-[#c39c78] mb-3 font-medium">📆 정보를 입력하세요</p>
           <div className="space-y-3">
@@ -226,6 +229,7 @@ export default function YearlyPage() {
           style={{ background: '#c6a66d', color: '#17202c' }}>
           연도별 운세 이용 준비 중
         </button>
+        </>}
       </div>
     </div>
   )

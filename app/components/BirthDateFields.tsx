@@ -47,7 +47,7 @@ export default function BirthDateFields({
           <button key={t} type="button" onClick={() => onChange({ calType: t, isLeapMonth: t === 'lunar' ? isLeapMonth : false })}
             className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
             style={calType === t
-              ? { background: accentColor, color: 'white' }
+              ? { background: accentColor, color: '#19212E' }
               : { background: '#1F2937', color: '#9CA3AF', border: '1px solid #374151' }}>
             {t === 'solar' ? '양력' : '음력'}
           </button>
@@ -73,7 +73,7 @@ export default function BirthDateFields({
             checked={isLeapMonth && leapMonth === monthNum}
             disabled={leapMonth !== monthNum}
             onChange={e => onChange({ isLeapMonth: e.target.checked })}
-            className="accent-purple-500" />
+            className="accent-[#c9ac86]" />
           {leapMonth === monthNum
             ? `${year}년 ${leapMonth}월은 윤달이 있습니다. 윤달이면 체크하세요.`
             : `${year}년 윤달은 ${leapMonth}월입니다. 해당 월을 고르면 윤달을 선택할 수 있어요.`}

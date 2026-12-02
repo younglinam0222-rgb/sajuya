@@ -28,7 +28,7 @@
 | 인물 배너 바탕 | `#202735` |
 | 주요 글자 / 보조 글자 / 구분선 | `#f2f1ed` / `#a7afb9` / `#343b47` |
 | 홈 포인트 / 주 버튼 | `#c9ac86` / 밝은 아이보리 `#eeeae3`, 버튼 글자 `#19212e` |
-| 서체 | 원본 PalaceSans·PalaceSerif 파일 사용. B안 홈 큰 제목은 PalaceSans |
+| 서체 | 2026-12-01 운영자 요청으로 교체: 제목 함렛(Hahmlet), 본문 프리텐다드(Pretendard). 이전 파일은 한글 659자만 있어 글자가 섞여 보였음 |
 | 홈 최대 폭 | 1,120px, 데스크톱 좌우 패딩 32px |
 | 큰 배너 | 데스크톱 본문 최소 높이 510px, 제목 64px·행간 1.28, 인물 오른쪽 폭 54% |
 | 모바일 배너 | 767px 이하 본문 최소 높이 480px, 제목 36px. 359px 이하 패딩·글 영역 별도 조정 |
@@ -71,3 +71,21 @@
 | `app/components/home/refinement.css` | 1440px에서 고정 하단 메뉴가 `충전하기` 버튼을 가림. `scrollIntoView`가 버튼을 뷰포트 맨 아래에 두면 `.sg-bottom`과 겹침. `padding-bottom`과 `scroll-margin-bottom`을 늘려 클릭 가능하게 함 |
 | `app/components/reading/ReadingResult.tsx` | 목차 클릭이 `preventDefault`만 하고 `behavior: instant`로 이동해 해시가 비어 보임. 목차를 닫은 뒤 해당 챕터로 스크롤. 긴 본문 앞에도 공유 영역을 둠 |
 | `app/components/reading/approved-b.css` | 닫힌 `<details>`의 `nav`에 `display:grid`가 남아 챕터 위에 목차 링크가 겹침. 닫힘=`display:none`, 열림=`grid`. 목차 `z-index`와 챕터 `scroll-margin-top` 추가 |
+| `app/components/home/SampleHome.tsx`, `data.ts` | 화면에 `h1`이 네 개여서 첫 배너만 `h1`, 나머지는 `h2`(같은 모양 `.sg-hero-title`). 궁합·대운 배너가 이용할 수 없는 화면으로 바로 이어져, 현재 이용 가능한 사주 풀이로 연결하고 준비 중 문구를 배너에 먼저 표시. 궁합·대운 자체는 열지 않음 |
+| `app/components/reading/ReadingResult.tsx`, `premium-results.css` | 결과 순서는 그대로 두고 맨 위에 결론 요약과 근거·상세·흐름·주의·실행 바로가기를 추가. 원국 아래 계산 기준 설명 추가 |
+| `app/saju`, `app/daily`, `app/s` 등 | 이전 보라·분홍·파랑 강조색을 승인된 네 인물 색으로 통일. 밝은 강조색 위 글자는 `#19212e` |
+| `app/components/motion/*`, `SampleHome.tsx`, `ReadingResult.tsx` | 2026-12-01 운영자 승인으로 기다림·결과 첫 화면·홈 첫 화면 세 곳에만 움직임 추가. 동작 줄이기에서는 멈추고, 홈은 기존 일시 정지 버튼으로 함께 멈추며, 결과 장면은 처음 한 번만 나오고 바로 건너뛸 수 있음 |
+| 홈·예시·로그인·준비 중 상품 | 2026-12-01 운영자 요청. 중복된 첫 이용 안내 제거, 풀이 방식 접기, 예시는 앞 세 편만 펼침과 백할매 말투, 입력 후 로그인, 모든 로그인 화면에 같은 동의, 준비 중 상품의 입력칸을 안내로 교체(상품은 열지 않음) |
+| `app/saju`, `app/daily`, `components/flow/*`, `ReadingResult.tsx`, `app/price` | 2026-12-01 운영자 요청. 사주 입력 4단계, 고민의 반영 위치 표시, 핵심 3가지와 계산 근거, 접는 카드, 이용 안내와 가격. 결과 12편→전략→질문 순서는 유지, 결제는 활성화하지 않음 |
+| `SampleHome.tsx`, `MenuShowcase.tsx`, `menu-showcase.css` | 2026-12-01 운영자 요청. 비슷한 두 제목을 ‘누구에게 들어볼까요?’와 ‘어떤 풀이를 받아볼까요?’로 구분, 네 인물 카드에 움직임, 사주·궁합·운세 메뉴를 기존 인물과 새 그림으로 교체. 궁합·대운·택일·연도별은 준비 중 유지, 일시 정지와 동작 줄이기 적용 |
+| `app/typography.css`, `app/fonts/*`, `home-lower.css`, `ConversionContent.tsx` | 2026-12-01 운영자 요청. 글씨 전체 교체, 결과 미리 보기·일일운세·1:1 대화·풀이 방식·자주 묻는 질문 구역을 다시 디자인. 풀이 방식은 다시 펼침 |
+| `home/data.ts`, `home/home.css` | 2026-12-02 운영자 요청. 첫 배너 제목의 쉼표를 빼고, 배너 아래 순서 표시의 왼쪽 선을 제목과 맞춤 |
+| `MenuShowcase.tsx`, `menu-showcase.css` | 2026-12-02 운영자 요청. 궁합 카드의 물결선을 빼고 두 사람을 감싸는 하트가 양쪽에서 그려져 만나는 장면으로 교체 |
+| `portraits-v2/gumiho-moon.webp` | 2026-12-02 운영자 선택(A 달빛 보라). 백할매와 겹치던 구미호의 옷과 부채를 달빛 보라 옷·흰 매화 부채로 바꿈. 얼굴과 머리카락은 원본 그대로, 원본 파일은 보존 |
+| `home/scene.css`, `TopicPicker.tsx`, `SampleHome.tsx`, `MenuShowcase.tsx`, `public/scenes/*`, `saju/page.tsx` | 2026-12-02 운영자 요청(최종 업그레이드). 인물별 배경, 배너 제목 물음표와 상품 이름표, 손가락으로 넘기기, 고민 6가지 바로 고르기, 준비 중 상품 축소, 인물 카드 글 판, 공유 줄을 아래로 |
+| 전체 색, `public/scenes/*-hanok.webp`, `gumiho-silk.webp`, `home/scene.css` | 2026-12-02 운영자 선택(A 한옥의 저녁). 중국풍으로 보이던 남색·보라·금색의 채도를 낮춰 먹빛·나무빛으로 바꾸고, 한옥 띠살문·달항아리·매화 담장·주상절리 배경과 소색 명주 옷으로 교체. 홈의 빛가루와 안개 제거. 밝기는 유지 |
+| 전체 색, `public/scenes/*-night.webp`, `MenuShowcase.tsx`, `home/scene.css` | 2026-12-02 운영자 요청. 먹빛 전환을 되돌려 남색·자주·금빛 색감과 그림 네 칸을 복원하고, 하트 궁합·한옥 배경·구미호 소색 옷·고민 고르기와 합침 |
+| `public/scenes/doryeong-moon.webp` | 2026-12-02 운영자 요청. 도령 배경을 책장 없이 달빛 비치는 창호와 나뭇가지 그림자로 교체 |
+| `home/readable.css` | 2026-12-02 운영자 요청. 휴대전화 가독성: 좁던 글 폭을 넓히고(인물 카드 가로 배치, 이용 안내 한 칸, 겹친 카드 여백 축소), 줄간격 1.9→1.6~1.7 |
+| 2026-12-02 | 사주 입력을 원래처럼 한 화면으로 되돌림(신령→주제→족집게→기본정보→지역→결혼·직업). 대략 시간·12시진 버튼 항상 펼침(사주·일일운세). 색감·디자인은 B안 유지 |
+| 2026-12-02 | 대운 재오픈 준비: 공통 한 화면 입력(ProductFlow), 서버 만세력·10년 대운 표, 결과에 대운 표(지금 표시), 처음 1회 무료 |

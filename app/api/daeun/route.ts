@@ -1,70 +1,53 @@
-import { guardedGeneration, recordUsage } from '@/lib/generation-guard'
+import { generationDate, guardedGeneration } from '@/lib/generation-guard'
+import { productStatus } from '@/lib/product-trial'
 import { NextRequest, NextResponse } from 'next/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { askJson, wireResponse } from '@/lib/product-ai'
+import { chartPrompt, daeunChart, daeunTable } from '@/lib/product-facts'
+import { characterVoice } from '@/lib/product-voice'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+export function GET(req: NextRequest) { return productStatus(req, 'daeun') }
 
+/** 대운: 서버가 원국과 10년 대운 표를 계산하고, AI는 그 표 안에서만 풀이한다. */
 async function generate(req: NextRequest) {
   try {
-    const { name, year, month, day, hour, gender } = await req.json()
+    const input = await req.json()
+    const today = generationDate()
+    const chart = daeunChart(input, today.year)
+    const current = chart.rows[chart.now]
+    const age = today.year - chart.solar.year + 1
+    const hourNote = chart.hour ? '' : '\n태어난 시각을 몰라 시주를 빼고, 대운 시작 나이는 정오 기준 어림값이다. 이 점을 결과에 한 번 짧게 밝혀라.'
 
-    const currentYear = new Date().getFullYear()
-    const age = currentYear - parseInt(year) + 1
-    const animals = ['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지']
-    const animal = animals[(parseInt(year) - 4) % 12]
-    const genderStr = gender === 'male' ? '남성' : '여성'
-    const hourStr = hour !== '' ? `${hour}시` : '시간 미상'
+    const prompt = `대운(10년 단위 큰 흐름) 풀이를 해줘.
 
-    const prompt = `사주명리학 대운 분석을 해줘.
+상담자: ${input.name} · ${input.gender === 'female' ? '여성' : '남성'} · ${today.year}년 기준 세는나이 ${age}세
+${chartPrompt(chart.manse)}
 
-상담자: ${name} (${year}년 ${month}월 ${day}일 ${hourStr}생, ${animal}띠, ${genderStr}, 현재 ${age}세)
-현재 연도: ${currentYear}년
+[10년 대운 표 — 서버 계산값(세는나이). 반드시 이 표만 근거로 쓰고, 표에 없는 대운이나 나이·연도를 만들지 마라]
+${daeunTable(chart.rows)}
+지금 대운: ${current ? `${current.startAge}~${current.endAge}세(${current.startYear}~${current.endYear}년) ${current.ganzhi}, ${current.elements} 기운` : '표 범위 밖'}${hourNote}
 
-반드시 아래 JSON 형식으로만 반환. 마크다운 코드블록 절대 금지.
+규칙
+- 지금 대운이 원국의 일간(나)과 어떤 관계인지(돕는지·누르는지·기운을 빼는지)를 오행으로 풀어 설명해라.
+- 다음 대운으로 넘어가는 연도는 표의 연도 그대로 써라.
+- 사건을 단정하지 말고 "~할 가능성이 높아", "~일 수 있어"처럼 말해라. 질병 진단, 투자 수익, 합격·이별 확정 표현 금지.
+- 숫자 점수, "상위 몇 %", 재산 금액을 만들지 마라.
 
+반드시 아래 JSON 형식으로만 반환. 마크다운 코드블록 금지.
 {
-  "current": "현재 대운 분석 (4~5문장, 현재 어떤 대운 기간인지, 에너지 특성, 전반적인 영향)",
-  "next10": "향후 10년 흐름 (3~4문장, 구체적 시기별 변화 언급)",
-  "career": "직업·재물 대운 (3~4문장)",
-  "love": "인연·관계 대운 (3~4문장)",
-  "health": "건강 대운 (3~4문장, 주의해야 할 신체 부위 포함)",
-  "warning": "⚠️ 조심할 것들 (2~3문장, 이 대운에서 특히 주의할 시기와 이유)",
-  "advice": "신령의 핵심 조언 (2문장)"
+  "current": "지금 대운 풀이 (4~5문장, 표의 지금 대운 간지·나이·연도를 그대로 인용)",
+  "next10": "다음 대운으로 넘어가며 달라지는 점 (3~4문장, 표의 다음 구간 연도 인용)",
+  "career": "일·재물 흐름 (3~4문장)",
+  "love": "인연·관계 흐름 (3~4문장)",
+  "health": "몸과 생활 리듬 (2~3문장, 진단하지 말고 생활 습관 위주)",
+  "warning": "이 대운에서 조심할 것 (2~3문장)",
+  "advice": "핵심 조언 (2문장)"
 }`
 
-    const stream = client.messages.stream({
-      model:  'claude-sonnet-4-5',
-      max_tokens: 1500,
-      system: '너는 무등산 신령님이야. 수천 년의 수련으로 대운의 흐름을 꿰뚫어본다. "허허..." 특유의 묵직하고 깊이 있는 말투로 분석한다. 반드시 JSON만 출력.',
-      messages: [{ role: 'user', content: prompt }],
-    }, {signal:req.signal, maxRetries:0})
-
-    const encoder = new TextEncoder()
-    const readable = new ReadableStream({
-      async start(controller) {
-       try {
-        for await (const chunk of stream) {
-          if (chunk.type === 'content_block_delta' && chunk.delta.type === 'text_delta') {
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: chunk.delta.text })}\n\n`))
-          }
-        }
-        const final = await stream.finalMessage()
-        await recordUsage(final.model, final.usage)
-        controller.enqueue(encoder.encode('data: [DONE]\n\n'))
-        controller.close()
-       } catch (error) { controller.error(error) }
-      },
-    })
-
-    return new NextResponse(readable, {
-      headers: {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive',
-      },
-    })
+    const result = await askJson('daeun', `${characterVoice(input.characterId, 'sinRyeong')} 너는 사주명리의 대운을 풀이한다. 주어진 계산값만 근거로 쓰고, 반드시 JSON만 출력한다.`, prompt,
+      ['current', 'next10', 'career', 'love', 'health', 'warning', 'advice'], req.signal)
+    return wireResponse({ ...chart.manse, daeun: chart.rows, currentDaeun: chart.now, readingDate: today.iso, solar: chart.solar }, result)
   } catch (e) {
-    console.error(e)
+    console.error('[daeun]', e instanceof Error ? e.message : 'error')
     return NextResponse.json({ error: '서버 오류' }, { status: 500 })
   }
 }

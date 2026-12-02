@@ -244,7 +244,7 @@ export const CHARACTERS: Record<string, Character> = {
     name: '구미호 선생',
     title: '연애와 인연의 지배자',
     description: '천 년의 연애 경험. 요염한 독설 뒤에 진심 어린 조언.',
-    image: '/characters/portraits-v2/gumiho.webp',
+    image: '/characters/portraits-v2/gumiho-silk.webp',
     systemPrompt: GUMIHO_PROMPT,
     sections: [
       { id: 'loveStyle', title: '💋 연애 스타일', free: true },

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 
 const portraits = {
-  gumiho: { name: '구미호 선생', src: '/characters/portraits-v2/gumiho.webp' },
+  gumiho: { name: '구미호 선생', src: '/characters/portraits-v2/gumiho-silk.webp' },
   sinryeong: { name: '무등산 신령님', src: '/characters/portraits-v2/sinryeong.webp' },
   doryeong: { name: '근본도령', src: '/characters/portraits-v2/doryeong.webp' },
 } as const

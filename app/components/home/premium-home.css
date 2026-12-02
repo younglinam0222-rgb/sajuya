@@ -30,7 +30,7 @@
 
 /* Approved editorial direction: retain section order and character identities. */
 .direction-b{--sg-paper:#101724;--sg-ink:#fff2db;--sg-muted:#c7c4c2;--sg-line:#a67f494d;background:radial-gradient(ellipse at 90% 5%,#41233455,transparent 35%),#101724;font-size:1rem}
-.direction-b .sg-heading h2,.direction-b .sg-hero h1,.direction-b .sg-welcome h2{font-family:var(--palace-serif);font-weight:650;letter-spacing:-.035em;line-height:1.4}
+.direction-b .sg-heading h2,.direction-b .sg-hero .sg-hero-title,.direction-b .sg-welcome h2{font-family:var(--palace-serif);font-weight:650;letter-spacing:-.035em;line-height:1.4}
 .direction-b .sg-heading h2{font-size:clamp(1.6rem,3vw,2.3rem)}
 .direction-b .sg-hero{border:1px solid #bc935b88;border-radius:24px;background:#202735;box-shadow:0 18px 50px #0004}
 .direction-b .sg-primary{border:1px solid #d8b16f!important;border-radius:10px;font-size:1rem!important;box-shadow:0 4px 16px #0003}
@@ -137,3 +137,9 @@
 @media(max-width:820px){.direction-b .jr-trust ol{grid-template-columns:1fr}.direction-b .jr-trust li{padding:20px}.direction-b .cv-proof-aside ol{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.direction-b .cv-proof,.direction-b .jr-trust,.direction-b .cv-faq{padding:20px 16px;border-radius:18px}.direction-b .cv-proof-aside{padding:15px}.direction-b .cv-proof-aside ol{grid-template-columns:1fr}.direction-b .cv-faq summary{padding:16px;min-height:60px}.direction-b .cv-faq details>div{padding:18px 16px}.direction-b .sg-bottom a{font-size:.6875rem;min-height:50px;gap:2px}.direction-b .sg-bottom a svg{width:20px;height:20px}}
 @media(max-width:350px){.direction-b .sg-bottom{padding-inline:3px}.direction-b .sg-bottom a{font-size:.625rem}.direction-b .cv-tabs button{padding:7px 12px}}
+/* 한글 낱말이 줄 끝에서 잘리지 않게 */
+.direction :is(h1,h2,h3,h4,p,b,span,small,li,a,button,aside,summary,label){word-break:keep-all;overflow-wrap:break-word}
+.direction-b .sg-heading h2,.direction-b .cv-proof h2,.direction-b .sg-hero-title{word-break:keep-all!important;overflow-wrap:break-word!important}
+.direction-b .cv-sample-meta small{color:#6b4a3a!important}
+.direction-b .jr-more>summary{display:flex;align-items:center;min-height:52px;cursor:pointer;color:#f0d9ae;font-size:1rem}.direction-b .jr-more[open]>summary{margin-bottom:14px}
+@media(max-width:600px){.direction-b .sg-section{margin-top:48px}.direction-b .cv-proof-aside ol{display:none}}

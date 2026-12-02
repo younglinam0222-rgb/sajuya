@@ -53,7 +53,7 @@ export default function ContentNoticeForm({ onConfirmed, submitLabel = '확인�
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-gray-800 bg-[#111118] p-4">
+      <div className="rounded-2xl border border-gray-800 bg-[#1b2330] p-4">
         <h2 className="text-white text-sm font-bold mb-3">콘텐츠 안내</h2>
         <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">
           {CONTENT_NOTICE_BODY}
@@ -73,7 +73,7 @@ export default function ContentNoticeForm({ onConfirmed, submitLabel = '확인�
           type="checkbox"
           checked={checked}
           onChange={(e) => setChecked(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-purple-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#c9ac86] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9ac86]"
         />
         <label
           htmlFor="content-notice-ack"
@@ -90,7 +90,7 @@ export default function ContentNoticeForm({ onConfirmed, submitLabel = '확인�
         onClick={handleSubmit}
         disabled={!checked || saving}
         className="w-full py-3.5 rounded-2xl font-bold text-sm text-white disabled:opacity-40 disabled:cursor-not-allowed"
-        style={{ background: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}
+        style={{ background: '#EEEAE3', color: '#19212E' }}
       >
         {saving ? '저장 중...' : submitLabel}
       </button>

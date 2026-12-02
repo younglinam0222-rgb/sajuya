@@ -70,7 +70,7 @@ export default function ReviewsPage() {
   }
   return <main className="rv-board">
     <div className="mx-auto max-w-md px-4 pb-24 pt-5">
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm text-[#d4bc92]">← 사주보살으로</Link>
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm text-[#d4bc92]">← 사주보살로</Link>
       <p className="mt-5 text-xs font-semibold tracking-widest text-[#c6a66d]">사주보살 이용 이야기</p>
       <h1 className="mb-3 mt-2 text-2xl font-bold">다녀간 분들의 이야기</h1>
       <p className="mb-6 text-sm leading-7 text-[#c4cdd8]">어떤 점이 좋았나요? 아쉬웠던 점도 편하게 남겨주세요. 실제 풀이 결과를 이용한 회원이 작성하는 공간이에요.</p>

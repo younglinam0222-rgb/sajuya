@@ -40,8 +40,8 @@ export default function SiteShareBar() {
         objectType: 'feed',
         content: {
           title: '사주보살',
-          description: '일일운세 첫 1회 무료 · 나를 읽는 사주 풀이',
-          imageUrl: `${window.location.origin}/characters/portraits-v2/baekhalma.webp`,
+          description: '나를 읽는 사주 풀이, 네 안내자가 쉬운 말로',
+          imageUrl: `${window.location.origin}/og.jpg`,
           link: { mobileWebUrl: url, webUrl: url },
         },
         buttons: [{ title: '사주보살 둘러보기', link: { mobileWebUrl: url, webUrl: url } }],

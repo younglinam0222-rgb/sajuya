@@ -2,6 +2,8 @@
 import ProductIntroduction from '@/components/palace/ProductIntroduction'
 
 import { useState, useRef, useSyncExternalStore } from 'react'
+import ProductClosed from '@/app/components/ProductClosed'
+import { PRODUCT_OPEN } from '@/lib/product-status'
 import Link from 'next/link'
 import ResultEditorial from '@/app/components/reading/ResultEditorial'
 import { gunghapExample } from '@/lib/productExamples'
@@ -187,7 +189,7 @@ export default function GunghapPage() {
     return (
       <div className="palace-page palace-gunghap min-h-screen bg-[#0c1119] flex flex-col items-center justify-center text-white px-4">
         <div className="w-20 h-20 rounded-full overflow-hidden mb-4 border-2 border-[#bf94a4]">
-          <img src="/characters/portraits-v2/gumiho.webp" alt="구미호" className="w-full h-full object-cover object-top" />
+          <img src="/characters/portraits-v2/gumiho-silk.webp" alt="구미호" className="w-full h-full object-cover object-top" />
         </div>
         <p className="text-lg font-bold mb-2">{form.name1}님과 {form.name2}님의 궁합 분석 중...</p>
         <p className="text-[#a7b3c3] text-sm mb-8">구미호 선생이 두 사람의 인연을 살펴보고 있어요</p>
@@ -200,7 +202,7 @@ export default function GunghapPage() {
 
   if (stage === 'result' || (sample && stage === 'input')) {
     const viewForm = sample ? { ...form, name1: '가상 인물 A', name2: '가상 인물 B' } : form
-    const viewResult = sample ? gunghapExample : result
+    const viewResult: Partial<GunghapResult> = sample ? gunghapExample : result
     return (
       <div className="palace-page palace-gunghap editorial-result min-h-screen bg-[#0c1119] text-white pb-24">
         <div className="max-w-md mx-auto px-4 pt-6">
@@ -224,12 +226,12 @@ export default function GunghapPage() {
           </section>
           <div className="editorial-summary"><span>관계 유형</span><strong>{viewForm.relationship}</strong><span>열람 안내</span><strong>아래 목차에서 주제를 선택하세요</strong></div>
           <nav aria-label="궁합 해석 목차" className="editorial-toc mb-4 flex flex-wrap gap-2">
-            {SECTIONS.filter(section => result[section.key as keyof GunghapResult]).map(section =>
+            {SECTIONS.filter(section => viewResult[section.key as keyof GunghapResult]).map(section =>
               <a key={section.key} href={`#compat-${section.key}`} className="rounded-full border border-[#d8ae6a] px-3 py-2 text-sm text-[#f3d8a5]">{section.title}</a>)}
           </nav>
           <div className="space-y-3">
             {SECTIONS.map(s => {
-              const content = result[s.key as keyof GunghapResult]
+              const content = viewResult[s.key as keyof GunghapResult]
               if (!content) return null
               return (
                 <div key={s.key} id={`compat-${s.key}`} className="editorial-card rounded-lg p-4 bg-[#17202c] border border-[#344151] scroll-mt-6">
@@ -268,6 +270,7 @@ export default function GunghapPage() {
 
         <ProductIntroduction product="gunghap" />
 
+        {!PRODUCT_OPEN.gunghap ? <ProductClosed character="gumiho" text="사주 풀이에서 ‘연애/결혼’을 고르면 내 관계 방식과 질문에 대한 답을 읽을 수 있어요." /> : <>
         <div className="bg-[#17202c] rounded-lg p-4 mb-4 border border-[#344151]">
           <p className="text-xs text-[#bf94a4] mb-3 font-medium">💕 두 사람의 정보를 입력하세요</p>
 
@@ -302,6 +305,7 @@ export default function GunghapPage() {
           style={{ background: '#c6a66d', color: '#17202c' }}>
           궁합 이용 준비 중
         </button>
+        </>}
       </div>
     </div>
   )

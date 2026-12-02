@@ -27,3 +27,4 @@
 .rv-board textarea{font-size:1rem;line-height:1.9;border-radius:4px;min-height:150px}
 .rv-board :focus-visible,.rv-preview :focus-visible{outline:2px solid #c6a66d;outline-offset:3px}
 @media(max-width:359px){.rv-preview,.rv-board>div{padding-left:18px;padding-right:18px}.rv-board .rv-form{padding:20px 14px}.rv-preview-title{gap:8px}.rv-preview-title h2{font-size:1.25rem}}
+.rv-board :is(h1,h2,p){word-break:keep-all;overflow-wrap:anywhere}

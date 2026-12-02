@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white pb-24">
+    <div className="min-h-screen bg-[#141a24] text-white pb-24">
       <div className="max-w-md mx-auto px-4 pt-6">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/" className="text-gray-400 text-xl">←</Link>
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
             <ul className="space-y-1 text-gray-400">
               <li>• 개인정보 열람, 수정, 삭제 요청 가능</li>
               <li>• 회원 탈퇴 시 개인정보 삭제</li>
-              <li>• 문의: <span className="text-purple-400">sajuya.help@gmail.com</span></li>
+              <li>• 문의: <span className="text-[#d4bc92]">sajuya.help@gmail.com</span></li>
             </ul>
           </section>
 
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-white font-bold mb-2">7. 개인정보 보호 책임자</h2>
             <p className="text-gray-400">개인정보 관련 문의는 아래로 연락해 주세요.</p>
-            <p className="text-purple-400 font-medium mt-1">sajuya.help@gmail.com</p>
+            <p className="text-[#d4bc92] font-medium mt-1">sajuya.help@gmail.com</p>
           </section>
 
           <section>

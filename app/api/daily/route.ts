@@ -1,4 +1,5 @@
-import { guardedGeneration, recordUsage } from '@/lib/generation-guard'
+import { generationDate, guardedGeneration, recordUsage } from '@/lib/generation-guard'
+import { endsCompletely } from '@/lib/reading-quality'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { getServerSession } from 'next-auth'
@@ -33,7 +34,7 @@ export async function GET() {
     const {data:rows,error}=await supabase.from('readings').select('share_id,saju_data,ai_result,character_id,created_at').eq('user_id',userId).eq('product','daily').eq('access_verified',true).order('created_at',{ascending:false}).limit(1)
     if(error) throw error
     const row=rows?.[0]
-    const date=row ? new Date(row.created_at).toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'}) : null
+    const date=row ? row.saju_data?.saju?.readingDate ?? new Date(row.created_at).toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'}) : null
     return NextResponse.json({cached:row&&date===today?{manse:row.saju_data.saju,result:JSON.parse(row.ai_result),characterId:row.character_id,shareId:row.share_id}:null,
       birthProfile:row?.saju_data?.form??null,trialUsed:!!row},{headers:{'Cache-Control':'private, no-store'}})
 
@@ -109,11 +110,51 @@ const CHARACTER_VOICE: Record<string, string> = {
   sinRyeong: `너는 무등산 신령님이야. 묵직하고 근엄. "허허", "그래", "이 친구" 씀. 자연 비유 씀.`,
 }
 
+const TEXT_KEYS = ['overall', 'money', 'love', 'health', 'lucky', 'warning', 'today_word'] as const
+const SCORE_KEYS = ['overall_score', 'money_score', 'love_score', 'health_score'] as const
+function parseDaily(raw: string): Record<string, unknown> {
+  const clean = raw.replace(/```(?:json)?/g, '').trim()
+  const start = clean.indexOf('{'), end = clean.lastIndexOf('}')
+  if (start === -1 || end === -1) throw new Error('daily format')
+  const value = JSON.parse(clean.slice(start, end + 1)) as Record<string, unknown>
+  for (const key of TEXT_KEYS) if (typeof value[key] !== 'string' || !(value[key] as string).trim()) throw new Error('daily missing')
+  for (const key of ['overall', 'money', 'love', 'health', 'warning']) if (!endsCompletely(value[key])) throw new Error('daily truncated')
+  for (const key of SCORE_KEYS) {
+    const score = Math.round(Number(value[key]))
+    if (!Number.isFinite(score) || score < 0 || score > 100) throw new Error('daily score')
+    value[key] = score
+  }
+  return value
+}
+async function createDaily(prompt: string, signal: AbortSignal) {
+  let last: unknown
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await client.messages.create({
+        model: 'claude-sonnet-4-6',
+        max_tokens: attempt === 1 ? 1800 : 2600,
+        system: '너는 사주보살 서비스의 일일운세 캐릭터야. 반드시 순수 JSON만 출력. 마크다운 코드블록 절대 금지.',
+        messages: [{ role: 'user', content: prompt }],
+      }, { signal, maxRetries: 0 })
+      await recordUsage(response.model, response.usage)
+      if (response.stop_reason === 'max_tokens') throw new Error('daily truncated')
+      const block = response.content.find(item => item.type === 'text')
+      return parseDaily(block?.type === 'text' ? block.text : '')
+    } catch (error) {
+      last = error
+      const status = (error as { status?: number }).status
+      if (signal.aborted || (status && status < 500 && status !== 429)) break
+      console.error(JSON.stringify({ tag: '사주보살:daily', attempt, reason: error instanceof Error ? error.message.slice(0, 60) : 'unknown', status }))
+    }
+  }
+  throw last instanceof Error ? last : new Error('daily failed')
+}
+
 async function generate(req: NextRequest) {
   try {
     const { name, year, month, day, hour, gender, characterId, calType, longitude } = await req.json()
     // Access and the lifetime trial reservation are enforced by guardedGeneration.
-    const now = koreanDate()
+    const now = generationDate()
     const todayStr  = `${now.year}년 ${now.month}월 ${now.day}일`
     const genderStr = gender === 'male' ? '남성' : '여성'
     const calTypeStr = calType === 'lunar' ? '음력' : '양력'
@@ -145,6 +186,9 @@ ${voice}
 - "~가 아니라 ~야" / "봐봐, ~잖아" / "솔직히 ~" 패턴 섞어서
 - 판결하듯이 써. 읽으면 "맞다" 싶게
 - 각 섹션 3~4문장. 구체적으로.
+- 건강은 생활 습관만 말하고 병 이름이나 진단을 쓰지 마.
+- 반드시 일어난다고 단정하지 마. 입력하지 않은 직업·가족·연인을 지어내지 마.
+- 모든 문장을 마침표로 끝내.
 
 반드시 아래 JSON만 출력. 마크다운 없이. 점수는 0~100 사이 정수.
 
@@ -163,30 +207,15 @@ ${voice}
 }
 `
 
-    // ── 논스트리밍으로 완성 후 전송 (파싱 안정성) ──────
-    const response = await client.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1500,
-      system: '너는 사주보살 서비스의 일일운세 캐릭터야. 반드시 순수 JSON만 출력. 마크다운 코드블록 절대 금지.',
-      messages: [{ role: 'user', content: prompt }],
-    }, {signal:req.signal, maxRetries:0})
-
-    await recordUsage(response.model, response.usage)
-    const raw = response.content[0].type === 'text' ? response.content[0].text : ''
-    const clean = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
-    const s = clean.indexOf('{'), e = clean.lastIndexOf('}')
-    if (s === -1 || e === -1) throw new Error('JSON 파싱 실패')
-
-    const parsed = JSON.parse(clean.slice(s, e + 1))
-    console.log('[일일운세] 생성 완료:', response.usage.output_tokens, 'tok')
-
+    // ── 완성된 결과만 보낸다. 끊김·형식 오류는 한 번 더 만든다. ──────
+    const parsed = await createDaily(prompt, req.signal)
 
     // ── SSE로 만세력 + 결과 전송 ────────────────────────
     const encoder = new TextEncoder()
     const readable = new ReadableStream({
       start(controller) {
         controller.enqueue(encoder.encode(
-          `data: ${JSON.stringify({ type: 'manse', data: { ...manse, todayPillar } })}\n\n`
+          `data: ${JSON.stringify({ type: 'manse', data: { ...manse, todayPillar, readingDate: now.iso } })}\n\n`
         ))
         const jsonStr = JSON.stringify(parsed)
         const chunkSize = 200

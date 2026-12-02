@@ -10,7 +10,7 @@ interface Reading {
   share_id: string
   character_id: string
   created_at: string
-  saju_data: string | {form?: {name?:string}}
+  saju_data: string | {form?: {name?:string; questionIntent?:string; conversation?:{sourceId?:string}}}
   is_paid: boolean
   access_verified: boolean
   product: string
@@ -22,10 +22,15 @@ const CHAR_NAMES: Record<string, string> = {
   gumiho: '구미호 선생',
   sinRyeong: '무등산 신령님',
 }
+const PRODUCT_NAMES: Record<string, string> = {
+  saju: '사주 풀이', daily: '일일운세', conversation: '1:1 대화', chat: '선택형 상담',
+  gunghap: '궁합', daeun: '대운', yearly: '연도별 운세', taekil: '택일',
+}
+const productName = (product: string) => PRODUCT_NAMES[product] ?? '풀이'
 const CHAR_IMG: Record<string, string> = {
   baekhalma: '/characters/portraits-v2/baekhalma.webp',
   doRyeong: '/characters/portraits-v2/doryeong.webp',
-  gumiho: '/characters/portraits-v2/gumiho.webp',
+  gumiho: '/characters/portraits-v2/gumiho-silk.webp',
   sinRyeong: '/characters/portraits-v2/sinryeong.webp',
 }
 const CHAR_COLOR: Record<string, string> = {
@@ -40,6 +45,7 @@ export default function StoragePage() {
   const [readings, setReadings] = useState<Reading[]>([])
   const [loading, setLoading] = useState(true)
   const [showLogout, setShowLogout] = useState(false)
+  const [filter, setFilter] = useState('all')
 
   const [loadError, setLoadError] = useState('')
   const [loadedUser, setLoadedUser] = useState<string|null>(null)
@@ -56,9 +62,11 @@ export default function StoragePage() {
   }, [userId])
 
   const formatDate = (dateStr: string) => {
-    const d = new Date(dateStr)
-    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`
+    return new Date(dateStr).toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }).replaceAll('-', '.')
   }
+
+  const products = [...new Set(readings.map(reading => reading.product))]
+  const shown = filter === 'all' ? readings : readings.filter(reading => reading.product === filter)
 
   const getFormInfo = (sajuData: Reading['saju_data']) => {
     try { return (typeof sajuData==='string'?JSON.parse(sajuData):sajuData).form } catch { return null }
@@ -73,8 +81,8 @@ export default function StoragePage() {
           <div className="flex items-center gap-3">
             <Link href="/" className="text-[#a7b3c3] text-xl">←</Link>
             <div>
-              <h1 className="[font-family:var(--palace-serif)] text-xl font-bold">📦 보관함</h1>
-              <p className="text-[#a7b3c3] text-xs mt-0.5">내 사주 풀이 저장 목록</p>
+              <h1 className="[font-family:var(--palace-serif)] text-xl font-bold">보관함</h1>
+              <p className="text-[#a7b3c3] text-xs mt-0.5">내가 받은 이야기 모음</p>
             </div>
           </div>
 
@@ -141,15 +149,20 @@ export default function StoragePage() {
           </div>
         ) : (
           <>
-            <p className="text-xs text-[#a7b3c3] mb-3">총 {readings.length}개 풀이</p>
+            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="보관함 종류 고르기">
+              {['all', ...products].map(product => <button key={product} type="button" aria-pressed={filter === product} onClick={() => setFilter(product)}
+                className={`min-h-11 rounded-full border px-4 text-sm ${filter === product ? 'border-[#c6a66d] bg-[#c6a66d] font-bold text-[#17202c]' : 'border-[#455365] text-[#c4cdd8]'}`}>
+                {product === 'all' ? '전체' : productName(product)} {product === 'all' ? readings.length : readings.filter(reading => reading.product === product).length}
+              </button>)}
+            </div>
             <div className="space-y-3">
-              {readings.map(r => {
+              {shown.map(r => {
                 const form = getFormInfo(r.saju_data)
                 const color = CHAR_COLOR[r.character_id] ?? '#c6a66d'
                 const img = CHAR_IMG[r.character_id] ?? `/characters/portraits-v2/${r.character_id.toLowerCase()}.webp`
                 const name = CHAR_NAMES[r.character_id] ?? CHAR_NAMES[r.character_id==='doryeong'?'doRyeong':r.character_id==='sinryeong'?'sinRyeong':r.character_id] ?? r.character_id
                 return (
-                  <Link key={r.id} href={r.product==='conversation'?`/chat?guide=${r.character_id.toLowerCase()}&source=${encodeURIComponent(form?.conversation?.sourceId||'')}`:r.product==='chat'?'/consultation':`/result/${r.share_id}`}>
+                  <Link key={r.id} className="block" href={r.product==='conversation'?`/chat?guide=${r.character_id.toLowerCase()}&source=${encodeURIComponent(form?.conversation?.sourceId||'')}`:r.product==='chat'?'/consultation':`/result/${r.share_id}`}>
                     <div className="rounded-lg overflow-hidden bg-[#17202c] border border-[#344151] hover:border-[#5c6a7b] transition-all flex">
                       <div className="w-20 flex-shrink-0 overflow-hidden relative">
                         {img && <img src={img} alt={name} className="w-full h-full object-cover object-top opacity-80" />}
@@ -158,11 +171,12 @@ export default function StoragePage() {
                       <div className="flex-1 p-3">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-bold" style={{ color }}>{name}</span>
-                          {r.access_verified && (r.is_paid || ['daily','conversation'].includes(r.product)) && (
+                          {r.access_verified && (r.is_paid || ['daily','conversation','daeun','yearly','gunghap','taekil'].includes(r.product)) && (
                             <span className="text-xs px-1.5 py-0.5 rounded-full bg-[#d4bc92]/20 text-[#d4bc92]">{r.is_paid?'유료':'무료 체험'}</span>
                           )}
                         </div>
-                        {form && <p className="text-white font-bold text-sm mb-0.5">{form.name}님의 {r.product==='conversation'?'대화':r.product==='chat'?'선택형 상담':'사주'}</p>}
+                        <p className="text-white font-bold text-base mb-0.5 [word-break:keep-all]">{form?.name ? `${form.name}님의 ` : ''}{productName(r.product)}</p>
+                        {form?.questionIntent && <p className="text-sm text-[#d4bc92]">{form.questionIntent}</p>}
                         <p className="text-[#a7b3c3] text-xs">{formatDate(r.created_at)}</p>
                         <p className="text-xs mt-1.5 font-medium" style={{ color }}>다시 보기 →</p>
                       </div>

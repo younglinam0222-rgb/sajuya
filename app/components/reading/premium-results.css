@@ -71,3 +71,18 @@ body.palace-theme .rr.rr .rr-question-original span,body.palace-theme .rr.rr .rr
 body.palace-theme .rr.rr .rr-toc a{font-size:1rem;line-height:1.7;padding-block:12px}
 body.palace-theme .rr.rr .rr-reading-tools{flex-wrap:wrap;gap:12px}
 @media(max-width:540px){body.palace-theme .rr.rr .rr-inner{border-inline:0}body.palace-theme .rr.rr .rr-cover-copy{max-width:88%}body.palace-theme .rr.rr .rr-content{padding-inline:10px}}
+
+/* 결론 요약과 계산 기준 */
+.rr.rr .rr-overview>.rr-conclusion{margin:0 0 14px;color:#3e2830;font-size:1.125rem;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+.rr.rr .rr-conclusion-link{display:inline-flex;align-items:center;min-height:44px;color:#793c49;font-weight:700;text-underline-offset:4px}
+.rr.rr .rr-overview-list a span:first-child{flex:none;min-width:2.6em;word-break:keep-all}
+.rr.rr .rr-basis{margin:14px 0 0;padding:0 18px;border-top:1px solid #c9a87955;text-align:left}
+.rr.rr .rr-basis summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-size:.95rem;font-weight:700}
+.rr.rr .rr-basis ul{margin:0 0 12px;padding-left:1.2em;list-style:disc}
+.rr.rr .rr-basis li{margin:6px 0;font-size:.95rem;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.rr.rr .rr-prose p,.rr.rr .rr-status p{word-break:keep-all;overflow-wrap:anywhere}
+.rr.rr .rr-chapter h2,.rr.rr .rr-cover h1{word-break:keep-all;overflow-wrap:break-word}
+.rr.rr .rr-life-explain{color:#675249}.rr.rr .rr-life-row>span{color:#82415a;font-weight:700}
+.rr.rr .rr-toc small{word-break:keep-all}
+.rr.rr .rr-cover h1:focus{outline:none}
+.rr.rr .rr-mid{display:flex;align-items:center;justify-content:center;min-height:56px;margin:4px 0 22px;border-radius:14px;background:#eeeae3;color:#19212e;font-size:1.05rem;font-weight:700;text-decoration:none}

@@ -110,7 +110,7 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
       </button>
 
       {open && (
-        <div className="rounded-2xl border border-purple-900/40 bg-[#111118] p-4 space-y-3">
+        <div className="rounded-2xl border border-[#455365] bg-[#1b2330] p-4 space-y-3">
           <p className="text-sm font-bold">공유하기 전에 확인할 것</p>
           <p className="text-[11px] text-gray-500 leading-relaxed">
             링크를 받은 사람은 로그인·결제 없이 아래 미리보기와 같은 내용을 봅니다. 받은 사람이 다시 전달하거나 화면을 캡처할 수 있어요.
@@ -119,15 +119,15 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
             <input
               value={displayName}
               onChange={e => setDisplayName(e.target.value.slice(0, 12))}
-              className="mt-1 w-full rounded-xl bg-[#0a0a0a] border border-gray-800 px-3 py-2 text-sm text-white"
+              className="mt-1 w-full rounded-xl bg-[#141a24] border border-gray-800 px-3 py-2 text-sm text-white"
             />
           </label>
           <label className="flex items-center gap-2 text-xs text-gray-300">
             <input type="checkbox" checked={includePersonal} onChange={e => setIncludePersonal(e.target.checked)} />
             족집게 질문·답변도 포함
           </label>
-          <div className="rounded-xl bg-[#0a0a0a] border border-gray-800 p-3 max-h-56 overflow-auto">
-            <p className="text-xs text-purple-300 mb-2">공개될 실제 내용 미리보기</p>
+          <div className="rounded-xl bg-[#141a24] border border-gray-800 p-3 max-h-56 overflow-auto">
+            <p className="text-xs text-[#d4bc92] mb-2">공개될 실제 내용 미리보기</p>
             <p className="text-sm font-bold mb-2">{preview.displayName}님의 사주 풀이</p>
             <p className="text-[11px] text-gray-500 mb-2">
               판결문 {preview.titles.length}개 · 인생 전략 {preview.strategy ? '포함' : '없음'} · 족집게 {preview.includePersonal ? '포함' : '제외'}
@@ -143,7 +143,7 @@ export default function ReadingSharePanel({ shareId, isPaid, characterId, aiResu
           </div>
           {error && <p className="text-xs text-red-400">{error}</p>}
           <div className="grid grid-cols-2 gap-2">
-            <button disabled={busy} onClick={() => save(settings?.enabled ? 'update' : 'enable')} className="py-2.5 rounded-xl text-xs font-bold text-white bg-purple-700 disabled:opacity-40">
+            <button disabled={busy} onClick={() => save(settings?.enabled ? 'update' : 'enable')} className="py-2.5 rounded-xl text-xs font-bold text-[#19212e] bg-[#c9ac86] disabled:opacity-40">
               {settings?.enabled ? '설정 저장' : '공유 켜기'}
             </button>
             <button disabled={busy || !settings?.enabled} onClick={() => save('disable')} className="py-2.5 rounded-xl text-xs font-bold text-gray-300 bg-[#1a1a2e] disabled:opacity-40">

@@ -1,0 +1,16 @@
+@import './fonts/fonts.css';
+/* 글씨: 제목은 함렛, 본문은 프리텐다드. 제목 굵기를 하나로 맞추고 아주 작은 글씨를 없앤다. */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body.palace-theme{font-family:var(--palace-sans);letter-spacing:-.012em}
+body.palace-theme :is(button,input,select,textarea){font-family:inherit;letter-spacing:inherit}
+body.palace-theme :is(h1,h2,h3){font-family:var(--palace-serif);font-weight:600!important;letter-spacing:-.03em!important;text-wrap:balance}
+body.palace-theme :is(p,li,dd,small){text-wrap:pretty}
+body.palace-theme .text-xs{font-size:.875rem;line-height:1.65}body.palace-theme .text-sm{font-size:1rem;line-height:1.7}
+body.palace-theme :is(.text-\[10px\],.text-\[11px\]){font-size:.8125rem}
+body.palace-theme :is(.sg-brand,.mo-say,.rr-core-say,.fl-guide p,.rr-talk p,.ms-copy strong,.ms-mini-copy strong){letter-spacing:-.03em}
+.direction-b .sg-bottom a{font-size:.8125rem!important;letter-spacing:-.03em}
+.direction-b .sg-header-actions :is(a,button){font-size:.95rem!important}
+.direction-b .sg-footer :is(p,a){font-size:.95rem!important;line-height:1.8}
+/* 글꼴이 늦게 와도 홈 머리글이 두 줄로 바뀌지 않게 */
+@media(min-width:341px) and (max-width:767px){.direction-b .sg-header{flex-wrap:nowrap!important;gap:8px}.direction-b .sg-brand{flex:none;font-size:25px;white-space:nowrap}.direction-b .sg-header-actions{flex-wrap:nowrap!important;gap:clamp(7px,2.4vw,14px)!important;min-width:0}.direction-b .sg-header-actions :is(a,button){padding-inline:0!important;font-size:.875rem!important;white-space:nowrap;letter-spacing:-.04em}}
+@font-face{font-family:'Hahmlet Fallback';src:local('Malgun Gothic'),local('Apple SD Gothic Neo');size-adjust:96%}
