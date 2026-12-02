@@ -61,6 +61,7 @@ export default function SampleHome(){
    </section>
    {status==='authenticated'&&<aside className="jr-return"><span>내가 받은 이야기</span><h2>저장한 풀이를 이어 읽어보세요</h2><p>완성된 결과는 보관함에서 다시 확인할 수 있어요.</p><Link href="/storage">내 보관함 보기 →</Link></aside>}
    <SiteShareBar/>
+   <Link className="sg-business-entry" href="/start/business"><span>사업·재물 고민</span><strong>열심히 일하는데 돈이 빠듯하다면</strong><small>건물주 백할매와 내 사주 흐름 살펴보기 · 현재 무료</small><b>이야기 시작하기 →</b></Link>
    <div className="cv-value-strip"><b>한 번의 사주 풀이, 이런 이야기까지.</b><span>12개 해석 · 주의할 점 · 인생 전략 · 선택질문</span><small>입력한 사주 정보를 바탕으로 인공지능이 작성하는 해석</small></div>
    <Link className="sg-daily" href="/daily"><Icon name="sun" size={28}/><div><h2>일일운세 첫 1회 무료</h2><p>계정당 최초 1회 · 결과 재열람 무료</p></div><span>체험하기<Icon name="arrow" size={18}/></span></Link>
    <ConversationBanner/>

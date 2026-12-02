@@ -56,14 +56,6 @@ const FINAL_WORD_LABEL: Record<string, { icon: string; label: string }> = {
   sinRyeong: { icon: '🙏', label: '신령님의 마지막 당부' },
 }
 
-const LOADING_TIPS = [
-  '사주팔자 계산하는 중...',
-  '오행 분석하는 중...',
-  '판결문 12개 작성하는 중...',
-  '인생 흐름 계산하는 중...',
-  '전성기 전략 수립하는 중...',
-]
-
 type Stage = 'input' | 'loading' | 'result'
 type GenStatus = 'idle' | 'generating' | 'partial' | 'complete' | 'failed'
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed'
@@ -74,26 +66,15 @@ type FailedPart = {
   retryable: boolean
 }
 
-function LoadingScreen({ name, character, saving }: { name: string; character: typeof CHARACTERS[0]; saving?: boolean }) {
-  const [tipIdx, setTipIdx] = useState(0)
-  const [progress, setProgress] = useState(0)
-  useEffect(() => {
-    const t1 = setInterval(() => setTipIdx(i => (i + 1) % LOADING_TIPS.length), 2000)
-    const t2 = setInterval(() => setProgress(p => Math.min(p + 2, saving ? 99 : 90)), 300)
-    return () => { clearInterval(t1); clearInterval(t2) }
-  }, [saving])
+function LoadingScreen({ name, character }: { name: string; character: typeof CHARACTERS[0] }) {
   return (
-    <div className="min-h-screen bg-[#0a0a0f] flex flex-col items-center justify-center text-white px-4">
+    <div className="min-h-screen bg-[#0a0a0f] flex flex-col items-center justify-center text-white px-4 text-center" role="status" aria-live="polite">
       <div className="w-24 h-24 rounded-full overflow-hidden mb-6 border-2" style={{ borderColor: character.color }}>
-        <img src={character.img} alt={character.name} className="w-full h-full object-cover object-top animate-breathe" />
+        <img src={character.img} alt={character.name} className="w-full h-full object-cover object-top" />
       </div>
-      <h2 className="text-xl font-bold mb-1">{saving ? '풀이 저장 중...' : `${name}님의 사주 분석 중`}</h2>
-      <p className="text-gray-500 text-sm mb-8">{saving ? '잠시만 기다려주세요' : `${character.name}이(가) 보고 있어요`}</p>
-      <div className="w-72 h-1.5 bg-gray-800 rounded-full overflow-hidden mb-4">
-        <div className="h-full rounded-full transition-all duration-300"
-          style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${character.color}, ${character.color}aa)` }} />
-      </div>
-      <p className="text-gray-400 text-xs animate-pulse">{saving ? '저장 완료 후 자동으로 이동해요' : LOADING_TIPS[tipIdx]}</p>
+      <h2 className="text-xl font-bold mb-2">{name}님의 풀이를 준비하고 있어요</h2>
+      <p className="text-gray-300 text-sm leading-relaxed max-w-xs">출생정보를 계산하고 해석을 요청하고 있어요. 결과가 도착하면 먼저 보여드릴게요.</p>
+      <p className="text-gray-500 text-xs mt-5">걸리는 시간은 요청 상태에 따라 달라질 수 있어요.</p>
     </div>
   )
 }
@@ -110,6 +91,7 @@ function SajuRoute() {
 
 function SajuForm({ initialQuery }: { initialQuery: string }) {
   const initialParams = new URLSearchParams(initialQuery)
+  const businessEntry = initialParams.get('campaign') === 'business'
   const router = useRouter()
   const { status } = useSession()
   const [stage, setStage] = useState<Stage>('input')
@@ -129,13 +111,16 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
     name: initialParams.get('name') ?? '', year: initialParams.get('year') ?? '1990',
     month: initialParams.get('month') ?? '1', day: initialParams.get('day') ?? '1',
     hour: initialParams.get('hour') ?? '', gender: initialParams.get('gender') === 'male' ? 'male' : 'female',
-    occupation: '', maritalStatus: '', questionIntent: '인생 전반', personalQuestion: '', birthPlace: '',
+    occupation: '', maritalStatus: '', questionIntent: businessEntry ? '돈/재물' : '인생 전반', personalQuestion: '', birthPlace: '',
   }))
   const [partnerForm, setPartnerForm] = useState({
     name: '', year: '1990', month: '1', day: '1', hour: '', gender: 'male',
   })
   // ✅ 신규: 직업 '기타(직접입력)' — 목록에 없는 직업은 자유롭게 타이핑
   const [showCustomOcc, setShowCustomOcc] = useState(false)
+  const loginQuery = new URLSearchParams({ character: selectedChar.id })
+  if (businessEntry) loginQuery.set('campaign', 'business')
+  const loginCallback = contentNoticeHref(`/saju?${loginQuery.toString()}`)
 
   const finalResultRef = useRef<Partial<SajuResult>>({})
   const finalManseRef  = useRef<ManseData | null>(null)
@@ -553,20 +538,20 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
         <div className="text-xl font-black mb-2">로그인하고 사주 풀이 받기</div>
         <div className="text-sm text-gray-500 mb-8 leading-relaxed">
           사주 풀이는 로그인 후 이용할 수 있어요<br />
-          <span className="text-yellow-400 font-bold">계정당 첫 일일운세 1회 무료</span>
+          <span className="text-yellow-400 font-bold">현재 종합 사주 전체 풀이 무료</span>
         </div>
         <div className="w-full max-w-xs space-y-3">
-          <button onClick={() => signIn('kakao', { callbackUrl: contentNoticeHref(`/saju?character=${encodeURIComponent(selectedChar.id)}`) })}
+          <button onClick={() => signIn('kakao', { callbackUrl: loginCallback })}
             className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
             style={{ background: '#fee500', color: '#3c1e1e' }}>
             <span className="text-xl">💬</span> 카카오로 시작하기
           </button>
-          <button onClick={() => signIn('google', { callbackUrl: contentNoticeHref(`/saju?character=${encodeURIComponent(selectedChar.id)}`) })}
+          <button onClick={() => signIn('google', { callbackUrl: loginCallback })}
             className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
             style={{ background: '#fff', color: '#333', border: '1px solid #e5e7eb' }}>
             <span style={{ fontSize: '18px', fontWeight: 900, color: '#4285F4' }}>G</span> 구글로 시작하기
           </button>
-          <button onClick={() => signIn('naver', { callbackUrl: contentNoticeHref(`/saju?character=${encodeURIComponent(selectedChar.id)}`) })}
+          <button onClick={() => signIn('naver', { callbackUrl: loginCallback })}
             className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95"
             style={{ background: '#03c75a', color: '#fff' }}>
             <span className="text-xl font-black">N</span> 네이버로 시작하기
@@ -632,6 +617,11 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
             <p className="text-gray-500 text-xs mt-0.5">현재 전체 풀이 무료 · 로그인 후 생성</p>
           </div>
         </div>
+
+        {businessEntry && <aside className="mb-5 rounded-2xl border border-[#806541] bg-[#1d1720] p-4">
+          <p className="text-[#d9bd83] text-xs font-bold mb-1">사업·재물 고민에서 이어서 보기</p>
+          <p className="text-sm text-[#ece9e1] leading-relaxed">궁금한 주제를 ‘돈/재물’로 골라 두었어요. 아래에서 바꾸거나 질문을 직접 적을 수 있어요.</p>
+        </aside>}
 
         {errorMsg && (
           <div className="mb-4 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs space-y-1">
