@@ -26,6 +26,7 @@ import {contentNoticeHref} from '@/lib/safeNextPath'
 import {CHAR_IMG,SCENE_IMG,CHARACTERS,BANNERS} from './data'
 import TopicPicker from './TopicPicker'
 import './scene.css'
+import './readable.css'
 
 const subjects=['재물과 직업','타고난 나의 기질','사랑과 관계','인생의 큰 흐름']
 function SlideTitle({first,title}:{first:boolean;title:string}){const Tag=first?'h1':'h2';return <Tag className="sg-hero-title">{title.split('\n').map(t=><span key={t}>{t}</span>)}</Tag>}
