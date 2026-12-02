@@ -620,70 +620,79 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
   }
 
   const guide = guideLines(selectedChar.id)
-  const title = ['가장 궁금한 것 하나만 골라주세요', '태어난 날을 알려주세요', '조금 더 알려주실래요?', '이렇게 풀이할게요'][step - 1]
-  const problem = step === 1 ? (topic ? '' : '궁금한 것을 하나 골라주세요.')
-    : step === 2 ? (birthProblem(birth) || preview.error)
-    : step === 3 ? (partnerPartial ? '상대방 생년월일과 성별을 모두 고르거나 ‘넣지 않기’를 눌러주세요.' : '')
-    : (!topic ? '궁금한 것을 골라주세요.' : birthProblem(birth) || preview.error)
+  // 원래처럼 한 화면에서 모두 적고 한 번에 받는다.
+  const problemAt: [string, string] | null = !topic ? ['fl-topic-sec', '무엇이 가장 궁금한지 하나 골라주세요.']
+    : (birthProblem(birth) || preview.error) ? ['fl-birth-sec', (birthProblem(birth) || preview.error) as string]
+    : partnerPartial ? ['fl-more-sec', '상대방 생년월일과 성별을 모두 고르거나 ‘넣지 않기’를 눌러주세요.'] : null
+  const problem = problemAt?.[1] ?? ''
   const next = () => {
-    if (problem) { setShowProblem(true); return }
-    if (step < 4) goStep(step + 1)
-    else void handleSubmit('full')
+    if (problemAt) {
+      setShowProblem(true)
+      document.getElementById(problemAt[0])?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+    void handleSubmit('full')
   }
-  const calendar = `${calType === 'lunar' ? '음력' : '양력'} ${form.year}년 ${form.month}월 ${form.day}일`
+  void step; void goStep; void titleRef
   const summary = preview.preview ? `${preview.preview.manse.animal}띠${calType === 'lunar' ? ` · 양력 ${preview.preview.solar.year}년 ${preview.preview.solar.month}월 ${preview.preview.solar.day}일` : ''}` : undefined
 
   return (
     <main className="fl"><div className="fl-in">
       <div className="fl-top">
-        {step === 1 ? <Link href="/" aria-label="홈으로">‹</Link> : <button type="button" aria-label="이전 단계" onClick={() => window.history.back()}>‹</button>}
-        <b>사주 풀이</b><span>{step}/4 {['고민', '출생정보', '더 알려주기', '확인'][step - 1]}</span>
+        <Link href="/" aria-label="홈으로">‹</Link>
+        <b>사주 풀이</b><span>현재 전체 무료</span>
       </div>
-      <ol className="fl-steps" aria-label={`4단계 중 ${step}단계`}>{[1, 2, 3, 4].map(n => <li key={n} data-on={n <= step} />)}</ol>
-      <div className="fl-guide"><img src={selectedChar.img} alt="" width={108} height={108} /><p>{guide.steps[step - 1]}</p></div>
-      <h1 className="fl-title" ref={titleRef} tabIndex={-1}>{title}</h1>
+      <div className="fl-guide"><img src={selectedChar.img} alt="" width={108} height={108} /><p>{guide.steps[0]}</p></div>
+      <h1 className="fl-title">사주 풀이</h1>
+      <p className="fl-lead">한 화면에 적고 바로 받아요. 저장된 결과는 언제든 다시 볼 수 있어요.</p>
       {errorMsg && <p className="fl-error" role="alert">{errorMsg}</p>}
-      {draft && step === 4 && status === 'authenticated' && <p className="fl-note" role="status">로그인 전에 적은 내용을 다시 채웠어요.</p>}
+      {draft && status === 'authenticated' && <p className="fl-note" role="status">로그인 전에 적은 내용을 다시 채웠어요.</p>}
 
-      {step === 1 && <>
-        <div className="fl-topics" role="radiogroup" aria-label="가장 궁금한 것">{TOPICS.map(item =>
-          <button key={item.id} type="button" role="radio" aria-checked={form.questionIntent === item.id} className="fl-topic" onClick={() => {
-            setForm(current => ({ ...current, questionIntent: item.id }))
-            if (!charChosen) setSelectedChar(CHARACTERS.find(character => character.id === item.character) ?? CHARACTERS[0])
-          }}><b>{item.label}</b><span>{item.hint}</span></button>)}</div>
-        {topic && <div className="fl-where" role="status"><b>결과의 여기에 반영돼요</b>‘{topicCategory(topic.id, form.maritalStatus)}’ 편의 첫 문단과 실행 조언의 첫 번째에 답을 쓰고, 맨 위 ‘핵심 3가지’에서 바로 보여드려요.</div>}
-        <div className="fl-label">누구에게 들을까요? <small>말투만 달라져요</small></div>
+      <section className="fl-sec">
+        <h2 className="fl-h2">신령 선택</h2>
         <div className="fl-people">{CHARACTERS.map(character =>
           <button key={character.id} type="button" aria-pressed={selectedChar.id === character.id} onClick={() => { setSelectedChar(character); setCharChosen(true) }}>
             <img src={character.img} alt="" width={160} height={160} />{topic?.character === character.id && <i>추천</i>}{character.name}</button>)}</div>
-      </>}
+        <p className="fl-note">말투만 달라지고 계산은 같아요.</p>
+      </section>
 
-      {step === 2 && <>
-        {status === 'authenticated' && <PastPeople onPick={person => { setBirthInput(person); }} />}
-        <BirthFields value={birth} onChange={setBirthInput} summary={summary} error={preview.error} />
-        <details className="fl-more"><summary>태어난 지역 (선택)</summary><div>
-          <select aria-label="태어난 지역" value={form.birthPlace} onChange={event => setForm(current => ({ ...current, birthPlace: event.target.value }))}>
-            <option value="">고르지 않음 (표준시로 계산)</option>{KOREA_REGIONS.map(region => <option key={region.name} value={region.name}>{region.name}</option>)}</select>
-          <p className="fl-note">고르면 그 지역의 경도에 맞춰 태어난 시각을 몇 분 보정해요.</p>
-        </div></details>
-      </>}
+      <section className="fl-sec" id="fl-topic-sec">
+        <h2 className="fl-h2">무엇이 가장 궁금하세요?</h2>
+        <div className="fl-topics" role="radiogroup" aria-label="가장 궁금한 것">{TOPICS.map(item =>
+          <button key={item.id} type="button" role="radio" aria-checked={form.questionIntent === item.id} className="fl-topic" onClick={() => {
+            setShowProblem(false)
+            setForm(current => ({ ...current, questionIntent: item.id }))
+            if (!charChosen) setSelectedChar(CHARACTERS.find(character => character.id === item.character) ?? CHARACTERS[0])
+          }}><b>{item.label}</b><span>{item.hint}</span></button>)}</div>
+        {showProblem && problemAt?.[0] === 'fl-topic-sec' && <p className="fl-error" role="alert">{problem}</p>}
+        <div className="fl-label">🔮 족집게 질문 <small>선택 · {form.personalQuestion.length}/200</small></div>
+        <textarea aria-label="족집게 질문" value={form.personalQuestion} maxLength={200} onChange={event => setForm(current => ({ ...current, personalQuestion: event.target.value }))} placeholder={`예: ${topic?.examples[0] ?? '지금 회사 계속 다녀도 될까요? / 그 사람이랑 다시 잘될 수 있을까요?'}`} />
+        {topic && <div className="fl-chips" style={{ marginTop: 8 }}>{topic.examples.map(example => <button key={example} type="button" className="fl-chip" onClick={() => setForm(current => ({ ...current, personalQuestion: example }))}>{example}</button>)}</div>}
+        <p className="fl-note">{form.personalQuestion.trim() ? '‘핵심 3가지’의 두 번째와 ‘나의 질문에 대한 답변’에 따로 답해요.' : '비워두면 위에서 고른 주제로만 풀이해드려요.'}</p>
+      </section>
 
-      {step === 3 && <>
-        <p className="fl-lead">모두 선택이에요. 건너뛰어도 12편을 다 볼 수 있어요.</p>
-        <div className="fl-label">꼭 묻고 싶은 한 가지 <small>{form.personalQuestion.length}/200</small></div>
-        <textarea aria-label="꼭 묻고 싶은 한 가지" value={form.personalQuestion} maxLength={200} onChange={event => setForm(current => ({ ...current, personalQuestion: event.target.value }))} placeholder={`예: ${topic?.examples[0] ?? '지금 무엇부터 정리하면 좋을까요?'}`} />
-        <div className="fl-chips" style={{ marginTop: 8 }}>{topic?.examples.map(example => <button key={example} type="button" className="fl-chip" onClick={() => setForm(current => ({ ...current, personalQuestion: example }))}>{example}</button>)}</div>
-        <div className="fl-where"><b>결과의 여기에 반영돼요</b>{form.personalQuestion.trim() ? '‘핵심 3가지’의 두 번째와 ‘나의 질문에 대한 답변’에 따로 답해요.' : '비워두면 고른 고민으로만 풀이해요.'} 금액이나 다른 사람의 이름은 적지 않아도 돼요.</div>
+      <section className="fl-sec" id="fl-birth-sec">
+        <h2 className="fl-h2">👤 기본 정보</h2>
+        {status === 'authenticated' && <PastPeople onPick={person => { setBirthInput(person) }} />}
+        <BirthFields value={birth} onChange={setBirthInput} summary={summary} error={showProblem && problemAt?.[0] === 'fl-birth-sec' ? problem : preview.error} />
+        <div className="fl-label">태어난 지역 <small>선택 · 시주 정확도 up</small></div>
+        <select aria-label="태어난 지역" value={form.birthPlace} onChange={event => setForm(current => ({ ...current, birthPlace: event.target.value }))}>
+          <option value="">선택 안 함 (표준시로 계산)</option>{KOREA_REGIONS.map(region => <option key={region.name} value={region.name}>{region.name}</option>)}</select>
+        <p className="fl-note">한국 표준시는 태어난 곳마다 실제 시간과 몇 분씩 차이가 나요. 안 넣어도 괜찮아요.</p>
+      </section>
+
+      <section className="fl-sec" id="fl-more-sec">
+        <h2 className="fl-h2">조금 더 알려주기 <small className="fl-opt">선택</small></h2>
         <div className="fl-label">결혼 상태 <small>애정·결혼 편의 내용이 달라져요</small></div>
         <div className="fl-chips" role="group" aria-label="결혼 상태">{MARITAL_STATUSES.map(item => <button key={item} type="button" className="fl-chip" aria-pressed={form.maritalStatus === item} onClick={() => setForm(current => ({ ...current, maritalStatus: current.maritalStatus === item ? '' : item }))}>{item}</button>)}</div>
-        <div className="fl-label">하는 일 <small>일·재물 편에 쓰여요</small></div>
-        <div className="fl-chips" role="group" aria-label="하는 일">{OCCUPATIONS.map(item => {
+        <div className="fl-label">직업 <small>일·재물 편에 쓰여요</small></div>
+        <div className="fl-chips" role="group" aria-label="직업">{OCCUPATIONS.map(item => {
           const on = item === '기타' ? showCustomOcc : !showCustomOcc && form.occupation === item
           return <button key={item} type="button" className="fl-chip" aria-pressed={on} onClick={() => {
             setShowCustomOcc(item === '기타' && !on); setForm(current => ({ ...current, occupation: on || item === '기타' ? '' : item }))
-          }}>{item === '기타' ? '직접 적기' : item}</button>
+          }}>{item === '기타' ? '기타(직접입력)' : item}</button>
         })}</div>
-        {showCustomOcc && <input type="text" aria-label="하는 일 직접 적기" style={{ marginTop: 8 }} maxLength={30} placeholder="예: 요리사" value={form.occupation} onChange={event => setForm(current => ({ ...current, occupation: event.target.value }))} />}
+        {showCustomOcc && <input type="text" aria-label="직업 직접 입력" style={{ marginTop: 8 }} maxLength={30} placeholder="예: 요리사" value={form.occupation} onChange={event => setForm(current => ({ ...current, occupation: event.target.value }))} />}
         {isRomance && <>
           <div className="fl-label">상대방 정보 <small>넣지 않으면 상대방을 추측하지 않아요</small></div>
           <button type="button" className="fl-chip" aria-expanded={partnerOpen} onClick={() => setPartnerOpen(open => !open)}>{partnerOpen ? '넣지 않기' : '상대방 정보 넣기'}</button>
@@ -694,26 +703,21 @@ function SajuForm({ initialQuery }: { initialQuery: string }) {
               <select aria-label="상대방 태어난 날" value={partnerForm.day} onChange={event => setPartnerForm(current => ({ ...current, day: event.target.value }))}><option value="">일</option>{DAYS.map(d => <option key={d} value={d}>{d}일</option>)}</select>
             </div>
             <div className="fl-2" style={{ marginTop: 8 }} role="group" aria-label="상대방 성별">{[['male', '남성'], ['female', '여성']].map(([key, label]) => <button key={key} type="button" className="fl-chip" aria-pressed={partnerForm.gender === key} onClick={() => setPartnerForm(current => ({ ...current, gender: key }))}>{label}</button>)}</div>
+            {showProblem && problemAt?.[0] === 'fl-more-sec' && <p className="fl-error" role="alert">{problem}</p>}
           </>}
         </>}
-      </>}
+      </section>
 
-      {step === 4 && <>
-        <dl className="fl-sum">
-          <div><div><dt>궁금한 것</dt><dd>{topic?.label} · {selectedChar.name}</dd></div><button type="button" onClick={() => goStep(1)}>수정</button></div>
-          <div><div><dt>태어난 날</dt><dd>{form.name} · {form.gender === 'male' ? '남성' : '여성'}<br />{calendar}<br />{form.hour ? form.hour.replace(':', '시 ') + '분' : '태어난 시각 모름'}{form.birthPlace ? ` · ${form.birthPlace}` : ''}</dd></div><button type="button" onClick={() => goStep(2)}>수정</button></div>
-          <div><div><dt>더 알려준 것</dt><dd>{[form.maritalStatus, form.occupation, partnerEntered ? '상대방 정보 있음' : ''].filter(Boolean).join(' · ') || '없음'}{form.personalQuestion.trim() && <><br />“{form.personalQuestion.trim()}”</>}</dd></div><button type="button" onClick={() => goStep(3)}>수정</button></div>
-        </dl>
-        {preview.preview && <><div className="fl-label">이렇게 계산됐어요 <small>맞는지 확인해주세요</small></div>
-          <div className="fl-pillars">{([['시주', preview.preview.manse.hourPillar], ['일주', preview.preview.manse.dayPillar], ['월주', preview.preview.manse.monthPillar], ['연주', preview.preview.manse.yearPillar]] as const).map(([label, pillar]) =>
-            <div key={label}><small>{label}</small>{pillar ? <><b>{pillar.stem}</b><b>{pillar.branch}</b><small>{pillar.stemKr}{pillar.branchKr}</small></> : <small>시각<br />모름</small>}</div>)}</div></>}
-        <p className="fl-note">지금은 전체 무료예요. 적은 내용은 풀이를 만들고 보관함에 저장하는 데 쓰고, 질문과 생년월일은 공유에 넣지 않아요.</p>
-      </>}
+      {preview.preview && <section className="fl-sec">
+        <div className="fl-label">이렇게 계산됐어요 <small>맞는지 확인해주세요</small></div>
+        <div className="fl-pillars">{([['시주', preview.preview.manse.hourPillar], ['일주', preview.preview.manse.dayPillar], ['월주', preview.preview.manse.monthPillar], ['연주', preview.preview.manse.yearPillar]] as const).map(([label, pillar]) =>
+          <div key={label}><small>{label}</small>{pillar ? <><b>{pillar.stem}</b><b>{pillar.branch}</b><small>{pillar.stemKr}{pillar.branchKr}</small></> : <small>시각<br />모름</small>}</div>)}</div>
+      </section>}
+      <p className="fl-note">지금은 전체 무료예요. 적은 내용은 풀이를 만들고 보관함에 저장하는 데 쓰고, 질문과 생년월일은 공유에 넣지 않아요.</p>
       {showProblem && problem && <p className="fl-error" role="alert">{problem}</p>}
     </div>
     <div className="fl-foot"><div>
-      {step > 1 && <button type="button" className="fl-btn sub" onClick={() => window.history.back()}>이전</button>}
-      <button type="button" className="fl-btn" onClick={next}>{step < 4 ? '다음' : status === 'authenticated' ? '사주 풀이 받기' : '로그인하고 풀이 받기'}</button>
+      <button type="button" className="fl-btn" onClick={next}>{status === 'authenticated' ? `${selectedChar.name}에게 물어보기 →` : `로그인하고 ${selectedChar.name}에게 물어보기`}</button>
     </div></div></main>
   )
 }

@@ -40,12 +40,12 @@ export default function BirthFields({ value, onChange, summary, error }: {
     </div>}
     <label className="fl-check"><input type="checkbox" checked={time.unknown} onChange={event => set({ time: { h: '', m: '', unknown: event.target.checked } })} />태어난 시각을 몰라요</label>
     {time.unknown ? <p className="fl-note">시주(두 글자)를 빼고 여섯 글자로 풀이해요. 모르는 시각을 어림해 넣으면 시주가 틀릴 수 있어요.</p>
-      : <details className="fl-more"><summary>대략만 알아요</summary><div>
-        <p className="fl-note" style={{ marginTop: 0, marginBottom: 10 }}>고르면 그 시간대의 가운데 시각으로 어림해요.</p>
-        <div className="fl-chips">{ROUGH.map(([label, h, hint]) => <button key={label} type="button" className="fl-chip" onClick={() => set({ time: { h: two(h), m: '00', unknown: false } })}>{label} {hint}</button>)}</div>
-        <p className="fl-note" style={{ marginBottom: 10 }}>시진을 안다면</p>
-        <div className="fl-chips">{SIJIN.map((label, i) => <button key={label} type="button" className="fl-chip" onClick={() => set({ time: { h: two(i * 2), m: '00', unknown: false } })}>{label}</button>)}</div>
-      </div></details>}
+      : <div className="fl-rough">
+        <p className="fl-note" style={{ marginTop: 0, marginBottom: 10 }}>시간을 정확히 모르면 대략 이때쯤이었다 싶은 것만 골라도 돼요.</p>
+        <div className="fl-chips fl-rough-4">{ROUGH.map(([label, h, hint]) => <button key={label} type="button" className="fl-chip" aria-pressed={time.h === two(h) && time.m === '00'} onClick={() => set({ time: { h: two(h), m: '00', unknown: false } })}>{label}<small>{hint}</small></button>)}</div>
+        <p className="fl-note" style={{ marginBottom: 10 }}>시진(12지 시간)을 안다면</p>
+        <div className="fl-chips fl-sijin">{SIJIN.map((label, i) => <button key={label} type="button" className="fl-chip" aria-pressed={time.h === two(i * 2) && time.m === '00'} onClick={() => set({ time: { h: two(i * 2), m: '00', unknown: false } })}>{label}</button>)}</div>
+      </div>}
 
     <div className="fl-label" id={id + 'g'}>성별 <small>10년 흐름의 방향 계산에 써요</small></div>
     <div className="fl-2" role="group" aria-labelledby={id + 'g'}>{[['male', '남성'], ['female', '여성']].map(([key, label]) =>
