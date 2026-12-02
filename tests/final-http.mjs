@@ -39,7 +39,8 @@ try{
  assert.equal((await post('saju',{...base,month:'2',day:'31'})).status,400)
  assert.equal((await post('saju',{...base,hour:'24:80'})).status,400)
  assert.equal((await post('pay/ready',{packageId:'unlock',agreed:true})).status,503)
- for(const product of ['gunghap','daeun','yearly','taekil'])assert.equal((await post(product,base)).status,503)
+ // 대운은 열림(처음 1회 무료) — generation-http에서 실제 SQL로 검사한다. 아직 닫힌 상품만 여기서 확인.
+ for(const product of ['gunghap','yearly','taekil'])assert.equal((await post(product,base)).status,503)
  assert.equal(chargeTouch().length,count,'invalid/paused requests must not reserve, charge, or write generation jobs')
  assert.equal((await post('saju',{...base,name:'changed',requestId:'same-request-2026'})).status,409)
  assert.equal((await post('saju',base,{...auth,Origin:'https://elsewhere.example'})).status,403)

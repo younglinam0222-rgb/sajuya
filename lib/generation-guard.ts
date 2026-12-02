@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { PRODUCT_OPEN } from './product-status'
 import { createHash, randomUUID } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { validReadingInput } from './input-validation'
@@ -26,7 +27,7 @@ export function guardedGeneration(product: string, generate: (req:NextRequest)=>
   let reservation: {id:string;attempt:string}|undefined
   try {
     const userId = await requireUser(req)
-    if(['gunghap','daeun','yearly','taekil'].includes(product))throw new AccessError(503,'이 상품은 명리 계산 기준을 검증 중입니다. 현재 이용할 수 없으며 엽전은 사용되지 않았어요.')
+    if(product in PRODUCT_OPEN && !PRODUCT_OPEN[product as keyof typeof PRODUCT_OPEN])throw new AccessError(503,'이 상품은 명리 계산 기준을 검증 중입니다. 현재 이용할 수 없으며 엽전은 사용되지 않았어요.')
     const raw = await req.text()
     if (raw.length>20000) throw new AccessError(413,'입력 내용이 너무 깁니다.')
     let input: Record<string,unknown>

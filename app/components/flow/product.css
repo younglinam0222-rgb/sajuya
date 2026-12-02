@@ -1,0 +1,10 @@
+/* 대운·연도별·궁합·택일 결과에 붙는 계산표 */
+.pf-card{margin:18px 0;padding:20px 18px;border:1px solid #b9905d;border-radius:18px;background:linear-gradient(160deg,#fff6e2,#f3ddb7);color:#3e2830}
+.pf-card h2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px;color:#552737;font:600 1.25rem/1.4 var(--palace-serif)}.pf-card h2:after{display:none}.pf-card h2 small{color:#7a5a4a;font:400 .88rem var(--palace-sans)}
+.pf-card p{margin:10px 0 0;color:#5b4640;font-size:.98rem;line-height:1.6}
+.pf-daeun{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.pf-daeun li{position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 4px 10px;border:1px solid #d3b483;border-radius:12px;background:#fffaf0;text-align:center}
+.pf-daeun b{font:600 1.45rem/1.2 var(--palace-serif);color:#3a2229}.pf-daeun span{font-size:.98rem;font-weight:700;color:#552737}.pf-daeun small{font-size:.8rem;line-height:1.4;color:#6b5548}
+.pf-daeun li[data-now=true]{border:2px solid #6a2f43;background:#6a2f43}.pf-daeun li[data-now=true] :is(b,span,small){color:#fff3dc}
+.pf-daeun i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:0 9px;border-radius:9px;background:#d8ae6a;color:#2b1a1f;font-size:.78rem;font-style:normal;font-weight:700}
+.pf-card .pf-daeun small{color:#5a4538!important}.pf-card .pf-daeun li[data-now=true] small{color:#f6e3c6!important}.pf-card p{color:#4a3630!important}

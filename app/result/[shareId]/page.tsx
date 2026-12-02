@@ -13,6 +13,7 @@ import { readTime } from '@/lib/birth-input'
 import { josa } from '@/lib/siteBranding'
 import ReadingResult, { sajuReadingSections, type ReadingSection } from '@/app/components/reading/ReadingResult'
 import ReadingShareActions from '@/app/components/reading/ReadingShareActions'
+import { DaeunTimeline } from '@/app/components/flow/ProductTables'
 import { readingPersonalView } from '@/lib/sajuContract'
 
 interface Section { id: string; emoji: string; title: string; body: string }
@@ -263,6 +264,7 @@ function ResultPageContent() {
     </>}
   >
     {wasPaid && product !== 'conversation' && <Link href={`/chat?guide=${characterId.toLowerCase()}&source=${encodeURIComponent(shareId)}`} className="rr-conversation-link">이 사주로 1:1 대화하기 →</Link>}
+    {product === 'daeun' && hasFullAccess && <DaeunTimeline manse={sajuData} />}
     <Link href="/storage">보관함으로 →</Link>
     <Link href="/saju">새로 풀이받기 →</Link>
   </ReadingResult>

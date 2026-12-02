@@ -171,7 +171,7 @@ export default function StoragePage() {
                       <div className="flex-1 p-3">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-bold" style={{ color }}>{name}</span>
-                          {r.access_verified && (r.is_paid || ['daily','conversation'].includes(r.product)) && (
+                          {r.access_verified && (r.is_paid || ['daily','conversation','daeun','yearly','gunghap','taekil'].includes(r.product)) && (
                             <span className="text-xs px-1.5 py-0.5 rounded-full bg-[#d4bc92]/20 text-[#d4bc92]">{r.is_paid?'유료':'무료 체험'}</span>
                           )}
                         </div>
